@@ -1,0 +1,127 @@
+\chapter{Aliasing and Representation Exposure}
+\label{ch:ssa22}
+
+\section{Aliases: useful and dangerous}
+Aliasing means that more than one reference denotes the same object. Java and C\# eliminate pointer arithmetic but allow references and aliasing. Sharing can improve time and space efficiency, support callbacks and observer patterns, and model resources such as files or windows. The same sharing makes side effects difficult to reason about, complicates invariants and concurrency, and can let code bypass intended interfaces.
+
+The lecture's JDK 1.1.1 \texttt{Class.getSigners()} example returns its internal \texttt{Identity[]} directly. A caller can modify the returned array, changing the class's internal security-related representation. An \texttt{IntSet} example has two additional alias paths: the constructor stores a caller-provided array, and \texttt{getContents} returns the internal array. Both imports and exports of mutable references can expose representation.
+
+\begin{lstlisting}[language=Java,style=sparkcode,caption={SSA-22 JDK signers pattern: the getter returns the backing array rather than a copy.},label={lst:ssa22-signers}]
+private Identity[] signers;
+
+public Identity[] getSigners() {
+    return signers;
+}
+\end{lstlisting}
+
+If the caller writes \texttt{getSigners()[0] = attacker;}, the field itself now refers to an array whose first element was changed through the returned alias. Returning \texttt{signers.clone()} prevents replacement of the internal array's slots through that returned reference, assuming the array elements themselves do not expose mutable state. A shallow array clone does not clone each \texttt{Identity} object; if those elements are mutable and security-sensitive, additional encapsulation or element copying is needed.
+
+\begin{lstlisting}[language=Java,style=sparkcode,caption={SSA-22 representation-exposure pattern: the constructor imports an alias and the getter exports one.},label={lst:ssa22-intset-vulnerable}]
+class IntSet {
+    private int[] contents;
+
+    IntSet(int[] input) {
+        contents = input;
+    }
+
+    int[] getContents() {
+        return contents;
+    }
+}
+\end{lstlisting}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=3.0cm] at (0,1.3) (caller) {Caller};
+  \node[masternode,minimum width=3.0cm] at (5,1.3) (set) {IntSet object\\field: contents};
+  \node[datanode,minimum width=2.8cm] at (10,1.3) (array) {Mutable int array\\representation};
+  \draw[shufflearrow] (caller) -- node[above,font=\scriptsize]{constructor stores reference} (set);
+  \draw[controlbi] (set) -- node[above,font=\scriptsize,align=center]{both references\\point to same object} (array);
+  \node[clientnode,minimum width=3.0cm] at (5,-1) (receiver) {Later caller\\gets returned array};
+  \draw[shufflearrow] (array.south) -- node[right,font=\scriptsize]{getter returns alias} (receiver.north);
+\end{tikzpicture}
+\caption{Input and output aliases expose the same mutable representation. Mutating through either caller changes the object the set assumes it controls. Based on SSA-22, physical pages 7--8.}
+\label{fig:ssa22-representation-aliases}
+\end{figure}
+
+Start with caller array \(A=[1,2]\). The constructor assigns \texttt{contents = input}, so both variables denote \(A\). If the caller executes \texttt{input[0]=9}, the set's representation becomes \([9,2]\) without calling \texttt{add} or any validating method. Calling \texttt{getContents()} returns that same \(A\); a second client can mutate it too. Both the class invariant “no duplicates” and any access-control expectations can be bypassed.
+
+\begin{lstlisting}[language=Java,style=sparkcode,caption={Copy at both mutable API boundaries. A deep copy may be needed when elements are themselves mutable.},label={lst:ssa22-intset-safe-copy}]
+IntSet(int[] input) {
+    contents = Arrays.copyOf(input, input.length);
+}
+
+int[] getContents() {
+    return Arrays.copyOf(contents, contents.length);
+}
+\end{lstlisting}
+
+\section{Alias control and ownership intent}
+Alias-control systems (also called ownership, encapsulation, or confinement systems) make intended sharing explicit, often with type annotations. The lecture uses a \texttt{@rep} field to indicate an object-owned representation, such as an internal amount array or description. A type system can forbid assigning a representation-owned reference to an ordinary reference when that would leak ownership. The design must also answer whether representation objects from two instances can be shared or swapped. The \texttt{BankTransfer} example distinguishes identity references (\texttt{from}, \texttt{to}) from representation fields (\texttt{amount[]}, \texttt{description[]}); whether each field is owned or intentionally shared is a design decision that affects methods such as \texttt{clone} and \texttt{equals}.
+
+Confinement and ownership systems vary in granularity. Confined Types (Vitek and Bokowski) are described as package-oriented; Universe types (M\"uller) offer finer-grained per-object relationships. The design challenge is to support useful patterns without making the rules too complex to understand or check. These systems complement defensive copying and immutability rather than removing the need for API design.
+
+\section{Immutability as an alternative}
+An immutable object cannot be changed after construction, so sharing it does not create the same side-effect risk. Immutability simplifies reasoning about invariants and concurrent observations, and safe sharing can avoid repeated copies. It can also cost performance when every update allocates a new object (the source contrasts immutable \texttt{String} with \texttt{StringBuffer}).
+
+Immutability is transitive over the object's reachable representation. Replacing \texttt{int[] amount} with immutable \texttt{Integer amount} and \texttt{char[] description} with immutable \texttt{String description} helps, but only if no mutable representation remains exposed. The source distinguishes a final reference to an array from an owned \texttt{@rep} array whose contents are also protected. Without ownership information, a checker cannot know whether the class's abstraction is deeply immutable.
+
+\begin{lstlisting}[language=Java,style=sparkcode,caption={Final fields are not sufficient if \texttt{this} escapes before construction completes. SSA-22 source example, normalized.},label={lst:ssa22-this-escape}]
+public final class ImmutableNumber {
+    public static ImmutableNumber latest;
+    private final int value;
+
+    public ImmutableNumber(int input) {
+        latest = this;       // publishes object before initialization ends
+        value = input;
+    }
+}
+\end{lstlisting}
+
+If another thread reads \texttt{latest} concurrently before the constructor finishes, the object has been published while initialization is incomplete; the source illustrates that it may observe the default value rather than the intended value. The field being \texttt{final} does not fix a constructor that leaks \texttt{this} before establishing the invariant. A safe design completes initialization first, publishes the reference through a sound synchronization/ownership mechanism, and avoids mutable static escape hatches.
+
+\begin{defensebox}{Alias-control review}
+For every reference field, document whether it is shared or owned. At API boundaries, decide explicitly whether to copy, transfer ownership, expose an immutable view, or permit shared mutation. Review both constructor inputs and method outputs.
+\end{defensebox}
+
+\begin{quickreview}
+\begin{enumerate}
+\item Give one benefit and two risks of aliasing.
+\item Explain the difference between importing and exporting an alias.
+\item Why does \texttt{final int[] values} not make the array immutable?
+\item What intention does a representation/ownership annotation communicate?
+\end{enumerate}
+\end{quickreview}
+
+\section{Chapter summary and exam practice}
+Aliases create multiple paths to the same mutable object. This is often efficient and useful, but it can bypass an abstraction's methods, break invariants and complicate concurrency. Copy-on-input and copy-on-output close the two boundary leaks; ownership annotations make representation intent explicit; deep immutability allows safe sharing only when every reachable mutable object is protected and publication is safe.
+
+\textbf{Essential terms:} alias; object identity; representation exposure; import alias; export alias; rep field; confinement; ownership; shallow copy; deep copy; immutability; safe publication.
+
+The following practice questions are newly authored from the lecture material.
+
+\subsection*{Multiple choice}
+\begin{enumerate}
+\item In the vulnerable \texttt{IntSet}, why can changing the constructor argument mutate the set after construction?\\
+(A) Arrays are copied by default. (B) Both references point to the same array. (C) The class is public. (D) \texttt{private} enables pointer arithmetic.
+\item What does returning \texttt{contents.clone()} prevent?\\
+(A) The caller from reading values. (B) The caller from changing the set's backing array through that returned reference. (C) The constructor from storing arrays. (D) All representation sharing.
+\item Why is \texttt{final int[] a} not deeply immutable?\\
+(A) \texttt{final} prevents array allocation. (B) The array elements can still be mutated. (C) All arrays are immutable. (D) It is always a compile error.
+\item What is the principal risk in publishing \texttt{this} during a constructor?\\
+(A) It changes the class name. (B) Another thread may observe the object before its invariant is established. (C) It disables garbage collection. (D) It creates a deep copy.
+\item What does a \texttt{@rep}-style annotation communicate?\\
+(A) A field is public. (B) A reference is part of the owning object's representation. (C) A value is encrypted. (D) The object is automatically thread-safe.
+\end{enumerate}
+
+\subsection*{Open-ended exercises}
+\begin{enumerate}
+\item Draw the reference graph before and after the vulnerable constructor and getter in Listing~\ref{lst:ssa22-intset-vulnerable}; show which mutation breaks the set invariant.
+\item A class stores an array of mutable \texttt{BankAccount} objects. Explain why copying only the outer array is shallow, and describe two ways to prevent clients from mutating internal account state.
+\item Identify the constructor's \texttt{this} escape in Listing~\ref{lst:ssa22-this-escape}. State a safe publication strategy and explain which invariant must hold before publication.
+\end{enumerate}
+
+\section*{Source and revision notes}
+\addcontentsline{toc}{section}{Source and revision notes}
+Primary source: SSA-22, physical pages 1--22. The JDK signers and \texttt{IntSet} examples use pages 3--8; ownership/rep and confined/universe type ideas use pages 9--13; immutability, \texttt{BankTransfer}, and constructor escape use pages 14--21. Examples are labelled as source-normalized or newly authored where appropriate.

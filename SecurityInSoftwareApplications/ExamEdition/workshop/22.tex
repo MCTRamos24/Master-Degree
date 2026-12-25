@@ -1,0 +1,38 @@
+\lesson{22}{Which arrows did the copy break?}
+A grant register accepts a list of awards. The total must not exceed the budget. A new list prevents the caller from replacing a slot in the register, but the award in that slot might still be shared.
+
+\begin{conceptpic}
+\foreach \x/\title in {0/Shallow copy,7/Independent values}{
+\node[Ink,font=\bfseries\sffamily] at (\x+2.35,3.55){\title};
+\node[block=Term] at (\x,2.55){Client};
+\node[block=Rule] at (\x,.65){Register};}
+\node[block=Gold] (shared) at (3.85,1.6){Mutable\\award};
+\draw[route] (.92,2.55)--(shared);\draw[route] (1.03,.65)--(shared);
+\draw[dashed,Slate] (5.62,0)--(5.62,3.85);
+\node[block=Work] (one) at (10.8,2.55){Award A};
+\node[block=Work] (two) at (10.8,.65){Award B};
+\draw[route] (7.95,2.55)--(one);\draw[route] (8.05,.65)--(two);
+\end{conceptpic}
+\explain{Separate arrows to one node still allow interference. Different nodes on the right can hold equal amounts without sharing mutable identity. An immutable award could instead be shared safely.}
+
+\section{Copy the value that matters}
+Suppose each grant can be represented by an immutable identifier and a whole-number amount. The following Java sketch stores only those values. Assume a stable input during the copy, non-null identifiers and a nonnegative budget.
+\begin{lstlisting}[language=Java,style=sparkcode]
+record Award(String id, long amount) {}
+
+static List<Award> snapshot(List<Award> input, long budget) {
+    var copy = List.copyOf(input);    // unmodifiable list
+    long remaining = budget;
+    for (Award a : copy) {
+        if (a.amount() < 0 || a.amount() > remaining)
+            throw new IllegalArgumentException();
+        remaining -= a.amount();     // cannot go below zero
+    }
+    return copy;
+}
+\end{lstlisting}
+The record holds an immutable string and a primitive value, so sharing those elements is safe. Validate the very snapshot that will be retained. Subtracting a checked amount avoids forming an overflowing sum. This code checks a budget, not identifier uniqueness or authority to issue grants.
+
+\begin{keyconcept}
+If the record acquired a mutable list of adjustments, the same argument would fail. Record components are final references, not a recursive guarantee of immutability.
+\end{keyconcept}

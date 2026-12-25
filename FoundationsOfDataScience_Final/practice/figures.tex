@@ -1,0 +1,195 @@
+\paper{plates}{VISUAL PRACTICE}{36 questions}{How to read a figure under pressure}
+\pdfbookmark[0]{Visual practice}{figurestudy}
+Read the axes before looking at the options. Decide what one mark represents, which quantities are fixed and what the figure cannot tell you. Answer all three questions for a figure before checking its key. These are constructed examples unless a lecture source is given.
+\bigskip
+
+{\color{Work}\sffamily\bfseries\large Figure index\par}\medskip
+\setlength{\parskip}{5pt}
+\entry{v0}{1\quad ROC under an alert budget}
+\entry{v1}{2\quad Precision and recall}
+\entry{v2}{3\quad Trusting a probability}
+\entry{v3}{4\quad A projection in the plane}
+\entry{v4}{5\quad Reading descent from a trace}
+\entry{v5}{6\quad Which tree drew the boundary?}
+\entry{v6}{7\quad Diagnosing a training run}
+\entry{v7}{8\quad A hidden layer as a circuit}
+\entry{v8}{9\quad Reading a filter's footprint}
+\entry{v9}{10\quad Following a recurrent state}
+\entry{v10}{11\quad A masked attention map}
+\entry{v11}{12\quad A change of scanner}
+
+\medskip{\color{Work}\sffamily\bfseries\large Record your choices\par}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Set & First figure & Second figure & Third figure\\\midrule
+A & 1 \quad 2 \quad 3 & 4 \quad 5 \quad 6 & 7 \quad 8 \quad 9\\[16pt]
+B & 10 \quad 11 \quad 12 & 13 \quad 14 \quad 15 & 16 \quad 17 \quad 18\\[16pt]
+C & 19 \quad 20 \quad 21 & 22 \quad 23 \quad 24 & 25 \quad 26 \quad 27\\[16pt]
+D & 28 \quad 29 \quad 30 & 31 \quad 32 \quad 33 & 34 \quad 35 \quad 36\\[16pt]\bottomrule
+\end{tabularx}\par
+\bigskip
+After marking, classify each error: wrong axis, wrong denominator, missed assumption or unsupported inference. Redraw the relevant part from memory before trying again.
+\setlength{\parskip}{0pt}
+\paper{qv0-1}{FIGURE STUDY   /   EVALUATION}{Items 1--3}{ROC under an alert budget}
+\pdfbookmark[1]{ROC under an alert budget}{plate0}
+Each labeled point is an available operating threshold. The two axes run from zero to one. The dashed line marks the largest permitted false-positive rate.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\begin{scope}[x=8cm,y=3.45cm]
+\draw[step=.2,gray!22] (0,0) grid (1,1);
+\draw[->] (0,0)--(1.05,0) node[right]{FPR};\draw[->] (0,0)--(0,1.08)node[above]{TPR};
+\draw[Wine,dashed,thick](.2,0)--(.2,1);
+\draw[Term,thick] (0,0)--(.1,.45)--(.2,.7)--(.45,.88)--(1,1);
+\foreach \x/\y/\n in {.1/.45/A,.2/.7/B,.45/.88/C}{\fill[Term] (\x,\y) circle(2pt)node[above left]{\n};\node[below] at (\x,0){$\x$};\node[left] at (0,\y){$\y$};}
+\node[below] at (1,0){1};\node[left] at (0,1){1};\end{scope}
+\end{tikzpicture}\end{center}\medskip
+\question{1}{Which labeled threshold catches the most events without violating the limit?}{A}{B}{C}{A and B tie}
+\question{2}{For every 100 actual positives, how many more does B detect than A?}{10}{35}{70}{25}
+\question{3}{With 900 negatives and 100 positives, what is precision at B?}{$70/250$}{$70/100$}{$70/180$}{$70/270$}
+\null
+\paper{qv1-1}{FIGURE STUDY   /   EVALUATION}{Items 4--6}{Precision and recall}
+\pdfbookmark[1]{Precision and recall}{plate1}
+The plot shows four thresholds for one ranked list. The team can accept at most one false alert per four alerts. Compare only the labeled points.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\begin{scope}[x=9cm,y=3.5cm]
+\draw[step=.2,gray!22](0,0)grid(1,1);
+\draw[->](0,0)--(1.04,0)node[right]{Recall};\draw[->](0,0)--(0,1.08)node[above]{Precision};
+\draw[Work,very thick](.2,.95)--(.5,.8)--(.8,.65)--(1,.4);
+\foreach \x/\y/\n in {.2/.95/P,.5/.8/Q,.8/.65/R,1/.4/S}{\fill[Work](\x,\y)circle(2pt)node[above right]{\n};\node[below] at (\x,0){$\x$};\node[left] at (0,\y){$\y$};}
+\end{scope}
+\end{tikzpicture}\end{center}\medskip
+\question{4}{Which point maximizes recall while meeting the team's requirement?}{P}{R}{Q}{S}
+\question{5}{If exactly 200 items are positive, how many alerts does Q issue?}{125}{100}{160}{250}
+\question{6}{Which labeled point maximizes the harmonic mean of precision and recall?}{R}{P}{Q}{S}
+\null
+\paper{qv2-1}{FIGURE STUDY   /   CALIBRATION}{Items 7--9}{Trusting a probability}
+\pdfbookmark[1]{Trusting a probability}{plate2}
+Each dot represents one bin. Its label gives the number of observations. The diagonal is perfect agreement. Use absolute bin gaps weighted by bin size for ECE.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\begin{scope}[x=6cm,y=3.65cm]
+\draw[step=.2,gray!22](0,0)grid(1,1);\draw[->](0,0)--(1.07,0)node[right]{Mean forecast};\draw[->](0,0)--(0,1.06)node[above]{Event rate};
+\draw[gray,dashed](0,0)--(1,1);
+\foreach \x/\y/\n in {.2/.4/20,.5/.5/60,.8/.6/20}{\fill[Rule](\x,\y)circle(2.4pt)node[above left]{$n=\n$};\node[below] at (\x,0){$\x$};\node[left] at (0,\y){$\y$};}
+\end{scope}
+\end{tikzpicture}\end{center}\medskip
+\question{7}{What does the rightmost bin imply?}{It understates risk by 0.2}{It predicts 0.6 and observes 0.8}{It contributes no calibration error}{The forecast overstates risk by 0.2}
+\question{8}{What is the displayed binned ECE?}{0.20}{0.40}{0.08}{0.00}
+\question{9}{What happens if all three bins are merged into one?}{The gap stays at 0.08}{The new gap is zero}{The new gap is 0.20}{The gap must increase}
+\null
+\paper{qv3-1}{FIGURE STUDY   /   PCA}{Items 10--12}{A projection in the plane}
+\pdfbookmark[1]{A projection in the plane}{plate3}
+The data are already centered. The solid line is the retained axis. Its positive direction points toward the upper right. Squares have equal side lengths.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\begin{scope}[scale=.84]
+\draw[gray!25](-3,-2)grid(3,2);\draw[->](-3.3,0)--(3.4,0)node[right]{$x_1$};\draw[->](0,-2.35)--(0,2.4)node[above]{$x_2$};
+\draw[->,Work,very thick](-2.2,-2.2)--(2.3,2.3)node[right]{$v$};
+\foreach \x/\y/\n in {2/0/A,0/2/B,-2/-2/C}{\fill[Term](\x,\y)circle(3pt);}
+\node[above right] at (2,0){A};\node[right] at (.1,2){B};\node[left] at (-2.05,-2){C};
+\foreach \i in {-2,2}{\node[below] at (\i,0){$\i$};\node[left] at (0,\i){$\i$};}\end{scope}
+\end{tikzpicture}\end{center}\medskip
+\question{10}{Which observations have identical scores on the retained axis?}{B and C}{A and C}{All three scores differ}{A and B}
+\question{11}{What is the orthogonal reconstruction of A?}{$(2,2)$}{$(1,1)$}{$(2,0)$}{$(0,0)$}
+\question{12}{What is the mean squared Euclidean reconstruction error per observation?}{$4/3$}{$2/3$}{$2$}{$4$}
+\null
+\paper{qv4-1}{FIGURE STUDY   /   OPTIMIZATION}{Items 13--15}{Reading descent from a trace}
+\pdfbookmark[1]{Reading descent from a trace}{plate4}
+The graph shows a single coordinate of the error after successive updates on a scalar quadratic. Assume a constant positive step $\eta$ and curvature $h>0$.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\draw[->](-.4,0)--(10,0)node[right]{Step};\draw[->](0,-1.3)--(0,2.4)node[above]{Error};
+\draw[Term,thick] plot[mark=*,mark size=1.8pt]coordinates{(0,2)(1.8,-1)(3.6,.5)(5.4,-.25)(7.2,.125)(9,-.0625)};
+\foreach \i in {0,...,5}{\node at (1.8*\i,-1.65){\i};}
+\foreach \i in {2,-1,.5}{\node[left] at (0,\i){$\i$};}
+\end{tikzpicture}\end{center}\medskip
+\question{13}{Which multiplier takes one plotted error to the next?}{$1/2$}{$-1/2$}{$-2$}{$3/2$}
+\question{14}{Using $e_{t+1}=(1-\eta h)e_t$, which value of $\eta h$ fits the trace?}{$1/2$}{$2$}{$3/2$}{$-1/2$}
+\question{15}{If the plotted step size is doubled, what happens to nonzero errors?}{Signs alternate and magnitudes double}{The errors reach zero in one step}{The magnitude stays constant}{Signs stop alternating and magnitudes halve}
+\null
+\paper{qv5-1}{FIGURE STUDY   /   TREES}{Items 16--18}{Which tree drew the boundary?}
+\pdfbookmark[1]{Which tree drew the boundary?}{plate5}
+Each dashed cut is one axis-aligned split. The shading gives the predicted class. Use a split only inside the region in which it is drawn.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\fill[Term!15](0,0)rectangle(3,4);\fill[Work!20](3,0)rectangle(8,2);\fill[Term!15](3,2)rectangle(8,4);
+\draw[->](0,0)--(8.7,0)node[right]{$x$};\draw[->](0,0)--(0,4.4)node[above]{$y$};
+\draw[dashed,thick](3,0)--(3,4);\draw[dashed,thick](3,2)--(8,2);
+\node[below] at (3,0){3};\node[left] at (0,2){2};
+\node at (1.1,2.9){Class A};\node at (6,3){Class A};\node at (6,1){Class B};
+\fill[Wine](2,1)circle(2.5pt)node[above]{P};\draw[->,Wine,very thick](2,1)--(4,1)node[above]{Q};
+\end{tikzpicture}\end{center}\medskip
+\question{16}{Which split was applied at the root of the displayed partition?}{$y<2$}{$x<2$}{$y<3$}{$x<3$}
+\question{17}{How many terminal leaves are shown, counting separate regions with the same prediction?}{Two}{Four}{Three}{One}
+\question{18}{Which change takes P to Q and changes the prediction?}{Increasing $y$ across 2 while keeping $x<3$}{Decreasing $x$ while holding $y$ fixed}{Moving into the upper-right leaf}{Increasing $x$ across 3 while keeping $y<2$}
+\null
+\paper{qv6-1}{FIGURE STUDY   /   TRAINING}{Items 19--21}{Diagnosing a training run}
+\pdfbookmark[1]{Diagnosing a training run}{plate6}
+Loss is measured after each epoch under identical evaluation settings. The blue curve is training loss; the dashed red curve is validation loss. Lower is better.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\draw[->](0,0)--(9.8,0)node[right]{Epoch};\draw[->](0,0)--(0,4.25)node[above]{Loss};
+\foreach \i in {1,...,6}{\draw[gray!25](1.5*\i,0)--(1.5*\i,4);\node[below]at(1.5*\i,0){\i};}
+\draw[Term,very thick]plot[mark=*]coordinates{(1.5,3.3)(3,2.1)(4.5,1.3)(6,.85)(7.5,.55)(9,.35)}node[right]{Train};
+\draw[Wine,thick,dashed]plot[mark=square*]coordinates{(1.5,3.7)(3,2.6)(4.5,1.9)(6,1.7)(7.5,2.1)(9,2.9)}node[right]{Validation};
+\end{tikzpicture}\end{center}\medskip
+\question{19}{Which checkpoint would a minimum-validation-loss rule retain?}{Epoch 3}{Epoch 5}{Epoch 4}{Epoch 6}
+\question{20}{Which diagnosis best matches the last two transitions?}{Both losses have reached a common noise floor}{Growing generalization gap consistent with overfitting}{Failure to reduce the training objective}{A guaranteed shift in the input distribution}
+\question{21}{After using these curves to select the checkpoint, which estimate best assesses the selected model on new cases?}{Loss on an independent test sample}{Minimum of the dashed curve}{Final value of the blue curve}{Mean of the last three validation losses}
+\null
+\paper{qv7-1}{FIGURE STUDY   /   NETWORKS}{Items 22--24}{A hidden layer as a circuit}
+\pdfbookmark[1]{A hidden layer as a circuit}{plate7}
+Every line is a separate trainable scalar weight. Each hidden unit and the linear output have a bias. Each input and hidden value is scalar. Hidden activations are ReLUs with derivative set to zero at the kink.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\foreach \i in {1,2}{\foreach \j in {1,2,3}{\draw[Term!55,->](0,{4.5-1.6*\i})--(4,{5-1.5*\j});}}
+\foreach \j in {1,2,3}{\draw[Work,->](4,{5-1.5*\j})--(8,2);\node[draw=Work,fill=white,circle]at(4,{5-1.5*\j}){$h_\j$};}
+\foreach \i in {1,2}{\node[draw=Term,fill=white,circle]at(0,{4.5-1.6*\i}){$x_\i$};}
+\node[draw=Rule,fill=white,circle]at(8,2){$y$};
+\node[below] at (0,0){Inputs};\node[below] at (4,0){Hidden};\node[below] at (8,0){Output};
+\end{tikzpicture}\end{center}\medskip
+\question{22}{How many trainable scalars are in the diagram including biases?}{9}{12}{15}{13}
+\question{23}{For a case where only the middle hidden unit is active, which input weights can receive nonzero gradients from that case's data loss?}{All six input weights}{Only those entering $h_2$}{Only those entering $h_1$ and $h_3$}{None, since the output is linear}
+\question{24}{If the three ReLUs are replaced by identities, what can the whole diagram express?}{An arbitrary quadratic}{Only a homogeneous linear map with no intercept}{An affine map of the inputs}{Three independently chosen affine regions}
+\null
+\paper{qv8-1}{FIGURE STUDY   /   CONVOLUTION}{Items 25--27}{Reading a filter's footprint}
+\pdfbookmark[1]{Reading a filter's footprint}{plate8}
+The diagram shows all taps of two adjacent outputs of a one-dimensional filter. Continue the same pattern to the right while all taps fit. No padding is used.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\foreach \i in {0,...,8}{\node[draw=gray!60,minimum width=9mm,minimum height=8mm]at(1.3*\i,0){$x_{\i}$};}
+\foreach \j/\c in {0/Term,1/Work}{\foreach \i in {0,2,4}{\draw[->,\c,thick]({1.3*(\i+2*\j)},.42)--({1.3*(2+2*\j)},2.55);}
+\node[fill=\c!12,text=\c,minimum width=12mm,minimum height=8mm] at ({1.3*(2+2*\j)},3){$y_\j$};}
+\end{tikzpicture}\end{center}\medskip
+\question{25}{Which triple describes kernel width, dilation and stride in that order?}{$(3,2,2)$}{$(5,1,2)$}{$(3,1,2)$}{$(3,2,1)$}
+\question{26}{How many outputs fit the full displayed input?}{Two}{Three}{Four}{Five}
+\question{27}{Which pair of inputs is used by both pictured outputs?}{$x_1,x_3$}{$x_0,x_6$}{$x_4,x_6$}{$x_2,x_4$}
+\null
+\paper{qv9-1}{FIGURE STUDY   /   SEQUENCES}{Items 28--30}{Following a recurrent state}
+\pdfbookmark[1]{Following a recurrent state}{plate9}
+The solid arrows carry numerical values. A dashed vertical mark detaches the carried state from the earlier computation graph. Only the final state incurs a loss. Each transition uses the same $W$.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\foreach \i in {1,...,4}{\node[draw=Term,fill=Term!9,minimum width=11mm,minimum height=8mm]at(2.6*\i,2){$h_\i$};\draw[->,Work](2.6*\i,.25)node[below]{$x_\i$}--(2.6*\i,1.58);}
+\foreach \i in {1,2,3}{\draw[->,thick]({2.6*\i+.55},2)--node[above,pos=.28]{$W$}({2.6*\i+2.05},2);}
+\draw[Wine,dashed,very thick](6.5,.15)--(6.5,3.1)node[above]{Detach};\draw[->,Rule,thick](10.4,2.4)--(10.4,3.15)node[above]{Loss};
+\end{tikzpicture}\end{center}\medskip
+\question{28}{Can changing $x_1$ change the numerical loss when the forward pass is rerun?}{No, the marked state becomes zero}{No, $W$ is shared}{Yes, through the carried value of $h_2$}{Only if a separate loss is added at $h_1$}
+\question{29}{Through how many pictured uses of $W$ does this loss send a direct parameter-gradient contribution after detachment?}{Two}{One}{Three}{Zero}
+\question{30}{Which quantity is zero by construction in the truncated backward pass, even if a full finite difference could be nonzero?}{The value of $h_2$}{The gradient of the final readout by necessity}{The gradient reaching $x_1$ from the final loss}{The numerical change caused by altering $x_3$}
+\null
+\paper{qv10-1}{FIGURE STUDY   /   TRANSFORMERS}{Items 31--33}{A masked attention map}
+\pdfbookmark[1]{A masked attention map}{plate10}
+Rows are queries; columns are keys. Numbers are weights after softmax. A dash means masked. Each key supplies the scalar value printed above its column.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\foreach \j/\v in {1/2,2/6,3/10}{\node at (2.1*\j,3.5){$v_\j=\v$};}
+\foreach \i in {1,2,3}{\node[left] at (.8,3.6-\i){$q_\i$};}
+\foreach \i/\j/\v/\d in {1/1/1/45,1/2/--/0,1/3/--/0,2/1/0.75/36,2/2/0.25/13,2/3/--/0,3/1/0.25/13,3/2/0.25/13,3/3/0.50/25}{
+\node[fill=Term!\d,draw=gray!40,minimum width=21mm,minimum height=10mm]at(2.1*\j,3.6-\i){\v};}
+\end{tikzpicture}\end{center}\medskip
+\question{31}{What is the scalar output of the second query before any output projection?}{4}{5}{6}{3}
+\question{32}{If only the third value increases by four, with keys and queries fixed, which output changes and by how much?}{All three, by four}{Only the third, by two}{Only the third, by four}{The second and third, each by two}
+\question{33}{Which operation could produce the blank cells as exact zeros before mixing values?}{Mask future logits with negative infinity before softmax}{Set future logits to zero before softmax}{Normalize each column over queries}{Set future values to zero but keep all logits finite}
+\null
+\paper{qv11-1}{FIGURE STUDY   /   TRANSFER}{Items 34--36}{A change of scanner}
+\pdfbookmark[1]{A change of scanner}{plate11}
+The same held-out digits are evaluated in every row. The scanner reverses the contrast; a reference strip reveals the reversal. The bars show accuracy, not training loss. Source: transfer learning lecture, slide 34.\par\medskip
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,>=latex]
+\foreach \y/\v/\c/\lab in {3/95.3/Term/Original scans,2/4.9/Wine/Reversed scans,1/88.9/Rule/Refit head,0/95.3/Work/Correct input}{
+\node[left]at(0,\y){\lab};\fill[gray!12](0,\y-.27)rectangle(7,\y+.27);\fill[\c!85](0,\y-.27)rectangle(.07*\v,\y+.27);\node[right]at(7,\y){$\v\%$};}
+\end{tikzpicture}\end{center}\medskip
+\question{34}{Which comparison best isolates the impact of reversing contrast with the original reader fixed?}{Refit head versus corrected input}{Original scans versus refit head}{Original scans versus reversed scans}{Reversed scans versus refit head}
+\question{35}{What does the equality of the first and last bars establish by itself?}{The same individual errors on every digit}{Equal aggregate accuracy on these cases}{The same posterior probabilities for every digit}{Equal accuracy for every writer subgroup}
+\question{36}{A new scanner preserves contrast but writers form digits differently. Which test addresses that shift?}{Apply the earlier inversion and assume the same recovery}{Split individual scans at random across repeated writers}{Select a correction by maximizing the final test score}{Evaluate on held-out writers from the new population}
+\null
+

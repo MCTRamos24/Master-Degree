@@ -1,0 +1,39 @@
+\Needspace{6\baselineskip}
+\section{SQL Tables, Queries, DML, and DDL}
+A relational database organizes records as rows in named tables with columns. A query such as \texttt{SELECT LastName FROM users WHERE UserID = 1} produces a result set containing values satisfying the predicate. Data manipulation statements include \texttt{SELECT}, \texttt{UPDATE}, \texttt{INSERT}, and \texttt{DELETE}; data-definition language (DDL) statements create or alter tables, define indexes, establish relationships, and impose constraints. SQL implementations share major keywords but add vendor-specific syntax and procedures, so the exact behavior is database-dependent.
+
+\Needspace{6\baselineskip}
+\section{A statement has a shape}
+A library wants a list of books by a particular author. The shape of the question is fixed: select the title from the catalogue where the author matches a value. The name changes, but the operation does not.
+
+\begin{lstlisting}[language=SQL,style=sparkcode]
+SELECT title FROM catalogue WHERE author = ?
+\end{lstlisting}
+
+The placeholder stands for one value supplied through the database driver's binding interface. A name containing punctuation is still one name. The driver and database preserve the distinction between the query's grammar and the value. In contrast, joining text and then asking the database to parse the result gives no such structural guarantee.
+
+A request to change the selected column is different. Choose between predefined statements, or map the requested field to an approved identifier. Finally, enforce which rows this reader may see: a structurally valid query can still be too powerful.
+
+\Needspace{6\baselineskip}
+\section{Escaping and Parameter Binding}
+The lecture discusses escaping routines such as PHP \texttt{addslashes}. Escaping can be incorrect when the database, connection encoding, SQL mode, field type, or later decoding differs from the assumptions of the escape routine. Numeric and date fields also have syntax risks even when quote characters are not involved.
+
+Parameterized queries bind values separately from the query text. The application supplies a fixed statement with placeholders, then binds the username and password as values. The SQL parser therefore treats them as data instead of syntax. This is the preferred general defense for values. It does not automatically parameterize identifiers or arbitrary query fragments; dynamic structure should use a fixed mapping to approved choices.
+
+Stored procedures can provide a stable interface and may affect performance or bandwidth, but a stored procedure that concatenates its arguments into dynamic SQL remains vulnerable. The security property comes from safe parameter handling inside the database operation, not from the fact that code is called a procedure.
+
+\Needspace{6\baselineskip}
+\section{Database Commands, Privileges, and Error Handling}
+Restrict database commands and routines by role. A reporting account that needs only a view should not inherit the privileges of a schema administrator.
+
+Least privilege reduces impact: a web application should not connect as a database administrator or \texttt{sa} when it needs only restricted table operations. Limit access to tables and stored procedures, remove unused procedures, handle database exceptions internally, and do not return ODBC/OLE DB or SQL error details to untrusted clients. Protected logs should capture enough information for investigation without exposing secrets in the response.
+
+\Needspace{6\baselineskip}
+\section{Defense in Depth for SQL Injection and IDS}
+The lecture recommends input validation, parameterized queries or safe stored procedures, language/system controls, least privilege, and configuration-specific threat analysis. SSA-4 and SSA-5 add an important clarification: character blacklists and generic “sanitization” are fragile, while allowlists are appropriate for constrained choices and output encoding must match the final context.
+
+IDS and web-application scanners are detection layers. A signature can alert on known patterns, while anomalies and error behavior can reveal suspicious activity. However, obfuscation, encoding, query variations, legitimate unusual input, and database-specific syntax complicate detection. A system should test the application logic and access-control properties directly rather than assume that blocking known strings prevents injection.
+
+\begin{keyconcept}
+If the database receives a query whose structure was assembled using untrusted values, a filter may only be seeing one representation of the vulnerability. Parameter binding removes the interpretation ambiguity at the application/database boundary; least privilege and monitoring limit residual risk.
+\end{keyconcept}

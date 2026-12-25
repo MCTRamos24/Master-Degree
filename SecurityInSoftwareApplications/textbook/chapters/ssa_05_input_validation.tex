@@ -1,0 +1,162 @@
+\chapter{Input Validation, Injection, and File-System Boundaries}
+\label{chap:ssa05}
+
+Input validation is a security boundary: it determines whether a value has the type, range, format, and meaning that an operation expects. Many attacks exploit the gap between what a program assumes about input and what an attacker can actually supply. SSA-5 revisits command and SQL injection, then adds file-name injection and general principles for validating untrusted data. The format-string and buffer-overflow mechanisms are developed in SSA-4 and SSA-3; this chapter focuses on how input crosses into commands, queries, and resources.
+
+\section{Validation as a Contract at Trust Boundaries}
+Every entry point that receives data from outside a trusted component should define a contract. That contract includes the representation, allowed type, range or length, syntax, semantics, authorization context, and failure behavior. Validation is not a vague instruction to “sanitize” a string. A value accepted for a username is not automatically safe as a SQL fragment, shell argument, HTML, or filesystem path.
+
+Validation should be applied at clear choke points where untrusted data enters the application. The same canonical representation must be used for validation and subsequent use; otherwise an attacker may validate one representation and cause a later layer to interpret another. The lecture's broader sequence is to resolve encoding issues, normalize or cleanse as required by the context, validate type/range/format, and then validate meaning.
+
+\section{Command Injection and Process Invocation}
+The SSA-5 CGI example constructs a command pipeline from an email address. If the address is concatenated into a shell command, a separator can terminate the intended argument and begin another command. The C example similarly builds a printer command and passes the result to \texttt{system}. The security weakness is not a particular metacharacter; it is invoking a language interpreter on a string containing attacker-controlled text.
+
+\begin{examplebox}{Command construction boundary}
+The lecture's vulnerable pattern is equivalent to building a string such as \texttt{"system lpr -P " + printerName} and then handing the complete string to a shell. Even if the buffer is large enough, the shell still parses the input as command syntax. A length bound addresses capacity, not interpretation.
+\end{examplebox}
+
+Many APIs can introduce command interpretation: the lecture lists C/C++ \texttt{system}, \texttt{execvp}, and \texttt{ShellExecute}; Java \texttt{Runtime.exec}; and Perl/Python evaluation and process functions. Each API has its own contract. Prefer a fixed executable and a separate argument vector rather than an intermediate shell. Validate the argument according to the called program's semantics and execute with minimal privileges. Least privilege limits impact but does not prevent injection.
+
+SSA-4's shell examples show why a blacklist is incomplete; SSA-5 adds the process and language API inventory. The same data/code separation principle applies to command interpreters, expression evaluators, and dynamically constructed scripts.
+
+\section{SQL Injection: Query Structure Versus Values}
+The lecture's login example constructs a query by concatenating a username and password into SQL text. When the application accepts a value containing SQL syntax, the database parses that syntax as part of the query. An input can alter the predicate or comment out the remainder of the intended condition. The result may be authentication bypass or unauthorized data access.
+
+\begin{lstlisting}[language=PHP,style=sparkcode]
+$query = "SELECT * FROM Accounts WHERE Username = '" .
+         $username . "' AND Password = '" . $password . "';";
+$result = mysql_query($query);
+if (mysql_num_rows($result) > 0) {
+    $login = true;
+}
+\end{lstlisting}
+
+This is the source slide's legacy PHP-style concatenation pattern, not a recommendation to use the old \texttt{mysql\_query} API. The unsafe property is that username and password become part of the SQL source string before the database parses it.
+
+\begin{examplebox}{What changes in an injected query?}
+The source slides show a valid query of the form \texttt{SELECT * FROM Accounts WHERE Username = 'pippo' AND Password = 'secret'}. They then show a username input that closes the quoted value, adds a condition that evaluates true, and comments out the remaining predicate. The lesson is the parsing change: a value intended as a username becomes part of the SQL program. Treat this as a local teaching example; do not test it against a real account system.
+The source's illustrative username is \texttt{' OR 1=1; /*}. Its role is to show how quote termination, a Boolean condition, and a comment delimiter alter parsing in a constructed query; the example is confined to the course's local reasoning and is not an instruction to test a live login service.
+\end{examplebox}
+
+The common mechanism across SQL, shell, and format-string attacks is concatenating data with executable syntax and then interpreting the result. Prepared statements prevent SQL values from changing the query's structure by binding them separately:
+\begin{lstlisting}[language=Java,style=sparkcode]
+PreparedStatement login = connection.prepareStatement(
+    "SELECT * FROM Account WHERE Username = ? AND Password = ?");
+login.setString(1, username);
+login.setString(2, password);
+ResultSet rows = login.executeQuery();
+\end{lstlisting}
+
+The database receives a fixed query and typed parameter values. It does not reparse a parameter as SQL syntax. This is the preferred defense for values. It does not decide whether a user is authorized to access a record, and it does not automatically make dynamically selected table names or query structure safe; those choices require a fixed mapping or a carefully constrained allowlist.
+
+\section{Stored Procedures, Database Commands, and Function Calls}
+A stored procedure is not automatically immune to injection. SSA-5 shows an Oracle-style procedure that concatenates its parameters into dynamic SQL and executes the constructed string. Calling that procedure with bound parameters protects the outer Java-to-procedure call, but if the procedure builds and executes new SQL from those values, the inner query remains injectable. Each interpretation boundary must preserve structure/value separation.
+
+\begin{lstlisting}[language=SQL,style=sparkcode]
+-- Source-slide schematic: dynamic query construction is unsafe
+sql_text = "SELECT * FROM Account WHERE username='" + name +
+           "' AND password='" + password + "'"
+EXECUTE(sql_text)
+\end{lstlisting}
+
+The source deck labels this procedure Oracle PL/SQL but prints T-SQL-style \texttt{@} variables and \texttt{EXEC} syntax. It is therefore reproduced here as a conceptual dynamic-SQL pattern, not valid Oracle code. A client-side \texttt{CallableStatement} can bind procedure arguments, but this only protects the call boundary; the procedure body must use its own safe parameterization rather than concatenate those arguments into another SQL string.
+
+The lecture also distinguishes SQL injection from database-command injection and database function-call injection. A database command such as a server-specific procedure may execute operating-system or administrative functionality when enabled. A database function can make external requests or trigger other effects; the slide uses Oracle's \texttt{UTL\_HTTP} as an example of a database-side HTTP request. These cases are highly dependent on database product, configuration, privileges, and enabled features.
+
+The lecture's Java example uses a \texttt{CallableStatement} with bound parameters to call a stored procedure. Parameter binding keeps those input values separate from the caller's call syntax; it does not repair unsafe dynamic SQL assembled inside the procedure. The slide's purported “Oracle PL/SQL” snippet mixes T-SQL-style \texttt{@} variables and \texttt{EXEC} syntax, so it is treated here as a conceptual dynamic-SQL example rather than valid Oracle source.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Related injection boundaries and their primary control.}
+\label{tab:ssa05-injection-boundaries}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.8cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Boundary & Failure mechanism & Primary control \\
+\midrule
+Shell command & User data alters parsed command structure & Avoid shell strings; use fixed executable and separate arguments \\
+SQL query & User value changes query syntax or predicates & Parameterized query/bind variables; constrain dynamic structure \\
+Stored procedure & Procedure assembles dynamic SQL unsafely & Review the procedure's internal query construction \\
+Database command/function & Input invokes privileged or external DB features & Restrict features and privileges; validate and constrain operations \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:ssa05-injection-boundaries} distinguishes the interpreter boundaries and primary controls. Stored procedures can improve reuse and may affect performance and bandwidth, but their security depends on implementation. The course explicitly advises checking details for the chosen language, driver, database, and configuration rather than assuming a mechanism is safe by name.
+
+\section{File-Name Injection and Path Traversal}
+A user-supplied filename may identify more than a regular file. It may name a sensitive existing file, a device or spool endpoint, or a file that the user can reach through another mount or path. The result can affect confidentiality (reading protected data), integrity (overwriting or influencing a file), or availability (blocking on or misusing a device).
+
+Concatenating a user name to a trusted directory prefix does not by itself confine access. A traversal component such as repeated parent-directory segments can escape the intended directory after path resolution. Encodings, alternate separators, symbolic links, case normalization, and platform-specific path rules complicate filtering. Validate the canonical resolved path against the authorized root and use existing, reviewed path-handling code where possible. Sandboxing or a restricted filesystem view can provide defense in depth, but authorization still belongs at the resource boundary.
+
+The slide contrasts a name that points toward a sensitive existing file (for example, a parent-directory path to a system password file), a device/spool path, and a file reachable through another mount such as removable media or a temporary directory. These examples show why validating a filename's characters is not enough: the resolved object and the caller's authority over it must also be checked.
+
+\section{Validation, Canonicalization, and Type/Ranges}
+Never assume an input is trustworthy because it came through a user interface, has an expected label, or passed a superficial character check. Applications may have domain-specific input risks beyond buffer, command, SQL, and file-name injection. Implicit assumptions such as “usernames only contain letters and digits” must be explicit, justified by the specification, and consistently enforced.
+
+An allowlist describes the valid input domain; a blacklist tries to enumerate every forbidden representation. The lecture recommends allowlists because a missed metacharacter, alternate encoding, or new syntax can defeat a blacklist. For numeric inputs, parse into a numeric type and check the permitted range before arithmetic or indexing. For structured identifiers, define the allowed grammar and reject ambiguous forms. For free-form text, use a context-appropriate encoder at the point where it enters an interpreter rather than deleting arbitrary characters.
+
+Encoding must be resolved before validation. Otherwise the validator may see an encoded form while the consumer sees decoded syntax. Repeated decoding or canonicalization at multiple layers can also reveal new metacharacters, so the accepted representation should be well-defined and the same value should be used for authorization and action.
+
+\section{Prevention and Detection}
+The lecture recommends discovering known weaknesses in the language and platform, avoiding unsafe constructs where possible, and validating at clear input choke points with reusable, reviewed code. Detection complements prevention:
+\begin{itemize}
+  \item \textbf{Adversarial testing:} use long, malformed, boundary, and context-specific inputs; a web response that exposes SQL errors is a warning sign.
+  \item \textbf{Taint tracking:} mark untrusted sources and follow their flow to sensitive sinks, with static or runtime checks.
+  \item \textbf{Code review and static analysis:} inspect string concatenation, interpreter calls, parameter binding, path handling, and validation order.
+\end{itemize}
+
+The lecture names WebScarab as an example web-application testing tool and refers to taint checking in PREfast. These are source-era examples; tool names do not replace the underlying method, and current tooling should be selected for the stack in use.
+
+\section{Input-Related Error Taxonomies}
+SSA-5 connects input validation to broader software-security taxonomies, including the “19 Deadly Sins” and the Seven Pernicious Kingdoms. The source's taxonomy figure groups input and representation errors with buffer errors, numeric errors, pathname traversal, format strings, command injection, SQL injection, code injection, and related categories. Taxonomies help organize review and learning; they are not exhaustive checklists, and identifiers or classifications can change across taxonomy versions.
+
+The lecture's 2005 “19 Deadly Sins of Software Security” slide lists: buffer overruns; format-string problems; integer overflows; SQL injection; command injection; failure to handle errors; cross-site scripting; failure to protect network traffic; magic URLs or hidden form fields; improper use of TLS/SSL; weak passwords; failure to store and protect data securely; information leakage; improper file access; trusting network name resolution; race conditions; unauthenticated key exchange; weak random numbers; and poor usability. The slide highlights input-related items, but the list also includes design, cryptographic, error-handling, and operational failures.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Taxonomy identifiers and child categories visible in the SSA-5 CWE classification slide.}
+\label{tab:ssa05-taxonomy}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.3cm} Y}
+\toprule
+\rowcolor{TableTint}
+Parent family in slide & Identifiers/examples shown beneath it \\
+\midrule
+\textbf{CWE-19: Data Handling} & CWE-189 numeric errors; CWE-199 information management; CWE-20 input validation; CWE-200 information leak; CWE-21 pathname traversal/equivalence; CWE-22 path traversal; CWE-58 link following; CWE-118 buffer errors; CWE-74 injection; CWE-134 uncontrolled format string; CWE-77/78 command injection; CWE-79 XSS; CWE-89 SQL injection; CWE-94 code injection \\
+\textbf{CWE-254: Security Feature} & CWE-255 credentials; CWE-264 permissions/privileges/access control; CWE-287 authentication; CWE-310 cryptographic issues; CWE-345 data authenticity; CWE-352 CSRF \\
+\textbf{CWE-361: Time and State} & CWE-382 race condition; CWE-399 resource-management errors \\
+\textbf{Other branches} & CWE-1 location; CWE-2 environment; CWE-16 configuration; CWE-17 code; CWE-18 source code; CWE-503 byte/object code; CWE-398 code quality; CWE-657 secure-design principles \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:ssa05-taxonomy} reconstructs the hierarchy at a readable scale rather than copying the slide image. The identifiers and labels are transcribed as visible in the source graphic; this historical taxonomy snapshot is not asserted to be the latest official CWE structure.
+
+\section{Chapter Summary}
+Input validation establishes a contract for untrusted data, but it must be paired with safe APIs at every interpreter and resource boundary. Parameterized queries preserve SQL structure; stored procedures remain vulnerable if they build dynamic SQL internally. Command strings, database features, and file paths require distinct controls. Canonicalization, allowlists, type/range checks, least privilege, taint analysis, tests, and review are complementary. A blacklist or generic “sanitize” function cannot make arbitrary input safe in every context.
+
+\section{Quick Review and Active Recall}
+\begin{enumerate}[label=\textbf{L1.\arabic*}]
+  \item What is the difference between validating an input value and encoding it for an output context?
+  \item Why do prepared statements prevent a value from becoming SQL syntax?
+  \item Name the three security objectives that file-name injection can affect.
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L2.\arabic*},start=1]
+  \item Why can a stored procedure remain vulnerable when called with bound parameters?
+  \item Explain why canonicalization should precede path validation.
+  \item Compare an allowlist with a blacklist and identify a limitation of each.
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L3.\arabic*},start=1]
+  \item Trace how a concatenated login query changes when an attacker controls a quoted value.
+  \item How can a database function-call injection cross a firewall boundary?
+  \item What can taint analysis establish, and what policy information must it be given?
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L4.\arabic*},start=1]
+  \item Design a safe process-invocation interface for a user-selected printer. State what still must be validated.
+  \item Why is “remove all suspicious characters” not a robust general input-validation strategy?
+\end{enumerate}
+
+\section{Source and Editorial Notes}
+Primary source: SSA-5, physical pages 1--31. Progressive SQL-login slides on pages 8--13 are consolidated into a step-by-step query explanation; the prepared-statement slides on pages 15 and 17 are consolidated while retaining variable binding and the comparison between vulnerable and parameterized forms. The CGI and C command-injection examples follow pages 4--6; the database-command and function-call cases follow pages 19--20; the file-name cases follow pages 23--24; and prevention/detection follows pages 26--28. The taxonomy on physical page 31 is reconstructed from the image and the source identifiers are described as historical taxonomy labels. Source examples are analyzed as course material, not presented as instructions to attack live systems.

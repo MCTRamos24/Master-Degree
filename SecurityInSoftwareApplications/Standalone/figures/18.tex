@@ -1,0 +1,7 @@
+\node[tile=Term] (a) at (0,1) {Storage reference};
+\node[tile=Work] (b) at (5.1,1) {Persistent list};
+\node[tile=Term] (c) at (0,-0.5) {Memory variable};
+\node[tile=Rule] (d) at (5.1,-0.5) {Temporary copy};
+\draw[route] (a) -- (b);
+\draw[route] (c) -- (d);
+\draw[route,dashed] (b.east) -- ++(1.4,0) |- (d.east);\node[right,Slate] at (8,.25){copy};

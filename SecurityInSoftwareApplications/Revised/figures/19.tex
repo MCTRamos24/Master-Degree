@@ -1,0 +1,6 @@
+\node[tile=Term] (a) at (0,0) {Well-typed ID};
+\node[tile=Rule] (b) at (4.6,0) {Policy check};
+\node[tile=Work] (c) at (9.2,0) {Release record};
+\draw[route] (a) -- (b);
+\draw[route] (b) -- (c);
+\node[below=1mm of a,Term]{Valid representation};\node[below=1mm of b,Rule]{Authorized caller?};\node[below=1mm of c,Work]{Permitted effect};

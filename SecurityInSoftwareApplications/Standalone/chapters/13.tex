@@ -1,0 +1,99 @@
+\Needspace{6\baselineskip}
+\section{When should the service check again?}
+The transcript service from the previous chapter has passed its tests. The team tried a student who owned the record and one who did not. Then the registrar corrected a record while its report was waiting for delivery. The original owner could still download it.
+
+Which line of code is wrong? Perhaps none. If the requirement says only \emph{check ownership when a report is requested}, the system may be doing exactly what was specified. The missing decision is \emph{when} permission must hold. Discovering that after release can mean changing the queue, the delivery service, old links and user instructions together.
+
+\term{A Secure Development Lifecycle (SDL)} puts security decisions inside ordinary development. A repeatable process gives the decision an owner. Training helps the owner recognize the risk. Measures such as the number of delivery paths tested show whether the team followed through. None of these substitutes for testing the actual rule.
+
+Figure~\ref{fig:ssa13-sdl} shows why the process returns to requirements. The incident changes the question the team must answer, not just the code it must repair.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.2cm,minimum height=0.85cm] at (1.5,3.2) (req) {Requirements};
+  \node[clientnode,minimum width=2.0cm,minimum height=0.85cm] at (4.3,3.2) (design) {Design};
+  \node[clientnode,minimum width=2.0cm,minimum height=0.85cm] at (7.0,3.2) (impl) {Implementation};
+  \node[masternode,minimum width=2.0cm,minimum height=0.85cm] at (9.7,3.2) (verify) {Verification};
+  \node[datanode,minimum width=1.8cm,minimum height=0.85cm] at (12.2,3.2) (release) {Release};
+  \node[storagenode,minimum width=1.8cm,minimum height=0.85cm] at (14.4,3.2) (response) {Response};
+  \draw[dataflow] (req) -- (design);
+  \draw[dataflow] (design) -- (impl);
+  \draw[dataflow] (impl) -- (verify);
+  \draw[dataflow] (verify) -- (release);
+  \draw[dataflow] (release) -- (response);
+  \draw[controlbi] (response.south).. controls +(0,-1.7) and +(0,-1.7).. (req.south);
+  \node[font=\scriptsize,align=center] at (7.8,0.65) {Threats, architecture, code, tests, and operational feedback are revisited as the system changes.};
+\end{tikzpicture}
+\caption{A delivery failure can expose an incomplete requirement. The return path represents that feedback.}
+\label{fig:ssa13-sdl}
+\end{figure}
+
+\Needspace{5\baselineskip}
+\subsection{Write a rule that someone can test}
+The \term{requirement} is now precise: at release time, the recipient must own the current record or hold an explicit delegation. Ask the registrar what happens during a correction, what counts as delegation and what evidence of release must be retained. Resolve conflicts with operational and legal requirements before choosing a mechanism.
+
+\subsection{Put the decision where it can be enforced}
+At \term{design} time, draw every path from storage to a reader. A threat model shows where a stale decision might be reused. Mark the trusted computing base (TCB): here it includes the ownership source and the delivery service. Give the renderer access only to the record it needs. Describe the data types, entry points and fallback behavior. UMLsec and SecureUML are two ways to express security constraints in design models.
+
+During \term{implementation}, route downloads through the same authorization module. A review should trace the actual call sites, including retries. Could ownership change between the check and release? Bind the decision to the version being delivered. Coding standards, secure builds and documented interfaces help maintain that guarantee when the code changes.
+
+\subsection{Make the old failure part of the test}
+For \term{verification}, queue a report, correct its owner, then request delivery as the former owner. Check that neither a file nor a usable download link is returned. A second test must still allow the current owner. Record both results against the build. Static analysis and fuzz testing can reveal other defects, but neither supplies this business rule.
+
+\begin{examplebox}{Release and response}
+Before release, decide who will review denied deliveries and how to withdraw outdated links. After release, investigate reports against the exact deployed version. If a second export path bypassed the check, fix the shared decision and add a regression test for that path. Publishing a patch closes the incident only when the affected deployment has actually changed.
+\end{examplebox}
+
+\Needspace{6\baselineskip}
+\section{What a final security review can decide}
+In Microsoft's SDL, a security advisor helps the team identify risks early. A later \emph{security push} revisits changed and legacy code. The Final Security Review (FSR) then asks whether the evidence justifies shipping. If the download rule was never specified, the reviewer must return to requirements rather than ask for another run of the same tests.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Microsoft SDL milestones and the evidence expected at each stage.}
+\label{tab:ssa13-microsoft-sdl}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.8cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Milestone} & \coltitle{Security activities} & \coltitle{Evidence/work product} \\
+\rowcolor{TableBand}Inception/\allowbreak requirements & Assign security advisor; identify objectives and security requirements & Milestones, requirements, responsibilities \\
+Design/\allowbreak threat modeling & Document design guidelines, architecture, attack surface, and threat model & Reviewed threat model and design decisions \\
+\rowcolor{TableBand}Implementation/\allowbreak security push & Apply coding and test standards, tools, code review, fuzzing; re-review legacy and changed code & Review records, tests, fixed and residual defect lists \\
+Release/\allowbreak FSR & Review threats, unresolved/new bugs, penetration test, documentation and ship criteria & Final security review and documented risk decision \\
+\rowcolor{TableBand}Response/\allowbreak post-ship & Evaluate field reports, tools, and processes; communicate fixes responsibly & Patches, postmortems, and process improvements \\
+\tableend
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:ssa13-microsoft-sdl} presents an SDL process gate as evidence and feedback, not merely a checklist item. A review that finds unresolved risk should return the work to the phase where the design or implementation defect can be corrected.
+
+\Needspace{14\baselineskip}
+\section{Four promises beyond the release date}
+Read \term{SD3+C} as four promises to the person deploying the product:
+\begin{itemize}
+  \item \strong{Secure by Design:} architecture and implementation protect the software and its information.
+  \item \strong{Secure by Default:} assume vulnerabilities may remain and minimize harm through least-necessary privileges and protective defaults.
+  \item \strong{Secure in Deployment:} provide tools and guidance for secure configuration and operation.
+  \item \strong{Communications:} prepare to report discoveries responsibly and deliver patches or workarounds.
+\end{itemize}
+
+\begin{examplebox}{Which promise failed?}
+A new installation exposes reports until the administrator changes a setting. The manual explains the setting correctly. That supports secure deployment, but the installation is still insecure \emph{by default}. Better instructions cannot repair an unsafe initial state.
+\end{examplebox}
+Microsoft paired mandatory training and team metrics with a central security team. Those measures make responsibility visible. Evaluating the result takes another step.
+
+\Needspace{5\baselineskip}
+\subsection{Do fewer bulletins mean fewer defects?}
+The historical comparison of first-year security bulletins is a useful lesson in causal inference. A lower count could reflect better development practices, different exposure or different reporting. To evaluate the process, compare similar releases and examine both what was measured and what was missed.
+
+\Needspace{6\baselineskip}
+\section{What should the team measure next?}
+Metrics can track requirements coverage, threat-model review, code-review completion, findings by severity, remediation time, test evidence, and residual risk. A single count (such as vulnerabilities found or warnings closed) is not sufficient: teams can improve a metric while leaving real risks unaddressed. Metrics need context, sound definitions, and clear ownership.
+
+Count the delivery paths whose tests cover a change of owner, not just the number of tests run. The same test repeated a hundred times still covers one path. The next question is whether every team can repeat this review on future releases. That is a question about \emph{process capability}.
+
+\begin{keyconcept}
+Secure software engineering is repeatable and evidence-driven: identify requirements and risks early, apply controls where the design makes them enforceable, verify the implementation, and learn from operation and incidents.
+\end{keyconcept}

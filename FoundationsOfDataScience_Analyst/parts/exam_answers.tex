@@ -1,0 +1,122 @@
+% Separate answer key for the original practice questions.
+\clearpage
+\section*{Answer Key and Explanations}
+\phantomsection
+\addcontentsline{toc}{section}{Answer Key and Explanations}
+\markboth{Answer key and explanations}{}
+\input{parts/exam_answers_I_V.tex}
+
+\subsection*{Part VI --- Non-Parametric Models and Ensembles}
+\begin{enumerate}[label=\textbf{VI-\arabic*.},leftmargin=*]
+\item \textbf{A.}\label{answer:partvi:q1} Non-parametric families need not have a fixed-size functional representation as data grow. Some retain examples, but not all do (B); hyperparameters can still exist.
+\item \textbf{C.}\label{answer:partvi:q2} Unscaled Euclidean distance can be dominated by a feature with much larger numeric scale. Scaling must be fitted using training data.
+\item \textbf{D.}\label{answer:partvi:q3} $1-(0.6^2+0.4^2)=1-0.52=0.48$.
+\item \textbf{B.}\label{answer:partvi:q4} Information gain subtracts the sample-weighted child impurity from the parent impurity.
+\item \textbf{C.}\label{answer:partvi:q5} Each child has MSE $0.25$, so their equal-size weighted average is $0.25$.
+\item \textbf{A.}\label{answer:partvi:q6} Small $k$ makes the prediction sensitive to a few examples and can yield low bias but high variance.
+\item \textbf{D.}\label{answer:partvi:q7} Bagged models are fitted independently on bootstrap samples; boosting builds learners sequentially to address the current fit. A swaps the usual bias/variance roles and mechanisms.
+\item \textbf{B.}\label{answer:partvi:q8} Random feature candidates reduce similarity between trees' splits, which can lower correlation in the averaged forest.
+\item \textbf{C.}\label{answer:partvi:q9} $\frac12\ln((1-1/4)/(1/4))=\frac12\ln3$.
+\item \textbf{D.}\label{answer:partvi:q10} Gradient boosting fits a function to the negative loss gradient; for squared loss this is proportional to residuals. Validation predictions are not the training target.
+\item \textbf{A.}\label{answer:partvi:q11} Bootstrap samples can omit cases, which are out-of-bag for that fit; B (unbiased-error guarantee) overstates the estimate, C (duplicate) describes inclusion rather than omission, and D (test case used for tuning) misuses the test set.
+\item \textbf{D.}\label{answer:partvi:q12} $1-(0.5^2+0.5^2)=0.5$; A ($0.25$) is a single squared proportion, B ($0$) is the value for a pure node, and C ($1$) is the entropy in bits.
+\item \textbf{C.}\label{answer:partvi:q13} Validation can compare a subtree to its leaf replacement; A (remove every leaf) is not a pruning criterion, B (tuning on the test set) leaks test outcomes, and D (training error alone) ignores held-out performance.
+\item \textbf{B.}\label{answer:partvi:q14} Out-of-fold predictions avoid giving the meta-model unrealistically fitted base predictions; A (lower correlation by guarantee) is not guaranteed, C (no target labels) is false, and D is wrong because validation is still required.
+\item \textbf{A.}\label{answer:partvi:q15} XGBoost is a regularized, optimized gradient-boosting system; B (nearest neighbours) is a different method family, C (random forest) is a bagging method, and D (single tree) omits the boosted ensemble.
+\end{enumerate}
+
+\subsection*{Part VII --- Shallow Neural Networks}
+\begin{enumerate}[label=\textbf{VII-\arabic*.},leftmargin=*]
+\item \textbf{A.}\label{answer:partvii:q1} A composition of affine maps is affine; inserting a nonlinear activation permits nonlinear input-output functions.
+\item \textbf{D.}\label{answer:partvii:q2} The pre-activation $2x-1$ is nonpositive up to $x=1/2$ and has slope 2 after that. ReLU is nondifferentiable exactly at the threshold.
+\item \textbf{C.}\label{answer:partvii:q3} The first layer has $3(3+1)=12$ parameters and the output layer $2(3+1)=8$, totaling 20.
+\item \textbf{C.}\label{answer:partvii:q4} An activation region is a set where each unit's pre-activation signs, and therefore active pattern, remain fixed. Not all binary patterns need be geometrically realizable.
+\item \textbf{B.}\label{answer:partvii:q5} The theorem is an approximation-capacity result under assumptions. It does not establish that an optimizer finds the parameters (A) or that they generalize.
+\item \textbf{A.}\label{answer:partvii:q6} Differentiation gives $\sigma(z)(1-\sigma(z))$, maximized at $\sigma(z)=1/2$ with value $1/4$.
+\item \textbf{B.}\label{answer:partvii:q7} For sigmoid plus binary cross-entropy, chain-rule simplification gives $\partial\ell/\partial z=p-y$.
+\item \textbf{A.}\label{answer:partvii:q8} Since the same bias affects every row, its gradient aggregates per-example contributions; the exact sum or mean follows the loss reduction.
+\item \textbf{A.}\label{answer:partvii:q9} The chain rule adds all downstream paths that depend on the same shared parameter.
+\item \textbf{B.}\label{answer:partvii:q10} A linear probe tests linear accessibility of information in a frozen representation, not causal use or universal task sufficiency.
+\item \textbf{D.}\label{answer:partvii:q11} $4(3)+3(5)=27$; A ($20$) omits the biases, B ($9$) adds layer widths instead of counting weights, and C ($24$) multiplies the three widths and omits biases.
+\item \textbf{C.}\label{answer:partvii:q12} With a fixed active set, each ReLU is zero or affine; A (constant) ignores the slope of the active units, B (quadratic) cannot arise from this composition, and D (discontinuous) is false because ReLU is continuous.
+\item \textbf{B.}\label{answer:partvii:q13} The hyperplane-arrangement bound is $\sum_{j=0}^2\binom3j=7$; A ($8$) counts all sign patterns, not all of which are realizable; C (three regions) ignores the intersections; and D ($9$) exceeds the bound.
+\item \textbf{D.}\label{answer:partvii:q14} ReLU's derivative is zero on strictly negative pre-activations; A (undefined) confuses negative inputs with the kink at zero, B confuses the output weight with the unit derivative, and C (one) is the positive branch.
+\item \textbf{D.}\label{answer:partvii:q15} ELU is continuous at zero, but its left derivative is $\alpha=2$ while its right derivative is $1$, so it is not differentiable there. A uses only the right derivative, B wrongly claims a jump, and C uses only the left derivative.
+\end{enumerate}
+
+\subsection*{Part VIII --- Deep Neural Networks}
+\begin{enumerate}[label=\textbf{VIII-\arabic*.},leftmargin=*]
+\item \textbf{A.}\label{answer:partviii:q1} The velocity carries a weighted history of gradients and combines it with the current mini-batch gradient.
+\item \textbf{B.}\label{answer:partviii:q2} Nesterov's stated convention computes the gradient at a look-ahead location before updating the velocity.
+\item \textbf{C.}\label{answer:partviii:q3} Starting exponential moments at zero makes early estimates too small; dividing by $1-\beta^t$ corrects this initialization bias.
+\item \textbf{A.}\label{answer:partviii:q4} AdamW applies decay separately. Under adaptive preconditioning this is generally not equivalent to adding an $L_2$ gradient to the loss.
+\item \textbf{C.}\label{answer:partviii:q5} The common He variance for ReLU is $2/d_{\rm in}$ under the stated fan-in convention.
+\item \textbf{D.}\label{answer:partviii:q6} Differentiating $y=x+F(x)$ gives $J_y=I+J_F$.
+\item \textbf{D.}\label{answer:partviii:q7} BatchNorm typically aggregates batch/spatial axes per feature or channel; LayerNorm aggregates features within one example/token. A/B/C do not distinguish them.
+\item \textbf{C.}\label{answer:partviii:q8} Since $\mathbb E[m]=q$, $\mathbb E[m\odot x/q\mid x]=x$.
+\item \textbf{C.}\label{answer:partviii:q9} An epoch is one pass through the training observations, often split into many mini-batch updates.
+\item \textbf{B.}\label{answer:partviii:q10} Failure to fit a tiny batch often points to implementation issues; test-set scores (C) and plot settings (A) cannot diagnose the forward/backward pipeline.
+\item \textbf{A.}\label{answer:partviii:q11} $2/100=0.02$ under the stated He fan-in rule; B ($100/2$) scales in the wrong direction, C ($1/100^2$) is not the convention, and D ($2/d_{\rm out}$) uses the fan-out instead of the fan-in.
+\item \textbf{B.}\label{answer:partviii:q12} Inverted dropout applies the expectation-preserving scale during training and uses the identity at evaluation; A (new mask per test example) resamples at test time, C (multiplying by $q$) double-scales, and D (all zeros) removes every feature.
+\item \textbf{B.}\label{answer:partviii:q13} LayerNorm normally reduces within each example/token over feature coordinates; A (other tokens) uses the wrong axis, C (class labels) uses targets, and D (training examples over time) describes dataset-level standardization.
+\item \textbf{A.}\label{answer:partviii:q14} Adam's second moment averages elementwise squared gradients; B (parameter values) is not what the second moment averages, C (signs) discards magnitude, and D (validation losses) is not an optimizer state.
+\item \textbf{D.}\label{answer:partviii:q15} Residual blocks add a transformed branch to a shortcut; U-Net skips commonly concatenate encoder and decoder features across a resolution. C incorrectly makes them identical; A/B confuse them with other mechanisms.
+\end{enumerate}
+
+\subsection*{Part IX --- Grid Architectures and Sequence Modeling}
+\begin{enumerate}[label=\textbf{IX-\arabic*.},leftmargin=*]
+\item \textbf{C.}\label{answer:partix:q1} Most deep-learning “convolution” operators apply cross-correlation with the stored kernel order; mathematical convolution flips it.
+\item \textbf{C.}\label{answer:partix:q2} $\lfloor(64+4-5)/2\rfloor+1=\lfloor31.5\rfloor+1=32$.
+\item \textbf{C.}\label{answer:partix:q3} $16(3\cdot25+1)=16\cdot76=1{,}216$.
+\item \textbf{D.}\label{answer:partix:q4} A filter combines all input-channel patches into one output map; its spatial weights are shared over output positions.
+\item \textbf{A.}\label{answer:partix:q5} First layer gives $r_1=3,j_1=2$; second gives $r_2=3+(3-1)2=7$.
+\item \textbf{A.}\label{answer:partix:q6} Subsampling can make distinct high-frequency patterns yield the same retained values; anti-alias filtering reduces this problem.
+\item \textbf{B.}\label{answer:partix:q7} A causal prediction at $t$ cannot use later observations. Past and current values can be visible according to the task convention.
+\item \textbf{D.}\label{answer:partix:q8} $h_1=1$, $h_2=0.5+2=2.5$, and $h_3=0.5(2.5)+0=1.25$.
+\item \textbf{B.}\label{answer:partix:q9} Each use creates a chain-rule contribution; the shared parameter gradient sums contributions from all uses.
+\item \textbf{C.}\label{answer:partix:q10} Teacher forcing feeds the ground-truth preceding token. Generation instead feeds a sampled or selected model token.
+\item \textbf{D.}\label{answer:partix:q11} At stride one on a translation-compatible domain, shared weights move the response with the input; A (pooling to one scalar) describes pooling, B (unchanged feature map) describes invariance, and C (position-dependent filter) contradicts weight sharing.
+\item \textbf{A.}\label{answer:partix:q12} $K_{eff}=1+2(3-1)=5$ and $r_1=1+(5-1)1=5$; B ($2$) reports the dilation rate, C ($3$) ignores dilation, and D ($6$) multiplies the width by the dilation.
+\item \textbf{A.}\label{answer:partix:q13} The formula gives $\lfloor9/2\rfloor+1=5$; B is non-integral and unrelated, C adds quantities incorrectly, and D omits padding/stride convention.
+\item \textbf{B.}\label{answer:partix:q14} Concatenation requires spatial alignment and appends channel features; A (identical values) is unnecessary, C reverses the channel and spatial conditions, and D (causal mask) belongs to sequence modelling.
+\item \textbf{D.}\label{answer:partix:q15} Clipping rescales the gradient $3.75$ to $2$, so $w=0.5-0.01(2)=0.48$. A ($0.4625$) applies the unclipped gradient, B ($0.52$) steps uphill, and C ($0.30$) uses a learning rate of $0.1$ instead of $0.01$.
+\end{enumerate}
+
+\subsection*{Part X --- Attention and Decoder-Only Transformers}
+\begin{enumerate}[label=\textbf{X-\arabic*.},leftmargin=*]
+\item \textbf{D.}\label{answer:partx:q1} There is one query-key score for each receiver/source pair, yielding $N\times N$ scores.
+\item \textbf{B.}\label{answer:partx:q2} Under standard independent-coordinate assumptions, raw dot-product variance grows with $d_k$; scaling moderates the logits before softmax.
+\item \textbf{D.}\label{answer:partx:q3} A causal mask removes future positions from each query's allowed sources; A/B/C are positions the receiver may still attend to.
+\item \textbf{B.}\label{answer:partx:q4} Heads use separate learned projections, compute in parallel, and their outputs are joined and projected.
+\item \textbf{C.}\label{answer:partx:q5} Without positions, attention's row operations preserve a permutation of the input rows; token order must be supplied separately.
+\item \textbf{B.}\label{answer:partx:q6} Rotations of queries and keys make the dot product encode relative rotation/position offsets.
+\item \textbf{A.}\label{answer:partx:q7} $2\cdot16\cdot4\cdot4\cdot2=1{,}024$ bytes for one layer, before metadata overhead.
+\item \textbf{A.}\label{answer:partx:q8} The five inputs are BOS, a, n, n, a; their next-token targets are a, n, n, a, BOS.
+\item \textbf{B.}\label{answer:partx:q9} Reverse-mode accumulation adds each path's derivative at the shared node/parameter.
+\item \textbf{A.}\label{answer:partx:q10} Dividing logits by a larger positive temperature reduces their differences before softmax, generally flattening probabilities.
+\item \textbf{C.}\label{answer:partx:q11} A row is one receiver's distribution over allowed sources; A (columns are queries) swaps the query and key roles, B (equal weights) ignores score dependence, and D (vocabulary probabilities) confuses attention with the output softmax.
+\item \textbf{D.}\label{answer:partx:q12} A fixed causal mask binds visibility to sequence order, so permuting rows alone changes the computation. A and C (both ``yes'') overstate permutation equivariance, and B wrongly claims that attention weights are constant.
+\item \textbf{A.}\label{answer:partx:q13} GQA uses fewer shared KV heads than query heads, saving cache memory; B/C/D are not the defining mechanism.
+\item \textbf{C.}\label{answer:partx:q14} Slide 70 returns \texttt{linear(x, lm\_head)} logits after the MLP residual; the other options add an absent normalization, reverse the order, or replace the hidden state with cache contents.
+\item \textbf{D.}\label{answer:partx:q15} $1/\sqrt{d_k}=1/2$ for $d_k=4$; A ($16$) uses the wrong power, B (vocabulary size) is unrelated to score scaling, and C uses the sequence length.
+\end{enumerate}
+
+\subsection*{Part XI --- Transfer Learning and Generalization}
+\begin{enumerate}[label=\textbf{XI-\arabic*.},leftmargin=*]
+\item \textbf{D.}\label{answer:partxi:q1} Frozen-feature transfer holds the encoder fixed and trains a target head.
+\item \textbf{B.}\label{answer:partxi:q2} The observed sequence provides its own shifted next-token labels; the process still uses data and an optimization objective.
+\item \textbf{C.}\label{answer:partxi:q3} A linear probe shows a linear readout can access task-related information, not necessarily that the full model uses it causally (A). B overgeneralizes and D confuses probing with fine-tuning.
+\item \textbf{A.}\label{answer:partxi:q4} An intermediate-state logit lens is diagnostic; later blocks can change the final representation and prediction. B and C overclaim, and D is unrelated.
+\item \textbf{D.}\label{answer:partxi:q5} Decoding shows recoverability by a probe, not that the original model's computation depends on the information.
+\item \textbf{B.}\label{answer:partxi:q6} $B$ has $d_{\rm out}r$ and $A$ has $rd_{\rm in}$ parameters, totaling $r(d_{\rm out}+d_{\rm in})$.
+\item \textbf{B.}\label{answer:partxi:q7} Soft probabilities can express relative plausibility of incorrect classes, beyond a single one-hot target.
+\item \textbf{C.}\label{answer:partxi:q8} Prompting can condition a fixed model through its input without necessarily changing learned parameters; supervised adaptation updates parameters.
+\item \textbf{D.}\label{answer:partxi:q9} The reference-strip correction is reported at 902/946, approximately 95.3\%.
+\item \textbf{C.}\label{answer:partxi:q10} Holding out writers tests transfer to new writers; a random page split may leave the same writers in both sets.
+\item \textbf{A.}\label{answer:partxi:q11} Fine-tuning changes backbone weights, so it is more flexible but costlier and, with few labels, can overfit or overwrite useful source behavior. B reverses the cost, C confuses it with zero-shot use, and D is what freezing the backbone protects.
+\item \textbf{A.}\label{answer:partxi:q12} Prompt learning trains the prompt parameters (and optionally a head) while the backbone stays fixed. B describes full fine-tuning, C describes LoRA, and D treats the data itself as the parameters.
+\item \textbf{B.}\label{answer:partxi:q13} Mean pooling averages the five token vectors coordinate by coordinate, giving one 768-dimensional review vector. A is the input before pooling, C describes concatenation ($5\cdot768=3{,}840$), and D is produced only after a task head.
+\item \textbf{A.}\label{answer:partxi:q14} Zero-shot learning uses no labeled target examples and relies on prior training, descriptions, or prompts. B is one-shot learning, C is few-shot adaptation, and D is false because prior knowledge is exactly what is relied on.
+\item \textbf{C.}\label{answer:partxi:q15} Amazon product reviews and Yelp restaurant reviews differ in both site and topic, so the comparison cannot attribute the gap to one cause. A and B each assume what was not controlled, and D contradicts the higher score on fresh Amazon reviews.
+\end{enumerate}
+\input{parts/mock_exam_answers.tex}

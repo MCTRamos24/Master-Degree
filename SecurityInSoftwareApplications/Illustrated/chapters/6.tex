@@ -1,0 +1,187 @@
+\Needspace{6\baselineskip}
+\section{Static, Dynamic, Hybrid, and Operational Analysis}
+\begin{description}
+  \item[Static analysis] Examines software without executing it. Inputs may include source code, bytecode, or machine code; outputs may include warnings, control/data-flow facts, or proof obligations.
+  \item[Dynamic analysis] Executes software on selected inputs and checks observed results with an oracle. Functional tests, fuzzing, runtime instrumentation, and memory checking are examples.
+  \item[Hybrid analysis] Combines static information with execution, such as using symbolic constraints or control-flow feedback to guide concrete tests.
+  \item[Operational analysis] Uses tools in the deployed environment to reduce risk, detect events, or report information. It may be static, dynamic, or hybrid, but is often dynamic.
+\end{description}
+
+These are method families, not mutually exclusive products. A web scanner may crawl pages, submit generated values, observe errors, and combine dynamic behavior with a model of web inputs. An operational intrusion detector monitors live traffic; a static source analyzer inspects code before it is deployed.
+
+\Needspace{6\baselineskip}
+\section{Measurement: Confusion Matrices and Rates}
+A tool that labels an item “defective” can make four outcomes. A \strong{true positive} (TP) is a real defect reported; a \strong{false positive} (FP) is a report where the item is not defective; a \strong{true negative} (TN) is a non-defect correctly not reported; and a \strong{false negative} (FN) is a defect missed by the tool.
+Table~\ref{tab:ssa06-confusion-matrix} arranges these outcomes by actual condition and tool report.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Confusion matrix for a binary defect detector.}
+\label{tab:ssa06-confusion-matrix}
+\begin{tabular}{lcc}
+\toprule
+\rowcolor{TableTint}
+ & Actually defective & Actually not defective \\
+\midrule
+Reported as defective & TP & FP \\
+Not reported & FN & TN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The lecture defines the false-positive rate and true-positive rate as
+\[
+  \mathrm{FPR}=\frac{FP}{TN+FP}, \qquad
+  \mathrm{TPR}=\frac{TP}{TP+FN}.
+\]
+The denominator matters: FPR is the fraction of actually negative cases that are incorrectly reported, whereas TPR (sensitivity/recall) is the fraction of actually positive cases that are found. Precision is
+\[
+  \mathrm{Precision}=\frac{TP}{TP+FP},
+\]
+and recall is
+\[
+  \mathrm{Recall}=\frac{TP}{TP+FN}.
+\]
+The F-score is the harmonic mean of precision and recall:
+\[
+  F_1=2\cdot\frac{\mathrm{Precision}\cdot\mathrm{Recall}}
+                  {\mathrm{Precision}+\mathrm{Recall}}.
+\]
+
+A frequent confusion is to reverse the conditioning. The probability that a reported alert is false is $FP/(TP+FP)=1-\mathrm{Precision}$, not the false-positive rate.
+
+\Needspace{5\baselineskip}
+\subsection{Thresholds and ROC Curves}
+Binary classifiers often trade a lower FPR against a higher TPR. Relaxing a detection threshold can find more true defects but may increase false alarms. A receiver-operating-characteristic (ROC) curve plots TPR against FPR as the threshold varies. It helps compare trade-offs; it does not itself tell a team which point is acceptable, because that decision depends on the costs of missed vulnerabilities and investigation capacity. The lecture reproduces an illustrative ROC image, not measured performance for the tools discussed here.
+
+Figure~\ref{fig:ssa06-roc-concept} shows only the qualitative relationship. It contains no measured tool data; the dashed diagonal marks a no-discrimination reference, and the curved line is a generic schematic.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \draw[-{Latex[length=2mm]},thick] (0.8,0.7) -- (6.2,0.7) node[right] {False-positive rate};
+  \draw[-{Latex[length=2mm]},thick] (0.8,0.7) -- (0.8,4.7) node[above] {True-positive rate};
+  \draw[dashed,draw=LineGray] (1.0,0.9) -- (5.8,4.3) node[above left,font=\scriptsize]{no discrimination};
+  \draw[very thick,draw=SapienzaRed] (1.0,0.9) .. controls (1.3,3.1) and (2.1,3.8) .. (3.0,4.0) .. controls (4.1,4.15) and (5.0,4.25) .. (5.8,4.3);
+  \draw[-{Latex[length=2mm]},thick,draw=DeepGreen] (5.1,2.0) -- node[right,font=\scriptsize,align=left]{more permissive\\threshold} (5.6,2.9);
+  \node[font=\scriptsize,anchor=north west] at (0.9,0.55) {Schematic only; no empirical values};
+\end{tikzpicture}
+\caption{Qualitative ROC trade-off. The curve is conceptual and does not encode measured results.}
+\label{fig:ssa06-roc-concept}
+\end{figure}
+
+\Needspace{5\baselineskip}
+\subsection{Discrimination Rate and Test Pairs}
+SSA-6 also defines a discrimination rate over pairs of tests: each pair contains one test with a defect and one without. A pair is discriminated correctly when the tool reports the defective test and does not report the non-defective one. The rate is the number of correctly discriminated pairs divided by all test pairs. This measures a different experimental setup than precision/recall over a population and should not be conflated with either.
+\[
+  \mathrm{Discrimination\ Rate}
+  =\frac{\#\,\mathrm{Discriminated\ Test\ Pairs}}
+         {\#\,\mathrm{Test\ Pairs}}.
+\]
+
+\Needspace{6\baselineskip}
+\section{Static and Dynamic Analysis: What the Input Changes}
+Source-code analysis can use variable names, comments, high-level types, and context to help identify intent and fix defects. Its limitation is that the compiled executable runs: build flags, preprocessing, generated code, and compiler behavior can create a difference between the source reviewed and the program fielded. Proprietary programs may not expose source; bytecode lies between source and native binaries in the amount of visible structure.
+
+Human review is strong at context and intent, especially when it asks a narrow security question such as whether every sensitive operation is authorized. It is also expensive, can become inconsistent or overwhelmed, and may miss repetitive patterns. Automated tools are repeatable but often lack architecture, system goals, the technical environment, and human context. Most heuristic tools have false positives, false negatives, or both. They are most useful as part of secure development, not as the only mechanism.
+
+\Needspace{6\baselineskip}
+\section{Static Analysis Approaches}
+Static approaches in the lecture include manual review, type checking, compiler warnings, style/defect checkers, security scanners, property checking, knowledge extraction, and formal methods. They differ in abstraction and guarantees.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Representative analysis approaches and their typical scope.}
+\label{tab:ssa06-static-approaches}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.8cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Approach & What it can contribute & Limitation emphasized in the lecture \\
+\midrule
+Manual review / inspection & Context, intent, design and authorization reasoning & Expensive; reviewers can be bored or overwhelmed \\
+Type checking & Rejects or warns about operations inconsistent with types & Language type systems vary in strength; only some security defects are encoded \\
+Compiler warnings & Finds selected suspicious constructs during compilation & Depends on compiler, flags, and warning rules \\
+Text scanner & Flags calls to known dangerous functions or patterns & Little context; high false-positive/false-negative rates \\
+Structural / taint analysis & Tracks calls or data flow from sources to sinks & Requires correct models for libraries, sources, sinks, and sanitizers \\
+Property checking / formal methods & Checks explicit properties or proof obligations & Properties, models, and assumptions must be correct \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:ssa06-static-approaches} compares the evidence and blind spots of these approaches; no row should be interpreted as a complete substitute for another.
+
+Type systems can document intent and detect some defects before execution. The course contrasts the weaker type guarantees common in C/C++ with stronger structural types in Java/C\#, while cautioning that stronger typing is not a complete security policy. PMD and FindBugs are discussed as Java quality tools, but their purpose is not comprehensive security analysis; a quality warning can be useful without being a vulnerability finding.
+
+\Needspace{5\baselineskip}
+\subsection{Text Scanners and Structural Analysis}
+Text scanners use lexical rules to find likely dangerous calls. They are fast, inexpensive, and can scan incomplete code, but they lack data-flow and architectural context. A structural analyzer can identify a call such as \texttt{gets} using a parsed representation. A more advanced analyzer may build an intermediate representation and query control/data flow; it can still miss a flaw if configuration, compiler, library, or trust rules are wrong.
+
+The lecture lists RATS, ITS4, and Flawfinder as examples of lightweight source scanners. Their lexical rules can point reviewers toward calls that deserve inspection, but a finding may be safe in context and a dangerous flow may evade a simple pattern. Tool output is a triage signal, not a proof.
+
+\Needspace{5\baselineskip}
+\subsection{Analysis Pipeline and Modeling Rules}
+The lecture diagram shows a tool pipeline with source, bytecode, executable, build instrumentation, and library/framework configuration as inputs. A parser or extractor converts supported inputs into an intermediate representation (IR) and may store facts in a database. Analyzer queries combine built-in rules and user-supplied rules, then present results to a viewer. The IR may be specific to the tool, compiler, language, or standard. Modeling rules and user rules affect what the analyzer can report, so its findings are conditional on that configuration. Figure~\ref{fig:ssa06-analysis-pipeline} reconstructs this flow.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.2cm,minimum height=0.8cm] at (1.3,3.2) (inputs) {Source / bytecode /\\binary / build config};
+  \node[clientnode,minimum width=2.0cm,minimum height=0.8cm] at (4.1,3.2) (parser) {Parser /\\extractor};
+  \node[clientnode,minimum width=2.0cm,minimum height=0.8cm] at (6.9,3.2) (ir) {Intermediate\\representation};
+  \node[masternode,minimum width=2.2cm,minimum height=0.8cm] at (10.0,3.2) (analyzer) {Analyzer queries};
+  \node[datanode,minimum width=2.0cm,minimum height=0.8cm] at (13.0,3.2) (results) {Results viewer};
+  \node[storagenode,minimum width=2.4cm,minimum height=0.8cm] at (8.0,1.3) (rules) {Built-in and user rules};
+  \draw[dataflow] (inputs) -- (parser);
+  \draw[dataflow] (parser) -- (ir);
+  \draw[dataflow] (ir) -- (analyzer);
+  \draw[dataflow] (analyzer) -- (results);
+  \draw[control] (rules) -- (analyzer);
+\end{tikzpicture}
+\caption{Simplified static-analysis pipeline. Different tools support different input formats and intermediate representations.}
+\label{fig:ssa06-analysis-pipeline}
+\end{figure}
+
+\Needspace{5\baselineskip}
+\subsection{Taint Propagation}
+Taint analysis marks values from untrusted sources and checks whether they reach sensitive sinks without an approved transformation. The lecture's simple example has network input as a source, a copy function as a propagation step, and \texttt{exec} as a sink that should not receive tainted data. Figure~\ref{fig:ssa06-taint-flow} visualizes the source-to-sink path.
+
+A copy preserves the origin of the value. Treating a copy as trusted would therefore be a modeling error. A transformation can discharge a taint obligation only if it enforces the policy required by this particular destination.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=1.1cm,>=Latex]
+  \node[metadata,minimum width=3.0cm] (source) {Untrusted input\\source};
+  \node[clientnode,right=of source,minimum width=3.0cm] (pass) {Copy / propagation};
+  \node[masternode,right=of pass,minimum width=3.0cm] (sink) {Sensitive operation\\sink};
+  \draw[shufflearrow] (source) -- (pass);
+  \draw[shufflearrow] (pass) -- (sink);
+  \node[below=0.45cm of sink,font=\scriptsize,align=center] {policy: reject or transform before use};
+\end{tikzpicture}
+\caption{Taint propagation model.}
+\label{fig:ssa06-taint-flow}
+\end{figure}
+
+A source rule marks a return value tainted; pass-through rules propagate taint through function arguments and results; sink rules require that the value be checked or transformed. Some operations may “untaint” data, but the analysis must know what those operations guarantee and for which context. Static taint analysis follows possible flows; dynamic taint systems track values during execution. Neither can prove safety if important sources, sinks, wrappers, or validation rules are missing from the model.
+
+\Needspace{5\baselineskip}
+\subsection{The role of a system map}
+Knowledge extraction recovers interfaces and dependencies from a large program. It can reveal which components share a policy decision. A dependency graph alone cannot establish that the policy is right.
+
+\Needspace{6\baselineskip}
+\section{Dynamic Analysis and the Input-Space Limit}
+Dynamic analysis executes software on selected inputs and checks observed results. It can detect concrete crashes, failed assertions, memory errors, and violations of test properties. Its basic limitation is that software input spaces are often too large to exhaust.
+
+For $k$ independent input bits there are $2^k$ bit patterns. At a rate of $r$ executions per second, an exhaustive pass takes $2^k/r$ seconds. One more input bit doubles the work. This is why a good selection of behaviors and a meaningful oracle matter more than a raw execution count.
+
+Functional security testing should check both what \emph{should} happen and what \emph{must not} happen: unauthorized reads/writes, invalid certificates, malformed inputs, and forbidden state changes. Branch or statement coverage can reveal untested paths but does not show that the assertions are adequate.
+
+\Needspace{6\baselineskip}
+\section{Tool Limitations and Responsible Adoption}
+Combining static and dynamic evidence can strengthen a review. A static warning names a possible behavior under a model; a failing test demonstrates one observed behavior. A passing test does not invalidate a warning about a different path. In operation, anomaly reports need context too: a change in legitimate use can look unusual.
+
+Adopting tools requires a culture change: define objectives, train users in security concepts before deployment, begin with a small pilot, focus initially on relevant findings, appoint a champion, and expand based on evidence. SAMATE and the NAVSEA review are cited as tool-category inventories, including source/byte/binary analyzers, web scanners, dynamic analysis, fuzzing, architecture analysis, and tool integration.
+
+\begin{keyconcept}
+A tool reports evidence under a model. The analyst must understand the model, determine whether the finding is real in the system context, repair or justify it, and verify that the control works. “No warnings” is not equivalent to “secure.”
+\end{keyconcept}

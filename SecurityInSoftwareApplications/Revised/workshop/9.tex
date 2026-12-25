@@ -1,0 +1,29 @@
+\lesson{9}{A query can be correct and still reveal too much}
+A departmental library lets staff search their own department's loans. A valid staff session, a valid author name and a valid statement are all necessary. None of them, in isolation, determines which rows may be returned.
+
+\begin{conceptpic}
+\foreach \y/\dept/\author/\res/\c in {2.4/Physics/Lee/Return/Work,1.55/History/Lee/Wrong department/Trap,.7/Physics/Rossi/Other author/Slate}{
+\fill[\c!7] (0,\y-.36) rectangle (7,\y+.36);
+\node at (1.7,\y){\dept};\node at (5.2,\y){\author};
+\draw[route] (7.2,\y)--(8.1,\y);\node[anchor=west,text=\c] at (8.3,\y){\res};}
+\node[Term] at (1.7,3.2){Department};\node[Term] at (5.2,3.2){Author};
+\draw[white,very thick] (3.5,.3)--(3.5,2.8);
+\end{conceptpic}
+\explain{The search value Lee matches two rows. Only the intersection with the reader's authorized department is eligible. The first predicate enforces a policy; the second expresses a preference.}
+
+\begin{lstlisting}[language=SQL,style=sparkcode]
+SELECT title, due_date
+FROM loans
+WHERE department_id = ? AND author = ?
+ORDER BY due_date
+\end{lstlisting}
+\term{First binding.} Derive the permitted department from authenticated server-side policy. If several departments are possible, verify the chosen one. Binding a department supplied by the browser does not verify membership.
+
+\term{Second binding.} The reader supplies the author. A value parameter preserves the query structure. Limit returned columns as well as rows: the borrower address does not belong in this report.
+
+\section{How much evidence does a quiet monitor provide?}
+An intrusion detection system (IDS) classifies observations, not the application policy. A monitoring rule might see only the shape of the statement. A properly bound query using the wrong department could look entirely ordinary. Conversely, a legitimate unusual search can trigger an alert.
+
+\begin{examplebox}{A test with a useful oracle}
+Use the three fictional records above. The expected result contains exactly the Physics loan by Lee, not merely a nonempty result. Then revoke the reader's department permission. The service must withhold the records even though the search value and query shape have not changed.
+\end{examplebox}

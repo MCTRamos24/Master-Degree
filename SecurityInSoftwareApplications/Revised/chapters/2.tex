@@ -1,0 +1,105 @@
+\Needspace{6\baselineskip}
+\section{The machine behind the source}
+Suppose two teams implement the same array operation. One interface passes a pointer and a separately maintained length. The other passes a managed array whose length accompanies the object. Both teams still have to decide which entries a user is allowed to see. What changes is who enforces the bound.
+
+A C pointer need not tell the callee how many elements remain or whether the object will still exist when it is used. A managed runtime can check bounds and reject a null reference. These checks turn some invalid accesses into defined failures. They do not decide whether the caller is entitled to read a valid element, or whether the application handles a failure safely.
+
+\Needspace{6\baselineskip}
+\section{Trusting the build}
+Ken Thompson's \emph{Reflections on Trusting Trust} asks a deceptively simple question. If reviewers approve a program's source, have they approved the behavior of the binary that users receive? Only if the transformations between the two are trustworthy. A compiler is itself an executable, so inspecting the compiler's source raises the same question one level higher.
+
+\begin{definitionbox}{Trusted computing base}
+The components whose correct behavior a security claim depends on form its trusted computing base. \emph{Trusted} describes a dependency. \emph{Trustworthy} describes a judgment supported by evidence.
+\end{definitionbox}
+
+Record which tools and dependencies produced a release and authenticate the resulting artifact. An independent rebuild can expose a mismatch. Matching rebuilds with the same faulty toolchain, however, can agree on the same error. Where the compiler itself is in doubt, evidence needs an independent basis.
+
+\Needspace{6\baselineskip}
+\section{Security, Safety, and Fault Tolerance}
+Distinguish security from safety and ordinary fault tolerance. Safety engineering asks how to prevent harm from hazards or accidental failures. Security additionally models an intruder: an external actor with objectives, capabilities, and the ability to choose a strategy. A maliciously crafted compressed file is not just an unusual input; it is an input selected to make the program violate an intended property.
+
+The computer-system context includes servers, desktops, mobile and embedded devices, cloud services, industrial control systems, and connected devices. Across these cases, two characteristics matter: the system combines hardware and software, and it interacts with the outside world. The attack surface and threat model vary, but the engineer must specify what the system is intended to do and what behaviors must be rejected.
+
+\Needspace{6\baselineskip}
+\section{Expected Behavior Versus Adversarial Inputs}
+A decompressor shows why the ordinary functional contract is only a starting point. For a file $f$ and compressor $\mathrm{Compress}$, an expected property is
+\[
+  \mathrm{Uncompress}(\mathrm{Compress}(f)) = f.
+\]
+This checks that decompression reverses the compressor for valid generated input. It does not characterize behavior on every possible byte string $C$.
+
+For a malformed or maliciously crafted input that is not the output of the compressor, the lecture proposes an error result, written schematically as
+\[
+  C \notin \mathrm{Range}(\mathrm{Compress})
+  \quad\Longrightarrow\quad
+  \mathrm{Uncompress}(C)=\texttt{Error\_Msg}.
+\]
+This second property is harder to validate because the input space is much larger and includes malformed lengths, invalid encodings, boundary cases, and combinations the compressor would never emit. The key distinction is between validating intended functionality and establishing safe behavior for attacker-controlled inputs. A parser should reject malformed input without corrupting memory, leaking secrets, exhausting unbounded resources, or leaving state inconsistent.
+
+\Needspace{6\baselineskip}
+\section{Bug, Vulnerability, Exploit, and Malware}
+SSA-2 defines a bug as an error or defect that may originate in a specification, design, algorithm, source code, compiler, or another transformation tool. A vulnerability is a bug that opens a security breach. The slides distinguish a non-exploitable vulnerability, for which no known attacker use exists, from an exploitable vulnerability that can be used to construct an attack. Lack of a known exploit is not proof that no exploit exists.
+
+An \strong{exploit} is a concrete input, program, data object, or command sequence that takes advantage of a vulnerability to cause unintended behavior. A \strong{threat} is used in two related senses in the slides: an actor or agent capable of violating a policy, or a class of attack such as spoofing. Writing down which sense is intended avoids ambiguity in threat models. \strong{Malware} is code introduced into a system to corrupt it, often by exploiting existing weaknesses; the exploit is the technique or input, while malware is the code payload or broader malicious program.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Terms used in the SSA-2 warm-up.}
+\label{tab:ssa02-terms}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Term & Meaning in the lecture & Diagnostic question \\
+\midrule
+Bug & Error or defect in specification, design, code, or a transformation tool & What artifact is wrong? \\
+Vulnerability & Bug that opens a security breach under relevant conditions & Can the weakness violate a security policy? \\
+Exploit & Concrete input or action that uses a vulnerability & What operation makes the weakness consequential? \\
+Threat actor & Agent capable of attacking an asset or policy & Who or what has the capability and objective? \\
+Threat class & Category of attack, such as spoofing & Which attack pattern is being considered? \\
+Malware & Malicious code introduced to corrupt a system & What malicious code or payload is involved? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{6\baselineskip}
+\section{Countermeasures and the Meaning of “Secure”}
+Where can each countermeasure act?
+\begin{itemize}
+  \item \strong{Programming level:} use secure coding patterns and libraries, consult vulnerability knowledge, enable aggressive compiler options, and instrument code for early detection.
+  \item \strong{Operating-system level:} use sandboxing, address-space randomization, non-executable memory, and other containment mechanisms.
+  \item \strong{Hardware level:} use trusted platform modules, secure cryptographic processors, and CPU support for monitoring or isolation.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Programming-layer, operating-system, and hardware countermeasures introduced in SSA-2.}
+\label{tab:ssa02-countermeasure-layers}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Layer & Examples from the lecture & Scope and limitation \\
+\midrule
+Programming & Secure coding patterns, safer libraries, compiler checks, instrumentation & Prevents or detects selected coding defects; does not establish application policy correctness \\
+Operating system & Sandboxing, address-space randomization, non-executable memory & Constrains or complicates exploitation; depends on configuration and does not remove all flaws \\
+Hardware & Trusted platform modules, secure cryptoprocessors, CPU support & Supplies lower-level trust or isolation primitives; software still has to use them correctly \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These controls provide different guarantees. Compiler instrumentation can detect selected invalid operations; address randomization makes addresses less predictable; non-executable memory restricts execution from data regions; and sandboxing limits what an already running component can access. None proves the application logic correct, and a control's benefit depends on configuration, coverage, and the attacker's capabilities.
+
+Security is not a binary label. “Until proven insecure” is a useful skeptical engineering posture, not a mathematical theorem that every system is insecure. Security theater produces the perception of protection without adequate evidence that the underlying property improved. Protection can also have costs, including performance, usability, privacy, and personal liberty. The engineer must explain what the control does, what evidence supports it, what risks remain, and which trade-offs were accepted.
+
+Software security is not a myth, not an arcane activity reserved for exploit specialists, not a set of purchasable features, and not only a problem for mathematicians or network/operating-system teams. Cryptography, proofs, access-control rules, tools, and experts are valuable but incomplete. A security library still has to be used correctly, and a security product cannot compensate for every design or implementation defect.
+
+\begin{keyconcept}
+Secure software engineering is the ability to prevent unintended behavior across every layer of the system, using controls that fit an explicit threat model and are supported by evidence. Security knowledge is a shared responsibility among stakeholders, not a feature that can be outsourced.
+\end{keyconcept}
+
+\Needspace{6\baselineskip}
+\section{Evidence, Assurance, and Engineering Trade-offs}
+The warm-up asks how an engineer knows that software is secure, which indicators count as evidence, and when the team can stop spending effort. There is no single metric or test that answers all three questions. Evidence may include requirements and threat models, code review, static and dynamic analysis, adversarial tests, formal proofs for selected properties, deployment checks, and monitoring. Each form of evidence supports only the claims it actually examines.
+
+Security work competes for finite time and can trade off against performance, convenience, privacy, or other engineering goals. Calling security a “zero-sum game” in the lecture is a prompt about prioritization: if more effort goes to security, what work is delayed or reduced? The decision should be explicit and risk-informed, rather than allowing security to lose by default because its benefits are less visible than new functionality.

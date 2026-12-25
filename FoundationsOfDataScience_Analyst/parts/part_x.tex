@@ -1,0 +1,277 @@
+% Part X — Attention, decoder-only Transformers, and the source-specific MicroGPT.
+\partopening[Attention and Transformers]{Attention and the Decoder-Only Transformer}
+
+\section{Why Attention? From Local Signals to Input-Dependent Retrieval}\label{guide:61}
+A small convolution moves a local filter over a grid. Stacking layers expands its receptive field, but information from distant locations must pass through intermediate layers. An RNN can carry a summary forward, but the summary may fail to retain a detail needed much later. Attention offers another route: a receiving token computes weights over available source tokens and forms a weighted combination of their representations. The weights depend on the input, so the model can retrieve different evidence for different queries.
+
+Images can be divided into patches. For a $32\times32$ RGB image with $8\times8$ patches, there are $4\cdot4=16$ patches, each containing $8\cdot8\cdot3=192$ values. A learned projection maps each flattened patch to a token vector. Text tokenizers instead split strings into token IDs; an embedding table maps IDs to vectors. In either case, collect $N$ token vectors as rows of $X\in\R^{N\times d_{\mathrm{model}}}$. A token-wise MLP transforms each row independently; attention is the operation that mixes information across rows.
+
+For the lecture's $2\times2$ grayscale patch
+\[
+ \begin{bmatrix}1&2\\3&4\end{bmatrix}\longrightarrow[1,2,3,4],
+\]
+an illustrative learned projection returns $[1+3,2-4]=[4,-2]$. That vector is one token; applying the same map to another patch gives another row in the token matrix. Flattening order and projection weights are part of the representation definition.
+
+\lecturesource{\textit{Towards Transformer Model.pdf}, slides 2--15.}
+\section{Scaled Dot-Product Self-Attention}\label{guide:62}
+For one head, learned linear maps produce queries, keys, and values:
+\[
+ Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V,
+\]
+where $Q,K\in\R^{N\times d_k}$ and $V\in\R^{N\times d_v}$. A query represents what a receiving position seeks; keys represent how source positions can be matched; values carry the information to aggregate. The score for query $i$ and key $j$ is their dot product. The scaled attention operation is
+\[
+ A=\operatorname{softmax}_{\rm row}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right),\qquad O=AV.
+\]
+Here $QK^\top\in\R^{N\times N}$, each row of $A$ is a distribution over source positions, and $O\in\R^{N\times d_v}$. The square-root scale keeps the dot-product variance from growing proportionally with $d_k$ under the unit-variance coordinate assumptions; it helps prevent softmax scores from becoming excessively sharp at initialization. It is not a universal guarantee against saturation.
+
+\begin{examplebox}[title=Query-key scores and softmax]
+For the lecture's illustrative query for “dog”, $q=(1,1,-1)$ and keys for “the”, “lazy”, and “dog” yield raw scores $(1,2,3)$. With $d_k=3$, divide by $\sqrt3$ to obtain approximately $(0.577,1.155,1.732)$. Softmax gives weights approximately $(0.168,0.299,0.533)$ (rounding may change the last decimal). These weights sum to one. If the corresponding value vectors are $v_1,v_2,v_3$, the output is $0.168v_1+0.299v_2+0.533v_3$, coordinate by coordinate. The scores choose the mixture; they do not themselves become the output features.
+\end{examplebox}
+
+\begin{examplebox}[title=Complete three-token causal attention calculation (original illustration)]
+Let three two-feature token rows be
+\[
+X=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix}\in\R^{3\times2},\qquad
+W_Q=W_K=W_V=I_2.
+\]
+Thus $Q=K=V=X$, each of shape $3\times2$. The receiver-by-source score matrix is
+\[
+S=\frac{QK^\top}{\sqrt2}=\frac1{\sqrt2}
+\begin{bmatrix}1&0&1\\0&1&1\\1&1&2\end{bmatrix}.
+\]
+For a causal decoder, mask the future entries before softmax:
+\[
+S+M=\begin{bmatrix}
+1/\sqrt2&-\infty&-\infty\\
+0&1/\sqrt2&-\infty\\
+1/\sqrt2&1/\sqrt2&2/\sqrt2
+\end{bmatrix}.
+\]
+Row-wise softmax then gives
+\[
+A\approx\begin{bmatrix}1&0&0\\0.3302&0.6698&0\\0.2483&0.2483&0.5035\end{bmatrix},
+\quad
+O=AV\approx\begin{bmatrix}1&0\\0.3302&0.6698\\0.7517&0.7517\end{bmatrix}.
+\]
+Every receiver row sums to one over its visible source positions. For example, the last output row is $(0.2483,0.2483,0.5035)X$, a convex combination of the three value rows. Dimensions are $QK^\top:3\times3$, $A:3\times3$, $V:3\times2$, and $O:3\times2$.
+\end{examplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+\node[anchor=east] at (0,0){receiver $t_1$};\node[anchor=east] at (0,-0.75){receiver $t_2$};\node[anchor=east] at (0,-1.5){receiver $t_3$};
+\foreach \x/\lab in {1.0/$t_1$,1.85/$t_2$,2.7/$t_3$}{\node[above] at (\x,0.45){\lab};}
+\foreach \x/\y/\v/\shade in {1/0/1.00/100,2/0/0.00/0,3/0/0.00/0,1/-0.75/0.33/33,2/-0.75/0.67/67,3/-0.75/0.00/0,1/-1.5/0.25/25,2/-1.5/0.25/25,3/-1.5/0.50/50}{
+  \node[draw=MidGray,fill=blue!\shade,minimum width=0.78cm,minimum height=0.62cm] at (\x,\y){\v};
+}
+\node[anchor=north] at (2,-2.05){Attention weights $A_{ij}$; future-source cells are masked.};
+\end{tikzpicture}
+\caption{Causal attention heatmap for the original three-token calculation. Each row is a receiver and each column a source token; darker cells indicate larger normalized weights.}
+\end{figure}
+
+In self-attention, $Q,K,V$ all come from the same token matrix. In cross-attention, queries can come from one sequence while keys and values come from another. A causal decoder uses a mask $M_{ij}=0$ when source position $j$ is visible to receiver $i$ and $-\infty$ when it is forbidden. For ordinary next-token prediction, positions later than the receiver are masked. Adding a large negative finite number approximates $-\infty$ numerically; implementations must still handle padded or entirely masked rows correctly.
+
+\begin{examplebox}[title=Image-patch attention as weighted evidence]
+In the lecture's three-patch illustration, the token vectors are clear sky $[0,4]$, upper bird $[4,1]$, and lower bird $[2,1]$. A lower-bird query scores source keys as $0,2,1$; softmax gives approximately $9.0\%,66.5\%,24.5\%$. The weighted value contributions are approximately $[0,0.36]$, $[2.66,0.67]$, and $[0.49,0.24]$, summing to $[3.15,1.27]$. The upper-bird patch contributes most to the wing feature. This is a toy calculation with hand-selected features, not a measured model result.
+\end{examplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=1.5cm,minimum height=0.68cm,inner sep=2pt}]
+\node (x) at (0,0) {$X$\\$N\times d_{\rm model}$};
+\node (q) at (2.4,1.05) {$Q=XW_Q$};
+\node (k) at (2.4,0) {$K=XW_K$};
+\node (v) at (2.4,-1.05) {$V=XW_V$};
+\node (s) at (5.4,0.7) {$QK^\top/\sqrt{d_k}+M$\\scores $N\times N$};
+\node (a) at (8.0,0.7) {$A=\operatorname{softmax}_{\rm row}$\\weights $N\times N$};
+\node (o) at (10.7,0) {$O=AV$\\$N\times d_v$};
+\draw[->] (x)--(q);\draw[->] (x)--(k);\draw[->] (x)--(v);
+\draw[->] (q)--(s);\draw[->] (k)--(s);\draw[->] (s)--(a);\draw[->] (a)--(o);\draw[->] (v)--(o);
+\end{tikzpicture}
+\caption{One attention head scores every query against visible keys, normalizes along source positions, and uses the resulting weights to mix values. A causal mask enters before softmax.}
+\end{figure}
+
+\lecturesource{\textit{Towards Transformer Model.pdf}, slides 23--31.}
+\section{Multi-Head Attention and a Transformer Layer}\label{guide:63}
+One head gives each receiver one set of attention weights. Multi-head attention uses separate learned projections for several heads, computes each head in parallel, concatenates their outputs, and applies an output projection. With model width $d_{\rm model}$ and $H$ heads, a common design uses $d_k=d_v=d_{\rm model}/H$ per head. The concatenated output has width $H d_v$ before projection. Heads can specialize in different relationships, but “one head equals one human-interpretable relation” is not guaranteed.
+
+A decoder layer applies causal attention and a token-wise feed-forward network with residual updates. In the source MicroGPT, the embedding sum is first normalized once; each layer then applies RMSNorm, attention, residual addition, RMSNorm, MLP, residual addition. A pre-normalized residual block can be written
+\[
+ u=x+\operatorname{Attn}(\operatorname{RMSNorm}(x)),\qquad
+ x'=u+\operatorname{MLP}(\operatorname{RMSNorm}(u)).
+\]
+The MLP transforms each token independently. The residual additions preserve a direct path for the incoming features. The exact normalization and ordering are architecture-specific; not all Transformers use RMSNorm or the same block convention.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=1.45cm,minimum height=0.6cm,inner sep=2pt}]
+\node (x) at (0,0) {$x$};\node (n1) at (1.8,0) {RMSNorm};\node (att) at (4.1,0) {Causal\\attention};\node (add1) at (6.2,0) {$+$};
+\node (n2) at (7.8,0) {RMSNorm};\node (mlp) at (10.0,0) {Token-wise\\MLP};\node (add2) at (12.0,0) {$+$};\node (out) at (13.5,0) {$x'$};
+\draw[->] (x)--(n1);\draw[->] (n1)--(att);\draw[->] (att)--(add1);\draw[->] (add1)--(n2);\draw[->] (n2)--(mlp);\draw[->] (mlp)--(add2);\draw[->] (add2)--(out);
+\draw[->,dashed,Sapienza] (x.north) to[out=90,in=90,looseness=1.3] (add1.north);
+\draw[->,dashed,MidGray] (add1.south) to[out=-90,in=-90,looseness=1.3] (add2.south);
+\end{tikzpicture}
+\caption{A pre-normalized decoder block has an attention residual branch followed by a token-wise MLP residual branch. The exact ordering varies by architecture.}
+\end{figure}
+
+\begin{examplebox}[title=Two-head attention through the output projection]
+For the receiver “dog”, the first head uses weights $(0.1679,0.2992,0.5329)$ on values $(0.2,0),(0,-1),(1,-1)$, yielding $(0.5665,-0.8321)$. An illustrative second head uses weights $(0.65,0.25,0.10)$ on $(1,0),(0,1),(1,1)$, yielding $(0.75,0.35)$. Concatenate the outputs to obtain four features, then apply the learned output projection to return to width three. In the lecture's example, the projected update is $(1.3165,-0.8321,0.35)$. Adding it to incoming row $(0,1,-1)$ gives $u=(1.3165,0.1679,-0.65)$. RMSNorm divides by approximately $0.8532$, so the MLP input is $(1.5430,0.1968,-0.7618)$. An illustrative hidden unit sums features 1 and 3, producing $0.7812$; ReLU preserves it, and the second map adds only to feature 2. Thus the MLP update is $(0,0.7812,0)$ and the block output is $(1.3165,0.9491,-0.65)$. The numbers are the slide's worked toy example; learned production weights are not implied.
+\end{examplebox}
+
+\lecturesource{\textit{Towards Transformer Model.pdf}, slides 32--42.}
+\section{Tokenization, Embeddings, and Causal Language Modeling}\label{guide:64}
+A tokenizer maps text to a sequence of IDs. Byte-pair encoding (BPE) begins from a base alphabet (often bytes) and repeatedly merges frequent adjacent units. The resulting token can be a word, a word fragment, punctuation, or a byte sequence; tokenization is not necessarily word segmentation. An embedding matrix $E\in\R^{V\times d}$ maps token ID $i$ to row $E_i$. The decoder combines token and position information, processes the prefix, and produces a final state $h_t$ at each position. An unembedding matrix maps that state to $V$ vocabulary logits, then softmax produces next-token probabilities.
+
+\begin{examplebox}[title=Two BPE merges]
+The lecture's toy corpus is “low low low lower lower loose”. Starting from characters, the adjacent pair $l\,o$ occurs once in each of the six word occurrences, so it is merged first into token \texttt{lo}. The pair \texttt{lo} followed by \texttt{w} then occurs five times (three \texttt{low} and two \texttt{lower}), so the second merge creates \texttt{low}. The word “lower” is then encoded as tokens \texttt{low}, \texttt{e}, \texttt{r} with IDs 257, 101, and 114 in this example. Actual BPE token IDs depend on the trained merge table.
+\end{examplebox}
+
+The slide's embedding example assigns \texttt{dog} ID 5 and looks up the illustrative vector $[0,1,-1]$ as its row in the token matrix. An embedding is a learned lookup, not a one-hot vector; two occurrences of the same ID begin with the same embedding, but positional and contextual transformations can make their later hidden states differ.
+
+For an observed token sequence $x_1,\ldots,x_T$, the causal objective is
+\[
+ p(x_{1:T})=\prod_{t=1}^T p(x_t\mid x_{<t}),\qquad
+ L=-\sum_{t=1}^T\log p(x_t\mid x_{<t}).
+\]
+Training often feeds the known preceding token and predicts the next one at each position. At generation time, sample or select a token, append it to the prefix, and run another step. A greedy argmax is not the same as sampling from the distribution.
+
+\begin{examplebox}[title=Unembedding and next-token probabilities]
+For a toy final state $h=[1,2,-1]\in\R^3$ and an unembedding matrix $W_U\in\R^{6\times3}$ (logits $W_Uh$), the lecture's six vocabulary columns produce logits $[-1,-1,-1,2,0,-2]$. Softmax gives approximately $[3.82\%,3.82\%,3.82\%,76.75\%,10.39\%,1.41\%]$ for “the”, “lazy”, “dog”, “sleeps”, punctuation, and EOS. Greedy decoding selects the highest-logit class; sampling may select another according to these probabilities. A logit is a raw score; probability normalization is a separate step.
+\end{examplebox}
+
+\lecturesource{\textit{Towards Transformer Model.pdf}, slides 83--86.}
+\section{Position Information and Rotary Embeddings}\label{guide:65}
+Self-attention without positional information is permutation-equivariant over token rows: rearranging rows rearranges outputs but does not tell the model their original order. The lecture's MicroGPT example adds learned position vectors to token embeddings. Both occurrences of \texttt{n} begin with token vector $(0.7,0.3)$, but at positions 2 and 3 the position vectors are $(0.1,-0.2)$ and $(-0.2,0.2)$, giving inputs $(0.8,0.1)$ and $(0.5,0.5)$. Sinusoidal encodings instead use fixed coordinate pairs such as $(\sin(\omega_k t),\cos(\omega_k t))$ at position $t$, with multiple frequencies. For image patches, separate row and column Fourier features can be concatenated and added to the patch embedding. On a $4\times4$ grid, two patches consecutive in a row-major scan may lie on opposite edges; a two-dimensional code keeps their row and column coordinates explicit rather than using only the scan index. These schemes provide different inductive biases and extrapolation behavior.
+
+Rotary positional embeddings (RoPE) rotate pairs of query and key coordinates by position-dependent angles. For a 2D coordinate pair, a rotation $R(\theta_t)$ preserves vector norm, and
+\[
+ (R(\theta_i)q)^\top(R(\theta_j)k)=q^\top R(\theta_j-\theta_i)k,
+\]
+so the score depends on the relative rotation (and hence position gap) for each pair. The identity follows from orthogonality and the composition rule for rotations. In the source toy example, both unrotated vectors are $(1,0)$ and the rotation rate is 45 degrees per step: a gap of one gives dot product $\cos45^\circ\approx0.707$, while a gap of two gives $\cos90^\circ=0$. RoPE is applied to queries and keys, not ordinarily to values. Actual implementations choose frequencies and dimensions; the formula explains the relative-position mechanism rather than every model's details.
+
+\lecturesource{\textit{Towards Transformer Model.pdf}, slides 16--22.}
+\section{Key-Value Caching During Autoregressive Generation}\label{guide:66}
+At each layer and position, a decoder computes a key and value. During prefill, the known prompt is processed and these vectors are stored. When one new token arrives, the model computes its new query, key, and value; the query scores against cached keys, and the resulting weights mix cached values. Reusing the cache avoids recomputing old key and value projections. It does not remove the need to compare a new query with the visible prefix.
+
+For a four-token causal prefix, recomputing the full pass evaluates $1+2+3+4=10$ visible query-key scores. A cached step for the fourth token evaluates only its four new-row scores. Over generation of length $T$, caching reduces repeated-prefix attention work from a cubic-style repeated full-prefix schedule to roughly $\sum_{t=1}^T t=O(T^2)$ comparisons, although each individual new query still sees its prefix.
+
+For a sequence length $T$, $L$ layers, $H_{\rm KV}$ key/value heads, head dimension $d_h$, and $b$ bytes per scalar, a basic cache uses approximately
+\[
+ M_{\rm KV}=2LT H_{\rm KV}d_hb
+\]
+bytes, ignoring metadata and allocator overhead. The factor two stores keys and values. With one layer, 16 positions, four KV heads, $d_h=4$, and two-byte scalars, this is $2\cdot16\cdot4\cdot4\cdot2=1024$ bytes. Grouped-query attention shares KV heads among query heads; multi-query attention shares one KV head. For four query heads with the same dimensions, two KV heads halve the cache to 512 bytes and one KV head reduces it to 256 bytes. Total generation still requires attention work across the prefix; caching prevents repeated prefix projection and avoids recomputing all prior token states.
+
+\lecturesource{\textit{Towards Transformer Model.pdf}, slides 43--49.}
+\section{MicroGPT: The Lecture's Character-Level Decoder}\label{sec:microgpt}\label{guide:67}
+MicroGPT in the lecture is a compact plain-Python decoder trained to predict characters in short names. Its distinctive choices are a character vocabulary with a BOS marker, a one-layer architecture, a scalar automatic-differentiation class, explicit cache lists, and a short training and sampling loop. It is a teaching implementation, not a claim that all production Transformers are character-level or use this exact architecture.
+
+The lecture walkthrough uses a vocabulary containing \texttt{a}, \texttt{n}, and BOS, with IDs 0, 1, and 2, respectively. The full token list for “anna” is $[\mathrm{BOS},\mathtt{a},\mathtt{n},\mathtt{n},\mathtt{a},\mathrm{BOS}]$. The first five IDs are inputs and the last five are shifted targets: $[\mathtt{a},\mathtt{n},\mathtt{n},\mathtt{a},\mathrm{BOS}]$. Thus five causal predictions teach both the characters and the stopping marker. At position 2, the first \texttt{n} predicts the second \texttt{n}; equal IDs do not mean equal positions or equal hidden states.
+
+The illustrated model uses one layer, embedding width 16, maximum context length 16, four query heads, and head width $16/4=4$. It adds token and learned position embeddings, and normalizes the sum with RMSNorm; the layer then applies a second RMSNorm, causal self-attention, and a residual update, then RMSNorm, a width-64 ReLU MLP, and a second residual update. It then applies the unembedding directly to the residual-stream vector: this reference implementation has \emph{no final RMSNorm after the MLP residual}. Its code ends the forward function with \texttt{logits = linear(x, state\_dict['lm\_head'])} followed by \texttt{return logits}. This implementation-specific detail differs from common GPT variants that normalize the final residual stream. The source stores weights as output-by-input rows and uses no bias vectors in its linear maps. Its one-layer parameter count is:
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Table group} & \textbf{Shapes} & \textbf{Scalars}\\
+\midrule
+Token, position, output & $3\times16,\ 16\times16,\ 3\times16$ & 352\\
+Query, key, value, output projections & four $16\times16$ tables & 1,024\\
+MLP maps & $64\times16$ and $16\times64$ & 2,048\\
+\midrule
+Total & & 3,424\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table follows the lecture's implementation, including its non-trainable RMS scaling, absence of linear biases, and direct final unembedding. Changing width, layer count, normalization, or parameter sharing changes this count. The runnable \texttt{microgpt.py} is not part of the course files, so the trace below is reported from the slides.
+
+\subsection{The numerical forward pass}
+The source follows “anna” position by position. Its normalization/residual order is architecture-specific. For token embedding $e_t$ and position embedding $p_t$, set $z_t=e_t+p_t$ and normalize it, $x_t=\operatorname{RMSNorm}(z_t)$. The vector $x_t$ is saved for the residual path, and the attention input is $a_t=\operatorname{RMSNorm}(x_t)$. The attention branch computes $u_t=x_t+W_O\operatorname{Attn}(W_Qa_t,W_Ka_t,W_Va_t)$, with keys and values appended to the per-layer cache. The MLP input is $m_t=\operatorname{RMSNorm}(u_t)$ and the block output is $h_t=u_t+W_2\operatorname{ReLU}(W_1m_t)$. It then computes logits $\ell_t=W_Uh_t$ (with the implementation's output-by-input row convention); there is no normalization between $h_t$ and $W_U$. This sequence also shows why the RMSNorm operations inside the block are not interchangeable with a single final normalization. RMSNorm rescales one row $x$ by
+\[
+ \operatorname{RMSNorm}(x)=\frac{x}{\sqrt{\frac1d\sum_{j=1}^d x_j^2+10^{-5}}}.
+\]
+The epsilon keeps the divisor positive even for a zero vector; one scale is applied to all coordinates in that token row and signs are preserved. In this MicroGPT code, RMSNorm has no learned $\gamma$. For each head, the query is compared with visible cached keys, scores are divided by $\sqrt{d_h}$, softmax yields a causal weight row, and the same row weights the values for every coordinate in that head. Concatenated head outputs are projected and added to the residual. The MLP applies a first linear map, ReLU, and second linear map; its output is added to the second residual stream. The resulting residual vector is unembedded directly, with no final RMSNorm.
+
+\begin{table}[htbp]
+\centering
+\caption{Lecture-reported coordinate trace at position 2 (the first \texttt{n}) in “anna”. Values are reported from the slides.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.36\textwidth}rY@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Operation} & \textbf{Coordinate 0} & \textbf{Interpretation}\\
+\midrule
+Token row 1 + position row 2 & $0.01971-0.05788=-0.03817$ & Token ID 1 and position 2 embeddings are added.\\
+After input RMSNorm & $-0.40850$ & One RMS scale is applied to the 16-vector.\\
+Head-0 query / BOS key (feature 0) & $-0.49232/-0.35274$ & Query and key create the BOS score; the value contributes after weighting.\\
+Head-0 scaled scores for BOS, a, n & $0.06410,\ 0.06645,\ -0.06043$ & Four-coordinate dot products are divided by $\sqrt4=2$.\\
+Head-0 attention weights & $34.66\%,\ 34.74\%,\ 30.60\%$ & The three weights sum to 100\% after rounding.\\
+Head-0 output feature 0 & $-0.34850$ & Weighted sum of the three source values in this feature.\\
+Projected attention + residual & $0.09865-0.40850=-0.30986$ & The output projection is added to the saved token vector.\\
+MLP update + residual & $0.02140-0.30986=-0.28845$ & The 16-to-64-to-16 MLP update is added.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+After the MLP residual update, the unnormalized final vector is unembedded directly. The lecture reports logits after reading “an” of approximately $(-0.203,0.210,0.527)$ for $(\texttt{a},\texttt{n},\mathrm{BOS})$. Softmax gives $(21.81\%,32.97\%,45.22\%)$. Attention weights answer “which prefix positions contribute to this representation?”; vocabulary probabilities answer “which token may come next?” They are different distributions with different index sets.
+
+At position 2 in the source example, the target is \texttt{n} and the displayed probability is approximately $0.32966$, so that token's loss is $-\ln(0.32966)\approx1.1097$. The five displayed per-position losses are $1.0204,0.6980,1.1097,1.3789,1.3194$; their unrounded mean is reported as $1.10526$ (printed as $1.1053$). After the first update the displayed losses are about $0.781,0.440,0.769,1.076,1.008$, and the unrounded mean is reported as $0.81467$. Rounding each row before averaging produces a slightly different mean.
+
+\subsection{Automatic differentiation in the reference code}
+MicroGPT's scalar \texttt{Value} objects store a numerical value, a gradient accumulator, and parent-operation links. Each operation records local derivatives during the forward pass. For a product $c=ab$, $\partial c/\partial a=b$ and $\partial c/\partial b=a$. If a scalar contributes to a result through two paths, reverse mode sums the two contributions. For example, with $a=2,b=3$ and $L=ab+a$, the product contributes $3$ to $\partial L/\partial a$ and the direct addition contributes $1$, so $\partial L/\partial a=4$.
+
+The backward routine first builds a topological ordering of the computation graph, seeds the output derivative with one, and visits operations in reverse order, adding each local-gradient contribution to its parents. The source also implements reflected arithmetic (for example, scalar-minus-Value) and division via reciprocal/power operations so Python can construct the graph when a scalar is on the left. This is reverse-mode automatic differentiation on a scalar computational graph. It is not finite differencing; the scalar implementation is educationally transparent but much slower than vectorized tensor libraries.
+
+\subsection{Optimizer update and sampling}
+The source optimizer is Adam with $\alpha_0=0.01$, $\beta_1=0.85$, $\beta_2=0.99$, and $\epsilon=10^{-8}$. Its learning rate follows $\alpha_t=0.01(1-t/1000)$ for zero-based step $t$; hence step 0 uses $0.01$ and the last update uses $0.00001$. Moment arrays persist across training steps, while keys, values, loss lists, and the computation graph are fresh for each document. The single training document is “anna”, repeated for 1,000 updates with seed 42.
+
+For \texttt{lm\_head[0][0]}, the source reports weight $0.024957$, gradient $0.096513$, and first-step updated weight $0.014957$. Adam's bias-corrected update is close to a full learning-rate step here because the first corrected moment is the gradient and the corrected second moment is its square. This is not plain SGD: the step magnitude is not simply $0.01\cdot0.096513$.
+
+The slide independently checks this gradient by perturbing only that weight by $\delta=10^{-5}$: $L(w+\delta)=1.1052626837$ and $L(w-\delta)=1.1052607535$. The central difference from the rounded displayed losses is about $0.09651$; the slide reports $0.09651310$ from its full-precision values. The small difference is consistent with rounding the losses before printing. After updating all weights, the sequence mean loss is $0.81467$, compared with $1.10526$ before the step. The next forward pass uses a fresh cache because cached keys/values depend on the weights.
+
+At generation, start with BOS and an empty cache. Convert the current prefix state to logits, divide by temperature $T>0$, apply softmax, draw a token, and append it unless the token is BOS. For a two-choice illustration with logits $(\ln2,0)$, temperature 1 gives first-token probability $2/3$; temperature $0.5$ doubles the score gap and gives probability $4/5$. Lower temperature concentrates probability on higher logits; higher temperature flattens it. The lecture's script uses $T=0.5$, draws from the categorical probabilities, and stops on BOS. After 1,000 updates on the one-name file and the stated seed, the first printed sample is “anna”; this is a source-specific result, not a general guarantee of convergence.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[>=Latex, node distance=5mm, every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=7mm,inner sep=3pt}]
+\node (emb) {token ID\\$+$ position ID};
+\node[right=of emb] (n0) {RMSNorm};
+\node[right=of n0] (n0b) {RMSNorm};
+\node[right=of n0b] (att) {causal MHA\\$Q,K,V$};
+\node[right=of att] (add1) {add saved\\residual};
+\node[right=of add1] (n1) {RMSNorm};
+\node[right=of n1] (mlp) {16$\to$64 ReLU$\to$16};
+\node[right=of mlp] (add2) {add saved\\residual};
+\node[right=of add2] (head) {$W_U$\\$\to$ logits};
+\draw[->] (emb)--(n0);\draw[->](n0)--(n0b);\draw[->](n0b)--(att);\draw[->](att)--(add1);\draw[->](add1)--(n1);\draw[->](n1)--(mlp);\draw[->](mlp)--(add2);\draw[->](add2)--(head);
+\draw[->,dashed,Sapienza] (n0.north) to[out=90,in=90,looseness=1.1] node[above,draw=none]{saved $x_t$} (add1.north);
+\draw[->,dashed,MidGray] (add1.south) to[out=-90,in=-90,looseness=1.1] node[below,draw=none]{saved $u_t$} (add2.south);
+\end{tikzpicture}%
+}
+\caption{MicroGPT forward pass: the embedding sum is normalized once before the block, and no final RMSNorm precedes unembedding.}
+\end{figure}
+
+\begin{remarkbox}[title=Lecture source and reproducibility]
+Architecture and code order: \textit{Towards Transformer Model.pdf}, slides 57--70 (especially slide 70); training and generation: slides 71--82 and 95--106. The numerical traces are reported from the lecture; the runnable \texttt{microgpt.py} is not part of the course files.
+\end{remarkbox}
+
+\begin{takeawaybox}
+\begin{itemize}
+\item Attention is a normalized, query-dependent weighted aggregation of values; causal masks forbid future information.
+\item Matrix dimensions reveal what each operation mixes: attention forms an $N\times N$ score matrix and returns one output row per token.
+\item Multi-head projections, positional encodings, normalization, residuals, and MLPs are distinct components of a Transformer layer.
+\item A KV cache reuses past keys and values but does not remove prefix attention comparisons; memory scales with context, layers, and KV heads.
+\item MicroGPT illustrates a particular character-level implementation. Its code and numerical conventions are specific to this example.
+\end{itemize}
+\end{takeawaybox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=8mm,inner sep=3pt}]
+\node (bos) at (0,0){BOS / prefix};\node (cache) at (2.5,0){reuse past\\$K,V$ cache};\node (step) at (5.0,0){current-token\\decoder block};\node (logits) at (7.5,0){unembedding\\logits};\node (sample) at (10.0,0){temperature\\softmax / sample};\node (stop) at (12.5,0){append token\\or stop at BOS};
+\draw[->](bos)--(cache);\draw[->](cache)--(step);\draw[->](step)--(logits);\draw[->](logits)--(sample);\draw[->](sample)--(stop);
+\draw[->,dashed,Sapienza] (stop.south) to[out=-90,in=-90,looseness=1.2] node[below,draw=none]{next autoregressive step} (cache.south);
+\end{tikzpicture}
+\caption{Cached autoregressive generation in the lecture-specific decoder. The next prefix state is computed with reused past keys/values; attention over the prefix is still performed.}
+\end{figure}

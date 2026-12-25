@@ -1,0 +1,95 @@
+\lesson{ae}{What an autoencoder remembers}{Representation learning}
+\why{What would you keep if you had to describe a handwritten digit in a few words? A loop or a diagonal stroke might matter more than the texture of the paper.}
+An \concept{autoencoder} uses the input itself as the target. An encoder $f_\phi$ constructs a code $z$ and a decoder $g_\theta$ maps that code back into the original space. The discrepancy between the original and the reconstruction supplies the learning signal.
+\visual{Follow a stroke through a bottleneck}{
+\foreach \x/\n/\c in {0/5/Term,2/3/Term,4/2/Rule,6/3/Work,8/5/Work}{
+\foreach \i in {1,...,\n}{\node[circle,fill=\c!20,draw=\c,minimum size=4mm,inner sep=0pt] (p\x-\i) at (\x,{.55*(\i-(\n+1)/2)}){};}}
+\foreach \a/\b/\n/\m in {0/2/5/3,2/4/3/2,4/6/2/3,6/8/3/5}{
+\foreach \i in {1,...,\n}{\foreach \j in {1,...,\m}{\draw[MidGray!50] (p\a-\i)--(p\b-\j);}}}
+\draw[Term,ultra thick] (-2.1,.7)--(-1.2,.7)--(-1.95,-.75);
+\draw[Work,ultra thick,rounded corners=3pt] (9.2,.67)--(10.1,.67)--(9.4,-.7);
+\foreach \x/\s in {-1.65/Input,1/Encoder,4/Code,7/Decoder,9.7/Estimate}{\node[txt] at (\x,-1.65){\s};}
+}{The decoder sees the code, not the original pixels. A rounded corner illustrates information that was lost.}
+\begin{resultbox}[title=Learning by reconstruction]
+With squared error, train both maps jointly by minimizing
+\[
+ \frac1n\sum_i\big\|x_i-g_\theta(f_\phi(x_i))\big\|_2^2 .
+\]
+An output error changes the decoder and, through it, the encoder.
+\end{resultbox}
+\field{The connection to PCA}{For centered data, a linear encoder $C^\top$ and decoder $C$ with orthonormal columns give the reconstruction $CC^\top x$. Minimizing this loss recovers a principal subspace. Nonlinear maps can instead follow a curved set of observations.}
+\trap{Good reconstruction does not imply good classification. Paper texture may dominate pixel error without identifying the digit.}
+\recall{Why hide patches during training?}{Predicting missing patches forces the model to use visible context. Copying visible pixels alone cannot solve the task.}
+
+\lesson{vae}{How to differentiate through a sample}{Introductory slide 5}
+\why{A deterministic encoder gives a point. A variational encoder gives a distribution. We need to draw a point without losing the gradient path back to the encoder.}
+For a diagonal Gaussian, predict a center $\mu$ and a positive scale $\sigma$ for each coordinate. Draw the randomness separately, then shift and stretch it. This is the \concept{reparameterization trick}.
+\visual{Separate the random draw from the learned transformation}{
+\node[cell] (x) at (0,0){Input $x$};
+\node[cell] (m) at (3,.7){Mean $\mu_\phi$};
+\node[cell] (s) at (3,-.7){Scale $\sigma_\phi$};
+\node[cell,fill=Gold!12,text=Gold] (e) at (6,-1.7){Noise $\epsilon$};
+\node[cell,fill=Rule!10,text=Rule] (z) at (6.6,0){$\mu+\sigma\odot\epsilon$};
+\node[cell,fill=Work!10,text=Work] (d) at (10.4,0){Decoder};
+\foreach \a/\b in {x/m,x/s,m/z,s/z,e/z,z/d}{\draw[->,thick,Term] (\a)--(\b);}
+}{The noise comes from a fixed distribution. The blue branches remain differentiable for any fixed draw.}
+\begin{resultbox}[title=Sample in standard-deviation units]
+\[
+ \epsilon\sim\mathcal N(0,I),\qquad z=\mu_\phi(x)+\sigma_\phi(x)\odot\epsilon.
+\]
+If the network reports log variance $v=\log\sigma^2$, the multiplier is $\exp(v/2)$. Coordinatewise, $\partial z_j/\partial\mu_j=1$ and $\partial z_j/\partial\sigma_j=\epsilon_j$.
+\end{resultbox}
+\field{Why have two terms in the objective?}{The reconstruction term rewards codes that explain the observation. The KL term discourages the encoder from moving too far from a common prior. For a standard normal prior and a diagonal Gaussian posterior it is}
+\[
+ D_{\rm KL}(q_\phi\|p)=\tfrac12\sum_j(\mu_j^2+\sigma_j^2-1-\log\sigma_j^2).
+\]
+Maximize expected log likelihood minus this divergence, or minimize its negative. To generate a fresh observation, draw from the prior and apply the decoder.
+\trap{Multiplying standard noise by the variance gives variance $\sigma^4$, not $\sigma^2$.}
+\recall{When is the KL term zero?}{When the posterior equals the prior: every mean is zero and every scale is one. That alone does not ensure a useful reconstruction.}
+
+\lesson{models}{Four ways to generate an image}{Syllabus supplement}
+\why{The final image rarely tells you how it was made. Ask instead what the model learns and what it needs at generation time.}
+\visual{Read each row as a generation procedure}{
+\foreach \y/\name/\start/\method/\out in {3/VAE/Prior sample/Decode/Observation,2/GAN/Noise/Generator/Image,1/Flow/Base draw/Invert map/Image,0/Diffusion/Noisy state/Denoise repeatedly/Image}{
+\node[txt,anchor=east,Term] at (0,\y){\textbf{\name}};
+\node[cell,minimum width=2.8cm] (a) at (1.7,\y){\start};
+\node[cell,minimum width=3.7cm,text=Rule,fill=Rule!9] (b) at (5.8,\y){\method};
+\node[cell,minimum width=2.8cm,text=Work,fill=Work!9] (c) at (10,\y){\out};
+\draw[->] (a)--(b);\draw[->] (b)--(c);}
+}{The GAN discriminator helps train the generator. It is not a mandatory stage in this sampling path.}
+\field{What is being optimized?}{A \concept{VAE} learns approximate inference and a decoder through a lower bound on log evidence. A conventional \concept{GAN} instead trains a discriminator to distinguish observed from generated images while the generator learns to fool it. A generator can produce plausible images yet miss whole groups of examples.}
+A \concept{normalizing flow} transforms data into a simpler variable $z=f(x)$. For an invertible differentiable map with nonsingular Jacobian, density changes with volume:
+\[
+ \log p_X(x)=\log p_Z(f(x))+\log|\det J_f(x)|.
+\]
+To sample, run the map backward. An ordinary compressive encoder cannot be inverted this way in general.
+
+A \concept{diffusion model} learns to reverse a gradual corruption process. In a common formulation the network predicts the noise added at a given noise level. At generation, successive updates move a noisy sample toward a structured image.
+\trap{Denoising a corrupted input and discriminating a fake image supply different training signals. Both methods can start generation with noise.}
+\recall{Which model needs an invertible transformation for its density formula?}{The flow. Its determinant accounts for how the map expands or contracts a small volume.}
+
+\lesson{modal}{What makes two descriptions match?}{Syllabus supplement}
+\why{A photograph of a train and the words “leaving the station” share no pixels. They can still describe the same event.}
+A \concept{modality} is a form of observation, such as text, audio or an image. An image encoder and a text encoder may have completely different internal structures. For retrieval, their final representations must be comparable.
+\visual{Alignment is a comparison; fusion builds a joint input}{
+\node[cell] (a) at (0,.8){Photo};
+\node[cell] (b) at (0,-.8){Caption};
+\node[cell] (c) at (3,.8){Image vector $u$};
+\node[cell] (d) at (3,-.8){Text vector $v$};
+\node[cell,text=Rule,fill=Rule!9] (e) at (7,.8){Compare $u,v$};
+\node[cell,text=Rule,fill=Rule!9] (f) at (7,-.8){Combine $[u;v]$};
+\node[txt,Work] (g) at (10.6,.8){Rank pairs};
+\node[txt,Work] (h) at (10.6,-.8){Predict a label};
+\foreach \x/\y in {a/c,b/d,c/e,d/e,c/f,d/f,e/g,f/h}{\draw[->,Term] (\x)--(\y);}
+}{The upper branch ranks candidate captions. The lower branch could classify whether a supplied caption contradicts the picture.}
+\begin{resultbox}[title=Alignment by direction]
+For nonzero vectors in the same space, cosine similarity is
+\[
+ s(u,v)=\frac{u^\top v}{\|u\|_2\|v\|_2}.
+\]
+After unit normalization this is just a dot product. Multiplying one vector by a positive constant leaves the score unchanged.
+\end{resultbox}
+\field{Retrieval versus generation}{Retrieval chooses from existing candidates. Caption generation instead predicts each next token given the image and earlier words. A caption need not match a reference word for word to be valid.}
+\assume{Which modalities exist at prediction time? A model that consumes the true caption cannot be evaluated as an image-only caption generator.}
+\trap{A random split of captions can put the same photograph in training and testing. Hold out entire images when the goal is performance on unseen images.}
+\recall{Do encoders need identical architectures?}{No. They need comparable outputs for the chosen similarity function, not identical internal layers.}

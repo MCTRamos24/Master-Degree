@@ -1,0 +1,6 @@
+\node[Term] at (1.6,2.52){Real defect};\node[Term] at (5,2.52){Clean case};
+\node[anchor=east,Rule] at (0,1.65){Alert};\node[anchor=east,Rule] at (0,.55){No alert};
+\foreach \x/\y/\v/\col in {0/1.1/8 true alerts/Work,3.4/1.1/2 false alerts/Trap,0/0/4 misses/Trap,3.4/0/Unknown/Slate}{
+\draw[white,fill=\col!10] (\x,\y) rectangle ++(3.4,1.1) node[midway,text=\col,font=\small\sffamily\bfseries]{\v};}
+\draw[Rule,very thick] (0,1.1) rectangle (6.8,2.2);\draw[Term,thick,dashed] (-.06,-.06) rectangle (3.46,2.26);
+\node[anchor=west,Rule] at (6.92,1.65){Precision};\node[Term] at (1.7,-.38){Recall};

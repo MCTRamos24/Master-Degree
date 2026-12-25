@@ -1,0 +1,163 @@
+\Needspace{6\baselineskip}
+\section{Array Bounds and the Core Failure}
+An array of four characters has valid element indices $0,1,2,3$. Writing to \texttt{buffer[4]} is outside the array. C and C++ do not generally insert an automatic bounds check for this operation. The language's behavior is undefined: the program is no longer guaranteed to behave in any particular way. A crash is one possible outcome, but not the only one.
+
+\begin{vulnerabilitybox}{Out-of-bounds write}
+If the index is attacker-controlled or derived from untrusted input, a single invalid write can corrupt adjacent state. The write remains a defect even when a test run appears to succeed; the language does not promise a predictable result.
+\end{vulnerabilitybox}
+
+\begin{examplebox}{Where the valid range ends}
+For \texttt{char buffer[4]}, the expression \texttt{buffer[4] = 'a'} writes one byte past the object. If an attacker can control the value and reach the write, surrounding state may be changed. The important defect is the invalid index, not whether a particular run visibly crashes.
+\end{examplebox}
+
+Array access is conceptually an address calculation. For element size $s$, base address $b$, and index $i$, the computed location is $b+i\cdot s$. The access is valid only when the index belongs to the object's range and the full object is alive. C pointer arithmetic can express this calculation directly; a pointer does not carry the allocation length needed to validate it automatically.
+
+\Needspace{6\baselineskip}
+\section{C/C++ Memory Management}
+In low-level C and C++, the program is responsible for matching object lifetimes, allocations, and accesses. Dynamic allocation functions such as \texttt{malloc} return storage that must be checked and eventually released; C++ allocation such as \texttt{new} creates objects with language-specific lifetime and destruction rules. Errors include writing beyond an array, using a dangling pointer, using an uninitialized pointer, incorrect pointer arithmetic, double deallocation, freeing the wrong object, and failing to handle allocation failure.
+
+These errors can affect memory safety, availability, confidentiality, and integrity. Reading past a boundary may expose adjacent data; writing past it may corrupt a variable or control data; dereferencing invalid memory may crash the process. A memory leak is usually a resource-availability defect rather than an overflow, but both arise from incorrect lifetime management.
+
+\Needspace{6\baselineskip}
+\section{Process Memory and Object Layout}
+The process-layout diagram separates program code, static data, the heap, unused address space, and the stack. It shows a conventional arrangement in which the heap grows toward higher addresses and the stack grows toward lower addresses. This is a pedagogical model, not a universal ABI guarantee: exact layouts vary with operating system, architecture, compiler, address-space randomization, and runtime.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \draw[thick] (0.8,0.5) -- (7.0,0.5);
+  \draw[thick] (0.8,6.6) -- (7.0,6.6);
+  \node[anchor=east] at (0.75,6.3) {High addresses};
+  \node[anchor=east] at (0.75,0.75) {Low addresses};
+  \node[storagenode,minimum width=4.8cm,minimum height=0.75cm] at (4.0,5.75) {Arguments and environment};
+  \node[metadata,minimum width=4.8cm,minimum height=1.05cm] at (4.0,4.55) {Stack\\function frames and local objects};
+  \node[draw=LineGray,fill=SoftGray,minimum width=4.8cm,minimum height=0.85cm] at (4.0,3.35) {Unused address space (schematic)};
+  \node[datanode,minimum width=4.8cm,minimum height=0.8cm] at (4.0,2.25) {Heap\\dynamically allocated objects};
+  \node[clientnode,minimum width=4.8cm,minimum height=0.65cm] at (4.0,1.3) {Static data and program code};
+  \draw[-{Latex[length=2.2mm]},thick,draw=SapienzaRed] (6.2,5.55) -- node[right,font=\scriptsize]{stack growth in this model} (6.2,4.95);
+  \draw[-{Latex[length=2.2mm]},thick,draw=DeepGreen] (6.2,1.9) -- node[right,font=\scriptsize]{heap growth in this model} (6.2,2.5);
+\end{tikzpicture}
+\caption{Simplified process-memory layout  Address-space organization and growth directions vary by platform; this figure is not an ABI specification.}
+\label{fig:ssa03-process-layout}
+\end{figure}
+
+Figure~\ref{fig:ssa03-process-layout} helps distinguish the stack, where automatic local objects commonly reside, from the heap, where dynamically allocated objects commonly reside. The terms describe allocation/lifetime mechanisms, not a guarantee about every object's physical placement in every compiled program.
+
+\Needspace{6\baselineskip}
+\section{Null-Terminated Strings and Unsafe Library Calls}
+A C string is a sequence of bytes terminated by \texttt{\textbackslash 0}. Its storage requirement is the string length plus one byte for the terminator. Functions such as \texttt{gets}, \texttt{strcpy}, and \texttt{strcat} do not receive enough information to verify that the destination has capacity. \texttt{gets} is fundamentally unsafe because it reads an arbitrary-length line into a caller-provided buffer. It should not be used.
+
+\Needspace{5\baselineskip}
+\subsection{Bounded Functions Still Require Correct Reasoning}
+A function with a bound can still be misused. \texttt{strncpy(dest, src, n)} copies at most $n$ source bytes but does not guarantee a terminator when the source has length $n$ or more. If the destination is intended to be a C string, the caller must reserve a terminator and handle truncation. \texttt{strncat} takes the maximum number of source characters to append, not the total destination capacity; passing \texttt{sizeof(buf)} as the third parameter can overflow an already partly filled buffer.
+
+\begin{examplebox}{String capacity and termination}
+For a destination of capacity $C$, a copied null-terminated string can contain at most $C-1$ content bytes. After a bounded copy, the program must verify the result and terminate it at an in-bounds index. The expression \texttt{dest[sizeof(dest)-1] = '\textbackslash 0'} is a common pattern for a local array, but it does not replace checking whether truncation is acceptable for the application.
+\end{examplebox}
+
+A C string containing nine single-byte characters needs ten bytes of storage. Copying just the nine characters does not by itself establish the string invariant. A later reader that expects a terminator has no evidence it will stop inside the array.
+
+\Needspace{5\baselineskip}
+\subsection{Append Operations and Remaining Capacity}
+To append to a valid destination string, first establish that it is terminated within its capacity. If capacity is $C$ and the current string length is $L$, at most $C-L-1$ source bytes can be appended while preserving the terminator. For \texttt{strncat}, that remaining capacity—not the full \texttt{sizeof(dest)}—is the relevant upper bound. APIs such as \texttt{strlcpy} and \texttt{strlcat}, where available, use destination-size-oriented interfaces, but callers must still handle truncation and the return value correctly.
+
+\Needspace{6\baselineskip}
+\section{Lengths, Integer Conversion, and Allocation Arithmetic}
+Bounds checks depend on trustworthy lengths. A check can be defeated if the value changes representation, overflows during arithmetic, or uses a unit different from the one expected by the receiving function.
+
+\Needspace{5\baselineskip}
+\subsection{Signed and Unsigned Lengths}
+Consider a program that reads a signed integer length from a file, allocates a buffer, and then reads that many bytes. If a negative value is accepted and converted to an unsigned allocation size, it can become a very large size; if the allocation fails or later checks use inconsistent conversions, subsequent reads may exceed the intended object. A robust parser validates that the length is nonnegative, within an application maximum, representable in the target type, and consistent with bytes actually received before allocating or reading.
+
+\Needspace{5\baselineskip}
+\subsection{Integer Overflow Before a Bounds Check}
+The \texttt{short len = strlen(input)} example demonstrates narrowing: a long length may not be representable in a short integer. On implementations where the conversion produces a negative value, a check such as \texttt{len < MAX\_BUF} may succeed and incorrectly authorize an unbounded copy. In C, converting an out-of-range value to a signed integer type is implementation-defined (or may raise an implementation-defined signal); the negative-value case is one possible outcome, not a portable guarantee.
+
+Allocation-size multiplication is another critical boundary. The expression \texttt{count * sizeof(T)} can wrap if performed in an insufficiently wide unsigned type, yielding an allocation smaller than the number of elements requires. Before multiplication, require \texttt{count <= SIZE\_MAX / sizeof(T)} and validate the application-level maximum. Toolchains may add checks; do not assume every allocator or language construct provides the same guarantee.
+
+\Needspace{5\baselineskip}
+\subsection{Character Units, Bytes, and Null Termination}
+Suppose \texttt{buff} is a wide-character array and a copy routine expects a character count. Passing \texttt{sizeof(buff)} supplies a byte count instead. In a wide-character build, the array occupies multiple bytes per character, so passing a byte count where a character count is expected can invalidate the bound. Code must match the API's unit: bytes, code units, or characters. Encoding and normalization introduce further distinctions addressed in Chapter~\ref{learn:5}.
+
+The file-input example also illustrates termination. A byte buffer read with an exact byte count is not automatically a C string. If the caller wants to use string functions, it must allocate space for one more byte, ensure that the read did not exceed capacity, and add a terminator at an in-range index. If the data is binary, treating it as a string may be the wrong abstraction entirely.
+
+\Needspace{6\baselineskip}
+\section{Prevention, Detection, and Containment}
+No single control eliminates every memory-corruption risk. Separate controls by when they operate and what they attempt to achieve.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Buffer-overflow defenses  and their limitations.}
+\label{tab:ssa03-defences}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.6cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Control} & \coltitle{Intended effect} & \coltitle{Important limitation} \\
+\rowcolor{TableBand}Memory-safe language or safer abstraction & Prevent or detect out-of-bounds access and unsafe lifetime operations & Native interfaces, unsafe features, logic errors, and resource exhaustion may remain \\
+Safer APIs and libraries & Require explicit capacities or provide managed strings & Caller can still pass a wrong size or mishandle truncation/failure \\
+\rowcolor{TableBand}Code review and static analysis & Find unsafe calls, arithmetic, and data flows before release & Human/tool coverage is incomplete and reports need triage \\
+Testing and fuzzing & Exercise edge cases and malformed inputs & Only explored executions are observed; an oracle is required \\
+\rowcolor{TableBand}Stack canary & Detect some stack corruption before function return & Does not cover every overwrite, data-only attack, or heap overflow \\
+ASLR / address randomization & Makes target addresses less predictable & Information disclosure or repeated attempts can weaken the protection \\
+\rowcolor{TableBand}Non-executable memory (NX/NOEXEC) & Prevent execution from data regions such as a stack & Does not prevent data corruption or reuse of existing code \\
+Sandboxing and least privilege & Limit the damage from a successful compromise & Does not remove the defect; boundaries and configuration matter \\
+\tableend
+\end{tabularx}
+\end{table}
+
+\Needspace{5\baselineskip}
+\subsection{Stack Canaries and Related Compiler Defenses}
+A stack canary (or cookie) is placed between vulnerable local data and control information in a protected frame and checked before the function returns. An overwrite that changes the canary can be detected and the process can terminate instead of using corrupted control state. A random canary makes guessing harder, but the canary must remain secret and be checked on the relevant path. A careful overwrite may preserve or recover the value; non-control data may be modified; and heap overflows lie outside a stack canary's scope.
+
+PointGuard, ProPolice/Stack Smashing Protection, and StackShield. These approaches protect or rearrange selected pointers, local variables, or return-address storage. They raise the difficulty of particular exploit strategies but do not make out-of-bounds writes correct. Address randomization, non-executable memory, and instruction-set randomization address different parts of an attack and rely on different platform assumptions.
+
+\Needspace{5\baselineskip}
+\subsection{Risk Categories for C Library Functions}
+A C library review can group functions by the checks a caller must provide. The categories are a review heuristic, not a guarantee that a function in a “low risk” column is safe in every context.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{C functions grouped by the risk heuristic.}
+\label{tab:ssa03-c-functions}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.65cm} Y}
+\rowcolor{TableHead}
+\coltitle{Risk heuristic} & \coltitle{Functions} \\
+\rowcolor{TableBand}Extreme & \texttt{gets} \\
+High & \texttt{strcpy}, \texttt{strcat}, \texttt{sprintf}, \texttt{scanf}, \texttt{sscanf}, \texttt{fscanf}, \texttt{vfscanf}, \texttt{vsscanf} \\
+\rowcolor{TableBand}Moderate & \texttt{streadd}, \texttt{strecpy}, \texttt{strtrns}, \texttt{realpath}, \texttt{syslog}, \texttt{getenv}, \texttt{getopt}, \texttt{getopt\_long}, \texttt{getpass} \\
+Bounded, but context-dependent & \texttt{getchar}, \texttt{fgetc}, \texttt{getc}, \texttt{read}, \texttt{bcopy}, \texttt{strccpy}, \texttt{strcadd}, \texttt{fgets}, \texttt{memcpy}, \texttt{snprintf}, \texttt{strncpy}, \texttt{strncat}, \texttt{vsnprintf} \\
+\tableend
+\end{tabularx}
+\end{table}
+
+The risk of each call depends on its contract, arguments, and surrounding checks. For example, \texttt{memcpy} requires a correct length; \texttt{strncpy} may omit termination; and \texttt{snprintf} can still be passed an attacker-controlled format string. Conversely, a carefully bounded call may be safe when its preconditions are established. Treat the table as a review prompt, not as a substitute for reading API documentation.
+
+\Needspace{5\baselineskip}
+\subsection{Safer APIs and Their Contracts}
+\texttt{fgets} takes a destination size, unlike \texttt{gets}, but the caller must handle line truncation, the retained newline, and error conditions. \texttt{snprintf} limits output to a specified size, but callers must check its return value and avoid mixing data with a user-controlled format string. \texttt{memcpy} requires the caller to provide a valid source, destination, and length; its placement in a low-risk category does not make an incorrect length safe. The “risk” groupings  are heuristic categories for review, not universal safety labels.
+
+\begin{defensebox}{Safer string handling}
+Use an interface that makes the destination capacity explicit, reserve space for termination, validate the length before arithmetic, and define what truncation means for the application. Then check allocation and I/O results and keep data separate from format strings.
+\end{defensebox}
+
+Examples of safer interfaces include libsafe/libverify, OpenBSD's \texttt{strlcpy}/\texttt{strlcat}, GNU \texttt{GString}, Microsoft's Strsafe interfaces, and the C++ string class. Each changes the interface or detects certain mistakes but has conditions: dynamic strings can fail allocation; wrappers only protect calls they cover; low-level C-string conversions expose pointer contracts; and a caller must still check errors and enforce application semantics. String-termination guarantees depend on the exact interface and platform; verify the exact language standard and library contract in use rather than assume that all C++ string accessors have identical behavior.
+
+\Needspace{6\baselineskip}
+\section{Detection Before and After Release}
+Before shipping, code review and static analysis can search for unsafe functions, length mismatches, and suspicious data flow. Testing and fuzzing probe edge cases; runtime instrumentation and sanitizers can expose invalid accesses on executed paths. Program verification is presented as a more formal, labor-intensive approach to proving memory properties relative to a model and specification. Each method has a different scope and cost; combining evidence is more reliable than trusting one tool.
+
+Reducing the attack surface is also a preventive measure: do not run, install, or enable software and features that are not needed. If a vulnerability is nevertheless exploited, sandboxing and least privilege can limit reachable data and operations. Security layers should be evaluated together because one control may constrain an attack while leaving another path open.
+
+\begin{keyconcept}
+The core invariant is that every memory access remains inside a live object's bounds, and every length calculation and conversion preserves the capacity being checked. Compiler and operating-system defenses reduce consequences; safe code and verified interface contracts prevent the invalid access itself.
+\end{keyconcept}
+
+\Needspace{6\baselineskip}
+\section{Lifetime is a separate obligation}
+A stack frame holds the state of an active function call. When the call ends, the lifetime of its automatic local objects ends too. Keeping their address does not extend their lifetime. A dynamically allocated object may outlive the function that created it, but only until it is released. Neither location changes the rule for an array index.
+
+\Needspace{5\baselineskip}
+This separates a \term{spatial error}, which crosses the boundary of a live object, from a \term{temporal error}, which uses an object outside its lifetime. Both can invalidate nearby data or end the process. A failure of integrity can occur even when the program continues along its normal control path.

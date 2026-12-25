@@ -1,0 +1,69 @@
+% Compact formula reference; conditions and section locators are included.
+\clearpage
+\section*{Formula Reference for Examination Review}
+\phantomsection
+\addcontentsline{toc}{section}{Formula Reference for Examination Review}
+\markboth{Formula reference}{ }
+\small
+This is a retrieval aid, not a substitute for the derivations in the cited sections. Symbols follow the textbook's local conventions; check dimensions and loss normalization before applying a formula.
+
+\subsection*{Linear Algebra, Optimization, and PCA}
+\begin{itemize}[leftmargin=*,itemsep=0.36em]
+\item \textbf{Coordinates in a basis (pp.~\secno{s:nonstd}{14}--\secno{s:weights}{15}).} If columns of $B\in\R^{d\times k}$ form a basis for a subspace, encode $x$ by solving $Bc\approx x$. With full column rank, $c=(B^\top B)^{-1}B^\top x$; this is exact when $x$ lies in the span. For orthonormal columns $C$, $c=C^\top x$.
+\item \textbf{Orthogonal projection (p.~\secno{s:subsp}{16}).} $\hat x=CC^\top x$, residual $r=x-\hat x$, and $C^\top r=0$, assuming $C^\top C=I$. Projection matrix $P=CC^\top$ is symmetric and idempotent: $P^\top=P$, $P^2=P$.
+\item \textbf{Gradient and first-order change (pp.~\secno{s:locallin}{18}--\secno{s:gd}{20}).} $f(\theta+\Delta)\approx f(\theta)+\nabla f(\theta)^\top\Delta$. Under Euclidean norm and nonzero gradient, unit steepest ascent is $\nabla f/\|\nabla f\|_2$; descent is its negative.
+\item \textbf{Gradient descent (p.~\secno{s:gd}{20}).} $\theta_{t+1}=\theta_t-\eta_t\nabla f(\theta_t)$ with $\eta_t>0$. This is a local descent direction for smooth objectives; convergence claims require assumptions on smoothness, step sizes, and the objective. Zero gradient is necessary for an interior differentiable optimum, not sufficient for a minimum.
+\item \textbf{PCA covariance (pp.~\secno{s:cov}{23}--\secno{s:eig}{24}).} For centered row-wise data $X\in\R^{n\times d}$, $\Sigma=X^\top X/n$. Eigenpairs $\Sigma v_j=\lambda_jv_j$, $\lambda_1\ge\cdots\ge0$, give principal directions; scores $z_i=C_K^\top x_i$ and reconstructions $\hat x_i=C_KC_K^\top x_i$.
+\item \textbf{Explained variance (p.~\secno{s:dimred}{25}).} $\operatorname{EVR}(K)=\sum_{j=1}^K\lambda_j/\sum_{j=1}^d\lambda_j$, requiring positive total variance. Eigenvector signs are arbitrary; repeated eigenvalues make bases within the tied eigenspace non-unique.
+\item \textbf{SVD link (p.~\secno{s:svd}{24.1}; syllabus supplement).} For centered $X=USV^\top$, principal directions are columns of $V$ and variances under $1/n$ covariance are $s_j^2/n$. Rank-$K$ reconstruction $U_KS_KV_K^\top$ minimizes Frobenius error over matrices of rank at most $K$; $\|X-X_K\|_F^2=\sum_{j>K}s_j^2$.
+\end{itemize}
+
+\par\needspace{12\baselineskip}
+\subsection*{Linear Models, Probability, and Evaluation}
+\begin{itemize}[leftmargin=*,itemsep=0.34em]
+\item \textbf{OLS (p.~\secno{s:ols}{28}).} $\hat\beta=\arg\min_\beta\|\widetilde X\beta-y\|_2^2$; normal equations $\widetilde X^\top\widetilde X\hat\beta=\widetilde X^\top y$, where $\widetilde X$ includes the intercept column. A unique coefficient vector requires full column rank. Use a linear solve, not an explicit inverse, in computation.
+\item \textbf{Gaussian likelihood (p.~\secno{s:mle}{30}).} If, conditional on fixed/observed inputs, $y_i=\tilde x_i^\top\beta+\epsilon_i$ with independent $\epsilon_i\sim\mathcal N(0,\sigma^2)$, common fixed variance, and zero conditional mean, then $\operatorname{NLL}=\text{constant}+\frac{1}{2\sigma^2}\sum_i(y_i-\tilde x_i^\top\beta)^2$. Maximizing likelihood is OLS under these assumptions.
+\item \textbf{Binary logistic model (p.~\secno{s:logit}{31}).} $s_i=\beta_0+x_i^\top\beta$, $p_i=\sigma(s_i)=1/(1+e^{-s_i})$, and $\ell_i=-y_i\log p_i-(1-y_i)\log(1-p_i)$. For sigmoid plus BCE, $\partial\ell_i/\partial s_i=p_i-y_i$.
+\item \textbf{Multiclass softmax (p.~\secno{s:softmax}{32}).} $p_{ig}=e^{s_{ig}}/\sum_h e^{s_{ih}}$ and $\ell_i=-\log p_{i,y_i}$. For one-hot $y_i$, $\nabla_{s_i}\ell_i=p_i-y_i$; numerically evaluate with log-sum-exp.
+\item \textbf{Ridge and lasso (p.~\secno{s:ridge}{34}).} Ridge adds $\lambda\|\beta\|_2^2$ (often excluding the intercept); lasso adds $\lambda\|\beta\|_1$. Ridge shrinks continuously; lasso can set slopes exactly to zero. State whether the data loss is a sum or mean because this rescales the effective penalty.
+\item \textbf{Bias--variance (p.~\secno{s:bv}{33}).} Under squared error and $Y=f(x)+\epsilon$ with mean-zero test noise, independent of the training data, of variance $\sigma^2$, $\E[(\hat f(x)-Y)^2]=\operatorname{Bias}(\hat f(x))^2+\operatorname{Var}(\hat f(x))+\sigma^2$.
+\item \textbf{Confusion metrics (p.~\secno{s:metrics}{36}).} Precision $=TP/(TP+FP)$; recall/TPR $=TP/(TP+FN)$; specificity $=TN/(TN+FP)$; FPR $=FP/(FP+TN)$; $F_1=2TP/(2TP+FP+FN)$. Define the positive class and denominator convention. For calibrated risks, zero cost for correct decisions and no capacity limit, flag if $p\ge C_{FP}/(C_{FP}+C_{FN})$ for positive error costs (p.~\pageref{analyst:cost}).
+\item \textbf{Ranking and calibration (p.~\secno{s:metrics}{36}; syllabus supplement).} ROC AUC is the probability a random positive outranks a random negative (ties count half); it does not assess calibration. Calibration ideally satisfies $\Pr(Y=1\mid\hat p=p)=p$. Fit recalibration on validation data, not the final test set.
+\end{itemize}
+
+\par\needspace{12\baselineskip}
+\subsection*{Non-Parametric Models, Trees, and Ensembles}
+\begin{itemize}[leftmargin=*,itemsep=0.32em]
+\item \textbf{kNN (p.~\pageref{guide:37}).} $\mathcal N_k(x)$ contains the $k$ nearest training examples under a declared metric. Class estimate $\hat p(c\mid x)=k^{-1}\sum_{i\in\mathcal N_k(x)}\mathbf1[y_i=c]$; regression estimate $\hat f(x)=k^{-1}\sum_{i\in\mathcal N_k(x)}y_i$. Scale features using training data only; choose $k$ using validation.
+\item \textbf{Tree impurity (p.~\pageref{guide:38}).} Gini $I_G=1-\sum_c p_c^2$; entropy $H=-\sum_c p_c\log_2p_c$, with $0\log0=0$. For children $Z_j$, weighted impurity is $\sum_j(|Z_j|/|Z|)I(Z_j)$; information gain is parent impurity minus that quantity.
+\item \textbf{Regression tree split (p.~\pageref{guide:39}).} Leaf prediction is typically $\bar y_Z$ and node MSE $|Z|^{-1}\sum_{i\in Z}(y_i-\bar y_Z)^2$. Compare candidate splits using child losses weighted by sample counts.
+\item \textbf{AdaBoost (p.~\pageref{guide:42}).} For $y_i,f_t(x_i)\in\{-1,+1\}$ and normalized weights $w_i$, $\epsilon_t=\sum_iw_i\mathbf1[f_t(x_i)\ne y_i]$, $\alpha_t=\frac12\ln((1-\epsilon_t)/\epsilon_t)$, $w_i\leftarrow w_i e^{-\alpha_ty_if_t(x_i)}$ followed by normalization. Formula assumes $0<\epsilon_t<1/2$; perfect/weak learners require stopping, capping, or rejection rules.
+\item \textbf{Gradient boosting (p.~\pageref{guide:42}).} For $L_i=\frac12(y_i-F(x_i))^2$, the negative gradient with respect to $F(x_i)$ is residual $y_i-F(x_i)$. Without the $1/2$, it is $2(y_i-F(x_i))$. Add $F_t=F_{t-1}+\eta h_t$ with shrinkage $\eta$.
+\item \textbf{Bagging variance (p.~\pageref{guide:40}).} Under equal base-predictor variance $\sigma^2$ and pairwise error correlation $\rho$, $\operatorname{Var}(\bar f)=\sigma^2(\rho+(1-\rho)/B)$. This simplified relation explains why averaging helps most when learners are not perfectly correlated.
+\end{itemize}
+
+\par\needspace{12\baselineskip}
+\subsection*{Neural Networks, Optimization, and Regularization}
+\begin{itemize}[leftmargin=*,itemsep=0.31em]
+\item \textbf{Dense one-hidden-layer network (p.~\secno{s:relu}{44}).} $h=\sigma(W_1x+b_1)$, $y=W_2h+b_2$, with $W_1\in\R^{D\times d_i}$, $W_2\in\R^{d_o\times D}$. With biases in both layers, parameters $D(d_i+1)+d_o(D+1)$.
+\item \textbf{ReLU (p.~\secno{s:relu}{44}).} $\operatorname{ReLU}(z)=\max(0,z)$; derivative is $0$ for $z<0$ and $1$ for $z>0$ (choose a subgradient at zero). For fixed active set $S$, scalar-input slope is $\sum_{j\in S}\phi_j\theta_{j1}$.
+\item \textbf{Backpropagation (p.~\pageref{guide:46}).} For sigmoid+BCE, $\partial\ell/\partial z=p-y$. For $z=w_2h+b$, $\partial\ell/\partial w_2=(p-y)h$, $\partial\ell/\partial b=p-y$; for $h=\operatorname{ReLU}(w_1x)$, $\partial\ell/\partial w_1=(p-y)w_2x\mathbf1[w_1x>0]$. Sum shared-parameter paths; sum/average batch gradients according to loss reduction.
+\item \textbf{SGD and momentum (p.~\pageref{guide:48}).} $\theta_{t+1}=\theta_t-\eta g_t$. One convention for momentum is $v_{t+1}=\mu v_t-\eta g_t$, $\theta_{t+1}=\theta_t+v_{t+1}$. Nesterov variants evaluate the gradient at a look-ahead point; state the convention used.
+\item \textbf{Adam / AdamW (p.~\pageref{guide:48}).} $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$, $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$; bias-correct $\hat m_t=m_t/(1-\beta_1^t)$, $\hat v_t=v_t/(1-\beta_2^t)$; update $\theta_{t+1}=\theta_t-\eta\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. AdamW additionally applies decoupled weight decay; it is not generally equivalent to an $L_2$ penalty under adaptive scaling.
+\item \textbf{Initialization (p.~\pageref{guide:49}).} Common dense-layer heuristics are $\operatorname{Var}(W_{ij})=2/(d_{in}+d_{out})$ (Glorot) and $2/d_{in}$ (He/ReLU). These rely on approximate independence and scale assumptions; they are not stability guarantees.
+\item \textbf{Normalization and dropout (pp.~\pageref{guide:51}--\pageref{guide:52}).} BatchNorm uses batch/spatial statistics and running estimates at evaluation; LayerNorm reduces over an example/token's features; RMSNorm scales by $\sqrt{d^{-1}\sum_jx_j^2+\epsilon}$. Inverted dropout uses $\tilde x=(m\odot x)/q$, $m_j\sim\operatorname{Bernoulli}(q)$, so $\E[\tilde x\mid x]=x$; at evaluation use the identity.
+\end{itemize}
+
+\par\needspace{12\baselineskip}
+\subsection*{Grids, Sequences, Transformers, and Transfer}
+\begin{itemize}[leftmargin=*,itemsep=0.29em]
+\item \textbf{Convolution shape and cost (pp.~\pageref{guide:54}--\pageref{guide:55}).} Effective kernel $K_{eff}=1+D(K-1)$; output length $N_{out}=\lfloor(N+2P-K_{eff})/S\rfloor+1$. A layer with $C_{in}$ input channels, $C_{out}$ filters, and kernel $K_h\times K_w$ has $C_{out}(C_{in}K_hK_w+1)$ parameters including bias. MACs per output map are $H_{out}W_{out}C_{in}K_hK_w$.
+\item \textbf{Receptive field (p.~\pageref{guide:56}).} With receptive span $r_0=1$, jump $j_0=1$, layer kernel $K_\ell$, dilation $D_\ell$, stride $S_\ell$: $K_{eff,\ell}=1+D_\ell(K_\ell-1)$, $r_\ell=r_{\ell-1}+(K_{eff,\ell}-1)j_{\ell-1}$, $j_\ell=j_{\ell-1}S_\ell$. Span does not imply every position is sampled under dilation.
+\item \textbf{RNN and BPTT (p.~\pageref{guide:58}).} $h_t=\phi(W_hh_{t-1}+W_xx_t+b)$. With $\delta_{T+1}=0$, $g_t=\partial\ell_t/\partial h_t+W_h^\top\delta_{t+1}$, $\delta_t=g_t\odot\phi'(z_t)$, and $\nabla_{W_h}L=\sum_t\delta_th_{t-1}^\top$. Shared weights sum contributions across time.
+\item \textbf{Autoregressive likelihood (p.~\pageref{guide:59}).} $p(x_{1:T})=\prod_{t=1}^Tp(x_t\mid x_{<t})$ and NLL $=-\sum_t\log p(x_t\mid x_{<t})$. Teacher forcing uses the recorded prior token; generation feeds the sampled/selected token.
+\item \textbf{Self-attention (p.~\pageref{guide:62}).} $Q=XW_Q$, $K=XW_K$, $V=XW_V$; $A=\operatorname{softmax}_{row}(QK^\top/\sqrt{d_k}+M)$, $O=AV$. For $N$ tokens, scores/weights are $N\times N$ and outputs $N\times d_v$; mask future positions before softmax in a causal decoder.
+\item \textbf{Multi-head, RoPE, cache (pp.~\pageref{guide:63}, \pageref{guide:65}--\pageref{guide:66}).} Concatenate $H$ head outputs of width $d_v$ then apply $W_O$. RoPE obeys $(R_iq)^\top(R_jk)=q^\top R_{j-i}k$. KV cache memory is approximately $2LTH_{KV}d_hb$ bytes for $L$ layers, sequence length $T$, KV heads $H_{KV}$, head size $d_h$, and $b$ bytes per scalar; caching avoids recomputing past states but not prefix comparisons.
+\item \textbf{LoRA (p.~\pageref{guide:71}).} For $W_0\in\R^{d_{out}\times d_{in}}$, set $W=W_0+BA$ with $A\in\R^{r\times d_{in}}$, $B\in\R^{d_{out}\times r}$. Trainable parameters are $r(d_{in}+d_{out})$, excluding the frozen base matrix.
+\end{itemize}
+
+

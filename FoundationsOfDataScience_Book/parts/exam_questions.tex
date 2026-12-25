@@ -1,0 +1,575 @@
+% Original practice questions; not actual university examination questions.
+\clearpage
+\section*{Original Multiple-Choice Practice Questions}
+\phantomsection
+\addcontentsline{toc}{section}{Original Multiple-Choice Practice Questions}
+\markboth{Practice questions}{}
+These questions are original study exercises based on the course materials, not actual or leaked examination questions. Select one best answer for each question. Answers and explanations appear in a separate section after the questions.
+
+\input{parts/exam_questions_I_V.tex}
+\input{parts/exam_questions_IV_V.tex}
+
+\subsection*{Part VI --- Non-Parametric Models and Ensembles}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partvi:q1}  Which statement best distinguishes a non-parametric method from a parametric one?
+\begin{enumerate}[label=(\Alph*)]\item Its effective complexity can grow with the sample size.
+\item It always stores every training example and compares each new input against all of them.
+\item It has no hyperparameters.
+\item It cannot be used for regression.
+\end{enumerate}
+\item\label{question:partvi:q2}  A distance-based kNN model performs poorly after one feature is measured in thousands and another between zero and one. The most direct concern is:
+\begin{enumerate}[label=(\Alph*)]\item kNN requires gradient descent.
+\item Majority voting is undefined for continuous features.
+\item Euclidean distance can be dominated by the large-scale feature.
+\item The response variable has become non-parametric.
+\end{enumerate}
+\item\label{question:partvi:q3}  A node has class proportions $(0.6,0.4)$. Its Gini impurity is:
+\begin{enumerate}[label=(\Alph*)]\item $0.97$
+\item $0.40$
+\item $0.24$
+\item $0.48$
+\end{enumerate}
+\item\label{question:partvi:q4}  A split's information gain is computed as:
+\begin{enumerate}[label=(\Alph*)]\item The unweighted sum of child entropies minus parent entropy.
+\item Parent impurity minus sample-count-weighted child impurity.
+\item The training accuracy of the parent node.
+\item The number of leaves created by the split.
+\end{enumerate}
+\item\label{question:partvi:q5}  Regression targets are $1,2,6,7$. Splitting into $\{1,2\}$ and $\{6,7\}$ changes the sample-count-weighted within-child MSE to:
+\begin{enumerate}[label=(\Alph*)]\item $6.50$
+\item $13.00$
+\item $0.25$
+\item $1.00$
+\end{enumerate}
+\item\label{question:partvi:q6}  Holding the metric fixed, a very small $k$ in kNN typically gives:
+\begin{enumerate}[label=(\Alph*)]\item A flexible boundary that can have high variance.
+\item Lower variance by averaging more cases.
+\item No dependence on the training observations.
+\item A smoother boundary and higher bias.
+\end{enumerate}
+\item\label{question:partvi:q7}  Which is the defining training difference between bagging and boosting?
+\begin{enumerate}[label=(\Alph*)]\item Bagging mainly reduces bias by reweighting errors; boosting mainly reduces variance by resampling.
+\item Bagging uses trees; boosting cannot use trees.
+\item Bagging keeps only the single best bootstrap model; boosting takes an equal-weight average of all of its models.
+\item Bagging fits learners independently on bootstrap samples; boosting fits them sequentially.
+\end{enumerate}
+\item\label{question:partvi:q8}  Random Forests add random feature selection primarily to:
+\begin{enumerate}[label=(\Alph*)]\item Make all the trees choose the same splits so their votes agree.
+\item Reduce tree correlation while maintaining useful individual trees.
+\item Guarantee zero bias.
+\item Eliminate the need for bootstrap sampling.
+\end{enumerate}
+\item\label{question:partvi:q9}  AdaBoost assigns a weak learner weighted error $\epsilon=1/4$. Its coefficient is:
+\begin{enumerate}[label=(\Alph*)]\item $\ln 4$
+\item $\tfrac12\ln(1/4)$
+\item $\tfrac12\ln 3$
+\item $1/4$
+\end{enumerate}
+\item\label{question:partvi:q10}  Under squared-error gradient boosting, a new weak learner is commonly fit to approximate:
+\begin{enumerate}[label=(\Alph*)]\item The validation-set predictions.
+\item The predictions of the current ensemble, so that the new learner reinforces them.
+\item A bootstrap sample of labels only.
+\item The negative loss gradient, proportional here to the residual.
+\end{enumerate}
+\item\label{question:partvi:q11}  If a bootstrap sample omits an original case, that case can serve as:
+\begin{enumerate}[label=(\Alph*)]\item An out-of-bag case for that fitted learner.
+\item A guarantee of unbiased forest error.
+\item A duplicate within the bootstrap sample.
+\item A test case that must be used for tuning.
+\end{enumerate}
+\item\label{question:partvi:q12}  For class proportions $(0.5,0.5)$, the Gini impurity is:
+\begin{enumerate}[label=(\Alph*)]\item $0.25$.
+\item $0$.
+\item $1$.
+\item $0.5$.
+\end{enumerate}
+\item\label{question:partvi:q13}  Validation-based post-pruning should:
+\begin{enumerate}[label=(\Alph*)]\item Remove every leaf unconditionally.
+\item Repeatedly tune on the final test set.
+\item Compare each subtree with a single leaf on validation data.
+\item Choose the subtree purely by training error, keeping whichever tree fits the sample best.
+\end{enumerate}
+\item\label{question:partvi:q14}  Out-of-fold predictions in stacking help reduce:
+\begin{enumerate}[label=(\Alph*)]\item Correlation among all base learners by guarantee.
+\item Leakage from fitting a meta-model on in-sample base predictions.
+\item The number of target labels to zero.
+\item The need for a validation procedure.
+\end{enumerate}
+\item\label{question:partvi:q15}  XGBoost is best described as:
+\begin{enumerate}[label=(\Alph*)]\item A regularized, optimized gradient-boosting system.
+\item A nearest-neighbor method.
+\item Another name for a random forest trained on bootstrap samples.
+\item A single tree with no objective.
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part VII --- Shallow Neural Networks}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partvii:q1}  Why does inserting a nonlinear activation between affine layers matter?
+\begin{enumerate}[label=(\Alph*)]\item Without it, stacked affine layers collapse to a single affine map.
+\item It guarantees zero training error.
+\item It removes all parameters.
+\item It forces every decision boundary of the network to remain a single hyperplane.
+\end{enumerate}
+\item\label{question:partvii:q2}  For $h(x)=\max(0,2x-1)$, which statement is correct?
+\begin{enumerate}[label=(\Alph*)]\item It is differentiable at every point, including the threshold at $x=0.5$.
+\item The unit activates for $x<0.5$.
+\item The unit has slope 1 for every $x$.
+\item It is zero for $x\le0.5$ and has slope 2 for $x>0.5$.
+\end{enumerate}
+\item\label{question:partvii:q3}  A dense network has $d_i=3$ inputs, $D=3$ hidden units, and $d_o=2$ outputs, with biases at both layers. How many parameters?
+\begin{enumerate}[label=(\Alph*)]\item 24
+\item 18
+\item 20
+\item 17
+\end{enumerate}
+\item\label{question:partvii:q4}  The activation-pattern regions of ReLU units correspond to:
+\begin{enumerate}[label=(\Alph*)]\item A guarantee that all $2^D$ patterns are realizable.
+\item The number of training samples.
+\item Regions where each hidden unit's pre-activation sign is fixed.
+\item Different output classes only.
+\end{enumerate}
+\item\label{question:partvii:q5}  The universal approximation theorem establishes, under suitable assumptions, that:
+\begin{enumerate}[label=(\Alph*)]\item Gradient descent, run for long enough, always finds parameters that represent the target function exactly.
+\item A sufficiently wide shallow network can approximate continuous functions on a compact domain.
+\item A shallow network uses fewer parameters than every deep network.
+\item Every fitted network generalizes to all distributions.
+\end{enumerate}
+\item\label{question:partvii:q6}  The sigmoid derivative satisfies:
+\begin{enumerate}[label=(\Alph*)]\item $\sigma'(z)=\sigma(z)(1-\sigma(z))\le1/4$.
+\item $\sigma'(z)=1$ for every $z$.
+\item It is largest as $|z|\to\infty$.
+\item It is undefined for all negative $z$.
+\end{enumerate}
+\item\label{question:partvii:q7}  For sigmoid probability $p$ and binary cross-entropy target $y$, the derivative with respect to the logit $z$ is:
+\begin{enumerate}[label=(\Alph*)]\item $p+y$
+\item $p-y$
+\item $p(1-p)$
+\item $y-p$
+\end{enumerate}
+\item\label{question:partvii:q8}  A bias is broadcast to $N$ rows in $z=HW_2+\mathbf1 b$. The gradient for $b$:
+\begin{enumerate}[label=(\Alph*)]\item Sums the per-example logit gradients (scaled by the loss reduction).
+\item Is the product of all per-example gradients.
+\item Is a matrix holding one independently updated bias value for every training row.
+\item Is always zero.
+\end{enumerate}
+\item\label{question:partvii:q9}  In backpropagation, a shared parameter used at several graph locations receives:
+\begin{enumerate}[label=(\Alph*)]\item The sum of gradient contributions through all uses.
+\item The average of the parameter values taken over every location where it is used.
+\item No gradient through nonlinearities.
+\item Only the gradient from its last use.
+\end{enumerate}
+\item\label{question:partvii:q10}  A frozen pretrained representation with a learned linear head is useful for testing:
+\begin{enumerate}[label=(\Alph*)]\item Whether the pretrained model's parameters can change.
+\item Whether target information is linearly accessible in the representation.
+\item Whether the representation is causally sufficient.
+\item Whether all target shifts are solved.
+\end{enumerate}
+\item\label{question:partvii:q11}  With $d_i=2$, $D=4$, and $d_o=3$, a dense one-hidden-layer network with biases has how many parameters?
+\begin{enumerate}[label=(\Alph*)]\item $4(2)+3(4)=20$ only.
+\item $2+4+3=9$.
+\item $2\cdot4\cdot3=24$ and no biases.
+\item $4(2+1)+3(4+1)=27$.
+\end{enumerate}
+\item\label{question:partvii:q12}  On an interval with a fixed ReLU active set, a scalar-input shallow network is:
+\begin{enumerate}[label=(\Alph*)]\item Constant for every active unit.
+\item Necessarily quadratic.
+\item Affine on that interval.
+\item Discontinuous at every threshold.
+\end{enumerate}
+\item\label{question:partvii:q13}  Three lines in general position in the plane divide it into at most:
+\begin{enumerate}[label=(\Alph*)]\item $2^3=8$ regions in every arrangement.
+\item $1+3+3=7$ regions.
+\item Exactly three regions.
+\item $3^2=9$ regions.
+\end{enumerate}
+\item\label{question:partvii:q14}  For a strictly negative ReLU pre-activation, the local derivative is:
+\begin{enumerate}[label=(\Alph*)]\item Undefined at every negative input.
+\item Equal to the output weight.
+\item One, as for every activation.
+\item Zero, so that path passes no gradient through the unit.
+\end{enumerate}
+\item\label{question:partvii:q15}  An ELU activation equals $z$ for $z\ge0$ and $\alpha(e^z-1)$ for $z<0$. With $\alpha=2$, what happens at $z=0$?
+\begin{enumerate}[label=(\Alph*)]\item It is differentiable at zero, with derivative $1$.
+\item It jumps at zero, so no derivative exists.
+\item It is differentiable at zero, with derivative $2$.
+\item It is continuous but not differentiable there.
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part VIII --- Deep Neural Networks}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partviii:q1}  In the stated momentum convention, $v_t=\mu v_{t-1}-\alpha g_t$ and $\theta_t=\theta_{t-1}+v_t$. Momentum primarily:
+\begin{enumerate}[label=(\Alph*)]\item Accumulates a direction from past gradients.
+\item Removes all local curvature.
+\item Replaces the loss with validation accuracy.
+\item Makes the objective convex.
+\end{enumerate}
+\item\label{question:partviii:q2}  Nesterov momentum differs from ordinary momentum in that it:
+\begin{enumerate}[label=(\Alph*)]\item Is identical to plain batch gradient descent.
+\item Evaluates the gradient at a look-ahead parameter point.
+\item Requires no learning rate.
+\item Uses no gradient.
+\end{enumerate}
+\item\label{question:partviii:q3}  Adam's bias correction is needed because:
+\begin{enumerate}[label=(\Alph*)]\item It clips every gradient to unit norm.
+\item The network has no bias parameters, so Adam must add a correction for them.
+\item Its moment estimates start at zero and are biased toward zero early in training.
+\item Its gradients are always unbiased only after validation.
+\end{enumerate}
+\item\label{question:partviii:q4}  Which statement about AdamW is most accurate?
+\begin{enumerate}[label=(\Alph*)]\item It applies parameter decay separately from the adaptive loss-gradient update.
+\item It removes first- and second-moment estimates.
+\item It is exactly equivalent to adding $\lambda\|\theta\|^2$ to every Adam objective in all settings.
+\item It uses only one scalar learning rate for all model steps and no decay.
+\end{enumerate}
+\item\label{question:partviii:q5}  The He initialization variance commonly used for ReLU dense layers is:
+\begin{enumerate}[label=(\Alph*)]\item $1/d_{\rm out}$
+\item $d_{\rm in}/2$
+\item $2/d_{\rm in}$
+\item $2/(d_{\rm in}+d_{\rm out})$
+\end{enumerate}
+\item\label{question:partviii:q6}  In a residual block $y=x+F(x)$, the Jacobian is:
+\begin{enumerate}[label=(\Alph*)]\item The zero matrix.
+\item $J_F(x)$ only.
+\item $I-J_F(x)$ always.
+\item $I+J_F(x)$.
+\end{enumerate}
+\item\label{question:partviii:q7}  BatchNorm and LayerNorm differ mainly in:
+\begin{enumerate}[label=(\Alph*)]\item Whether gradients can propagate through them.
+\item Whether their output is a probability.
+\item Whether they have any trainable scale and shift.
+\item The axes over which statistics are computed.
+\end{enumerate}
+\item\label{question:partviii:q8}  Inverted dropout with keep probability $q$ uses $\tilde x=(m\odot x)/q$. Conditional on $x$, its expectation is:
+\begin{enumerate}[label=(\Alph*)]\item $0$
+\item $qx$
+\item $x$
+\item $x/q^2$
+\end{enumerate}
+\item\label{question:partviii:q9}  One epoch is:
+\begin{enumerate}[label=(\Alph*)]\item One parameter update.
+\item One evaluation on the test set.
+\item One pass through the training observations.
+\item A fixed number of hidden layers.
+\end{enumerate}
+\item\label{question:partviii:q10}  A model that cannot overfit a single tiny training batch should first trigger checks of:
+\begin{enumerate}[label=(\Alph*)]\item Plot styling and logging settings, since these determine the reported loss.
+\item Forward computation, labels, gradients, optimizer updates, and train/eval mode.
+\item The score on the final test set, to see whether generalization is the problem.
+\item The number of classes in the literature.
+\end{enumerate}
+\item\label{question:partviii:q11}  For a ReLU layer with $d_{\rm in}=100$, He initialization commonly uses weight variance:
+\begin{enumerate}[label=(\Alph*)]\item $2/100=0.02$ under the fan-in convention.
+\item $100/2=50$, growing with fan-in.
+\item $1/100^2$ in all architectures.
+\item $2/d_{\rm out}$, whatever the fan-in is.
+\end{enumerate}
+\item\label{question:partviii:q12}  With inverted dropout and keep probability $q$, evaluation usually:
+\begin{enumerate}[label=(\Alph*)]\item Samples a fresh dropout mask for each test example and divides by $q$ again.
+\item Uses the unmasked activation because scaling occurred during training.
+\item Multiplies activations by $q$ again.
+\item Sets every activation to zero.
+\end{enumerate}
+\item\label{question:partviii:q13}  LayerNorm for one token typically computes statistics across:
+\begin{enumerate}[label=(\Alph*)]\item Other tokens in the evaluation batch only.
+\item That token's feature coordinates.
+\item The class labels.
+\item The training-set examples over time.
+\end{enumerate}
+\item\label{question:partviii:q14}  Adam's second-moment estimate is based on an exponential average of:
+\begin{enumerate}[label=(\Alph*)]\item Elementwise squared gradients.
+\item The parameter values only.
+\item Signs of gradients only.
+\item Validation losses only.
+\end{enumerate}
+\item\label{question:partviii:q15}  A residual block and a U-Net skip differ because:
+\begin{enumerate}[label=(\Alph*)]\item Residual blocks need a target label at each hidden unit; U-Net skips do not.
+\item U-Net skips are optimizer states.
+\item Both concatenate identical tensors and differ only in where they sit.
+\item Residual blocks add a shortcut; U-Net skips join resolutions.
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part IX --- Grid Architectures and Sequence Modeling}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partix:q1}  In common deep-learning libraries, the operation called convolution usually:
+\begin{enumerate}[label=(\Alph*)]\item Reverses the stored kernel before applying it.
+\item Has no bias term in any implementation.
+\item Applies cross-correlation with the stored kernel order.
+\item Uses a separate filter at every image location.
+\end{enumerate}
+\item\label{question:partix:q2}  For input length 64, kernel 5, padding 2 on each side, stride 2, and dilation 1, the output length is:
+\begin{enumerate}[label=(\Alph*)]\item 30
+\item 33
+\item 32
+\item 31
+\end{enumerate}
+\item\label{question:partix:q3}  A convolution with 3 input channels, 16 output filters, and kernel size $5\times5$, including one bias per filter, has:
+\begin{enumerate}[label=(\Alph*)]\item 1,200 parameters
+\item 3,600 parameters
+\item 1,216 parameters
+\item 12,288 parameters
+\end{enumerate}
+\item\label{question:partix:q4}  One convolutional output filter:
+\begin{enumerate}[label=(\Alph*)]\item Has a separate set of weights at every output position.
+\item Reads only one input channel and produces one map for each channel.
+\item Always uses a 1-by-1 patch.
+\item Spans all input channels and yields one output map.
+\end{enumerate}
+\item\label{question:partix:q5}  With initial receptive-field span $r_0=1$, jump $j_0=1$, and two width-three layers with strides 2 then 1 and unit dilation, the final span is:
+\begin{enumerate}[label=(\Alph*)]\item 7
+\item 6
+\item 5
+\item 9
+\end{enumerate}
+\item\label{question:partix:q6}  Downsampling an alternating signal without low-pass filtering can cause:
+\begin{enumerate}[label=(\Alph*)]\item Aliasing: distinct inputs can give the same samples.
+\item Exact recovery of the discarded frequencies from the remaining samples.
+\item A larger number of input pixels.
+\item A guaranteed increase in spatial resolution.
+\end{enumerate}
+\item\label{question:partix:q7}  A causal convolution at time $t$ must not depend on:
+\begin{enumerate}[label=(\Alph*)]\item Any input at or before $t$.
+\item Inputs after $t$.
+\item Its learned kernel.
+\item Padding values before the start of the sequence.
+\end{enumerate}
+\item\label{question:partix:q8}  For $h_t=0.5h_{t-1}+x_t$, $h_0=0$, and inputs $(1,2,0)$, the states are:
+\begin{enumerate}[label=(\Alph*)]\item $(1,2,0)$
+\item $(0.5,1,0)$
+\item $(1,2.5,2.5)$
+\item $(1,2.5,1.25)$
+\end{enumerate}
+\item\label{question:partix:q9}  In BPTT, a shared recurrent weight's gradient is:
+\begin{enumerate}[label=(\Alph*)]\item Always zero at the first time step.
+\item The sum of its contributions across time steps.
+\item The product of its forward activations.
+\item Its value at the final time only.
+\end{enumerate}
+\item\label{question:partix:q10}  Teacher forcing during training uses:
+\begin{enumerate}[label=(\Alph*)]\item No target sequence.
+\item Future target tokens as causal-attention keys.
+\item The recorded previous token as the next input.
+\item Only model-sampled tokens at every step.
+\end{enumerate}
+\item\label{question:partix:q11}  For stride-one convolution on an infinite grid with shared weights, translation equivariance means:
+\begin{enumerate}[label=(\Alph*)]\item Output locations are pooled into one scalar.
+\item The feature map is unchanged for every input shift.
+\item The filter changes at each spatial position.
+\item Shifting the input shifts the feature map by the same amount.
+\end{enumerate}
+\item\label{question:partix:q12}  With a width-three kernel, dilation two, initial span $r_0=1$, and jump $j_0=1$, the effective kernel size and span are:
+\begin{enumerate}[label=(\Alph*)]\item $K_{\rm eff}=5$ and $r_1=5$.
+\item $K_{\rm eff}=2$ and $r_1=2$.
+\item $K_{\rm eff}=3$ and $r_1=3$.
+\item $K_{\rm eff}=6$ and $r_1=6$.
+\end{enumerate}
+\item\label{question:partix:q13}  For length $N=10$, effective kernel 3, padding 1 each side, stride 2, the output length is:
+\begin{enumerate}[label=(\Alph*)]\item $\lfloor(10+2-3)/2\rfloor+1=5$.
+\item $10/3$.
+\item $10+3+2=15$.
+\item $4$ because padding is ignored.
+\end{enumerate}
+\item\label{question:partix:q14}  Concatenating encoder and decoder features at a U-Net skip requires:
+\begin{enumerate}[label=(\Alph*)]\item Identical feature values.
+\item Matching spatial dimensions; channel dimensions are combined.
+\item Equal channel counts but arbitrary spatial sizes.
+\item A causal mask.
+\end{enumerate}
+\item\label{question:partix:q15}  A scalar weight $w=0.5$ has gradient $3.75$. The gradient is clipped to magnitude $2$ and the learning rate is $0.01$. The updated weight is:
+\begin{enumerate}[label=(\Alph*)]\item $0.4625$
+\item $0.52$
+\item $0.30$
+\item $0.48$
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part X --- Attention and Decoder-Only Transformers}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partx:q1}  With $N$ tokens, one attention head forms a query-key score matrix of shape:
+\begin{enumerate}[label=(\Alph*)]\item $N\times d_k$ only
+\item $d_k\times d_v$
+\item $d_v\times N$
+\item $N\times N$
+\end{enumerate}
+\item\label{question:partx:q2}  The $1/\sqrt{d_k}$ factor in scaled dot-product attention is used mainly to:
+\begin{enumerate}[label=(\Alph*)]\item Make values unit norm.
+\item Limit dot-product growth with $d_k$.
+\item Make every attention weight equal.
+\item Encode token positions.
+\end{enumerate}
+\item\label{question:partx:q3}  A causal mask prevents a receiver at position $i$ from assigning probability to:
+\begin{enumerate}[label=(\Alph*)]\item All source tokens.
+\item Earlier visible tokens.
+\item Its own position, even where it is allowed.
+\item Future positions.
+\end{enumerate}
+\item\label{question:partx:q4}  Multi-head attention:
+\begin{enumerate}[label=(\Alph*)]\item Uses a single shared set of attention weights for every token position and every feature dimension.
+\item Uses separate learned projections for parallel attention lookups, then combines their outputs.
+\item Removes all token-wise MLPs.
+\item Is the same operation as pooling.
+\end{enumerate}
+\item\label{question:partx:q5}  Without positional information, self-attention is generally:
+\begin{enumerate}[label=(\Alph*)]\item Invariant to changing token content.
+\item A recurrent model with a hidden state loop.
+\item Permutation-equivariant over token rows, so order is not explicitly supplied.
+\item Guaranteed to infer word order from token IDs.
+\end{enumerate}
+\item\label{question:partx:q6}  RoPE rotates query and key coordinate pairs so their dot product can depend on:
+\begin{enumerate}[label=(\Alph*)]\item Training batch order only.
+\item Relative position offsets.
+\item The value vector norm only.
+\item The vocabulary size only.
+\end{enumerate}
+\item\label{question:partx:q7}  For one layer, 16 positions, 4 KV heads, head width 4, and 2-byte values, the basic key-plus-value cache size is:
+\begin{enumerate}[label=(\Alph*)]\item 1,024 bytes
+\item 256 bytes
+\item 512 bytes
+\item 2,048 bytes
+\end{enumerate}
+\item\label{question:partx:q8}  In the MicroGPT example, training on “anna” predicts the next token after the input prefix. With BOS at the beginning, the five targets are:
+\begin{enumerate}[label=(\Alph*)]\item $[a,n,n,a,BOS]$
+\item $[n,n,a,BOS,BOS]$
+\item $[a,n,a,n,BOS]$
+\item $[BOS,a,n,n,a]$
+\end{enumerate}
+\item\label{question:partx:q9}  If a scalar graph output depends on parameter $a$ through two paths, reverse-mode autodiff:
+\begin{enumerate}[label=(\Alph*)]\item Discards the forward graph.
+\item Adds both local gradient contributions at $a$.
+\item Recomputes the function by finite differences.
+\item Keeps only the first path.
+\end{enumerate}
+\item\label{question:partx:q10}  Raising the sampling temperature while holding logits fixed generally:
+\begin{enumerate}[label=(\Alph*)]\item Flattens the softmax distribution.
+\item Changes the learned weights.
+\item Sharpens the distribution to a point mass for all positive temperatures.
+\item Makes every token impossible.
+\end{enumerate}
+\item\label{question:partx:q11}  In an attention matrix $A_{ij}$, a row-wise softmax over source positions means:
+\begin{enumerate}[label=(\Alph*)]\item The columns represent query vectors.
+\item Every source position receives equal weight by definition.
+\item Receiver $i$ distributes unit mass across the keys it can attend to.
+\item The rows represent vocabulary probabilities.
+\end{enumerate}
+\item\label{question:partx:q12}  A fixed causal mask preserves ordinary permutation-equivariance under arbitrary row permutations:
+\begin{enumerate}[label=(\Alph*)]\item Yes, because a causal mask removes all information about where a token sits.
+\item No, because the attention weights are always constant.
+\item Yes, for any permutation and fixed mask.
+\item No; the visibility relation is not permuted with the rows.
+\end{enumerate}
+\item\label{question:partx:q13}  In grouped-query attention, multiple query heads share:
+\begin{enumerate}[label=(\Alph*)]\item Fewer key/value heads, saving cache.
+\item One query head and no value projections.
+\item The vocabulary embedding table only.
+\item No attention weights.
+\end{enumerate}
+\item\label{question:partx:q14}  According to the supplied MicroGPT code excerpt, after the MLP residual update the final state is:
+\begin{enumerate}[label=(\Alph*)]\item Softmaxed before unembedding.
+\item Always normalized by a third RMSNorm.
+\item Projected directly through \texttt{lm\_head} to logits, without a final RMSNorm.
+\item Replaced by the cached key vector.
+\end{enumerate}
+\item\label{question:partx:q15}  If key dimension is $d_k=4$, scaled dot-product attention divides raw scores by:
+\begin{enumerate}[label=(\Alph*)]\item $4^2=16$.
+\item The vocabulary size.
+\item The sequence length squared.
+\item $\sqrt4=2$.
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part XI --- Transfer Learning and Generalization}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partxi:q1}  A frozen-feature linear probe trains:
+\begin{enumerate}[label=(\Alph*)]\item A new tokenizer without using labels.
+\item Only the test set.
+\item Every pretrained parameter, without any task head.
+\item Only a new task head, with the backbone fixed.
+\end{enumerate}
+\item\label{question:partxi:q2}  Next-token prediction is self-supervised because:
+\begin{enumerate}[label=(\Alph*)]\item The model is not trained.
+\item Targets can be derived by shifting the observed text sequence.
+\item It requires no text data.
+\item It never uses a loss function.
+\end{enumerate}
+\item\label{question:partxi:q3}  A linear probe's strong performance supports the claim that:
+\begin{enumerate}[label=(\Alph*)]\item The model causally relies on that representation.
+\item Every possible target task is solved.
+\item A linear readout can access the target information.
+\item The original encoder has been fine-tuned.
+\end{enumerate}
+\item\label{question:partxi:q4}  Applying the vocabulary head to an intermediate hidden state (a logit lens) is best treated as:
+\begin{enumerate}[label=(\Alph*)]\item A diagnostic view, not the model's actual prediction.
+\item Proof that this layer causally determines the output.
+\item A guarantee that later layers have no effect.
+\item A new tokenizer.
+\end{enumerate}
+\item\label{question:partxi:q5}  A probe can decode information from an activation, but this alone shows:
+\begin{enumerate}[label=(\Alph*)]\item Causal necessity of that activation.
+\item Absence of the information from all other layers.
+\item That the model is calibrated.
+\item Decodability, not causal use.
+\end{enumerate}
+\item\label{question:partxi:q6}  For LoRA, $\Delta W=BA$ with rank $r$ uses approximately how many trainable scalars?
+\begin{enumerate}[label=(\Alph*)]\item $d_{\rm out}d_{\rm in}$
+\item $r(d_{\rm in}+d_{\rm out})$
+\item $r^2$
+\item $d_{\rm in}+d_{\rm out}+r$
+\end{enumerate}
+\item\label{question:partxi:q7}  Distillation soft targets can convey:
+\begin{enumerate}[label=(\Alph*)]\item A guarantee of student-teacher equality.
+\item Relative teacher preferences among non-target classes.
+\item Only the hard class label and no extra signal.
+\item The true test labels.
+\end{enumerate}
+\item\label{question:partxi:q8}  Few-shot prompting differs from few-shot supervised adaptation because prompting:
+\begin{enumerate}[label=(\Alph*)]\item Always updates every model weight using gradients computed on the examples.
+\item Is identical to training a linear probe.
+\item Places examples or instructions in the input without necessarily updating model parameters.
+\item Requires no input text.
+\end{enumerate}
+\item\label{question:partxi:q9}  The lecture's scanner-reversal comparison reports that correcting the input using a known reference strip reaches:
+\begin{enumerate}[label=(\Alph*)]\item 4.9\%
+\item 79.8\%
+\item 87.9\%
+\item 95.3\%
+\end{enumerate}
+\item\label{question:partxi:q10}  If deployment requires performance on new writers, a more informative evaluation split holds out:
+\begin{enumerate}[label=(\Alph*)]\item No observations at all.
+\item Only random pixels from every page.
+\item Entire writers, not only unseen pages.
+\item The same pages but a new metric.
+\end{enumerate}
+\item\label{question:partxi:q11}  Compared with training only a new head, fine-tuning the whole backbone on very few labeled examples can:
+\begin{enumerate}[label=(\Alph*)]\item Adapt the features more, but overfit more easily.
+\item Cut training cost, since fewer parameters are updated.
+\item Remove the need for any labeled target examples.
+\item Keep all useful source behavior intact by construction.
+\end{enumerate}
+\item\label{question:partxi:q12}  In prompt learning with a fixed Transformer backbone, the trained parameters are:
+\begin{enumerate}[label=(\Alph*)]\item The prompt vectors, possibly with the head.
+\item Every weight of the Transformer backbone.
+\item Low-rank factors added to each weight matrix.
+\item The pixel values of every training image.
+\end{enumerate}
+\item\label{question:partxi:q13}  A review has five tokens, each with a 768-dimensional final hidden state. Mean pooling the token states gives:
+\begin{enumerate}[label=(\Alph*)]\item Five separate 768-dimensional vectors.
+\item One 768-dimensional vector.
+\item One 3,840-dimensional vector.
+\item A single scalar sentiment score.
+\end{enumerate}
+\item\label{question:partxi:q14}  In zero-shot learning, the target learner receives:
+\begin{enumerate}[label=(\Alph*)]\item No labeled target examples for the task.
+\item Exactly one labeled target example per class.
+\item A small labeled set used to update the weights.
+\item No pretraining or prior information of any kind.
+\end{enumerate}
+\item\label{question:partxi:q15}  A sentiment probe scores $85.0\%$ on fresh Amazon product reviews and $79.8\%$ on Yelp restaurant reviews. The best-supported conclusion is:
+\begin{enumerate}[label=(\Alph*)]\item The change of review site alone causes the whole accuracy gap.
+\item The change of review topic alone causes the whole accuracy gap.
+\item Site and topic changed together, so neither is isolated.
+\item The gap shows that the probe was trained on the Yelp reviews.
+\end{enumerate}
+\end{enumerate}
+\input{parts/mock_exams.tex}

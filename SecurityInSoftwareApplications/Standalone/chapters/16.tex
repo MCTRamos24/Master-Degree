@@ -1,0 +1,159 @@
+\Needspace{6\baselineskip}
+\section{Why automate notarization?}
+Imagine Alice buying a house: a contract must be checked, signed, and retained in an archive. In a conventional workflow, a notary supplies authority and a repository supplies persistence. Digitizing this workflow does not remove trust: the signing server, its database, the banks, and their operators become security-critical. Compromise can affect integrity (invalid documents are certified), availability (records disappear or service is denied), and the correctness of payment.
+
+\Needspace{5\baselineskip}
+\subsection{Why each architecture changes the trust problem}
+Consider four ways of recording an agreement. Each step removes a practical limitation but introduces a new trust boundary.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{The progression from human notarization to decentralized execution.}
+\label{tab:ssa16-notarization-transition}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.8cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Stage} & \coltitle{Problem addressed} & \coltitle{Trust or failure that remains} \\
+\rowcolor{TableBand}Notary + archive & A trusted person validates and signs the document; an archive is meant to preserve it. & Correctness depends on the notary; integrity and availability depend on the archive and its operators.\\
+Digital notary & PKI and an authenticated connection move document/payment exchange online. & The parties still trust the notary, signing key, bank and service endpoint.\\
+\rowcolor{TableBand}Automatic notary service & Code performs validation and signing without a human processing each request. & Server code or database compromise can authorize invalid documents or delete records; banks and server operations remain trusted.\\
+Decentralized contract & Public nodes execute and verify a common state transition. & Trust shifts to consensus assumptions, keys, code, virtual machine, transaction ordering and governance; bugs can be replicated consistently.\\
+\tableend
+\end{tabularx}
+\end{table}
+
+This is a threat-model transition, not a claim that the final architecture is unconditionally safer. Replication can remove one central archive as a single point of failure, but it does not make the notarization predicate true. If the deployed code incorrectly accepts a document, many nodes can agree on the same incorrect result.
+
+\begin{keyconcept}
+Automation moves trust; it does not abolish it. The security question is which parties can authorize state changes, which parties can observe them, and what happens when a component is compromised.
+\end{keyconcept}
+
+The decentralized alternative  combines a public, programmable, verifiable, persistent ledger with a consensus protocol. The ledger is replicated rather than entrusted to one archive. This changes the threat model, while adding new dependencies: cryptographic keys, consensus assumptions, transaction ordering, economic incentives, contract code, and the correctness of the virtual machine.
+
+\Needspace{6\baselineskip}
+\section{Transactions, blocks, and consensus}
+An account is identified by an address associated with a public key. A signed transaction authorizes an operation such as paying one account from another. Nodes can check the signature and the sender's balance; accepted transactions are grouped in blocks. A block links to prior history (for example through a previous-block hash) and carries data needed to validate it. Recomputing state from the transaction history gives a public audit path.
+
+Three desirable ledger properties are persistence, liveness and public verifiability. Their guarantees depend on consensus assumptions. Different consensus designs tolerate different fractions of faulty voting power; the threshold depends on the network and protocol model. A threat analysis must state the protocol, network assumptions, validator model, and adversary power rather than treating “blockchain” as a single security guarantee.
+
+For Bitcoin-style proof of work, a proposer searches for a nonce such that a hash of the previous-block reference and nonce is below a target. Finding a qualifying hash is costly to search for; checking it is cheap. The accepted block contains transactions and a coinbase transaction. Difficulty is controlled by the target. Proof of work provides a consensus mechanism under assumptions; it does not prove that transaction intent, contract code, or off-chain facts are correct.
+
+In compact notation, a candidate is accepted when \(H(\texttt{prevHash}\Vert\texttt{nonce})<T\), where \(H\) is the hash function, \(\Vert\) denotes concatenation, and \(T\) is the target threshold. A small input change can produce a very different digest. This explains why trying a new nonce does not predictably move the hash toward the target; the proposer searches candidates, while every verifier can check one candidate directly.
+
+Under proof of stake, participants lock stake and validators place a protocol-defined bet on the chain they consider valid; proposer selection and rewards depend on stake. The intuition is that an economically invested participant has something to lose by subverting consensus. That is an incentive assumption, not a proof of honest behavior. A security analysis must identify the protocol's adversary model and reward/slashing rules; those details are not fully specified in this short overview.
+
+\Needspace{6\baselineskip}
+\section{From ledger to programs}
+Smart contracts are user-defined programs executed by the blockchain. A contract class defines code and storage; a deployed contract object is an instance with persistent state. Calling a method runs code that may update that state. \texttt{require}-style checks can reject unauthorized operations by reverting the transaction. Contracts can compose by calling other contracts, which creates security boundaries and callback behavior that must be analyzed explicitly.
+
+The transition is from cryptocurrency to programmable money: any account can deploy a program through a signed transaction; the deployed contract has its own address and state; users call it with transactions that may include currency. Nodes execute the contract and update both the chain and contract state in the Ethereum Virtual Machine. Applications include tokens, decentralized finance, decentralized organizations and notaries. Public verifiability means nodes can check the same execution; it does not make stored data confidential or code correct.
+
+\Needspace{5\baselineskip}
+\subsection{Deployment and deterministic state transition}
+Deployment is itself a signed transaction. The issuer provides code and may attach value; nodes validate the transaction and code, a block proposer includes it, and execution creates a contract address and initialized state. A later call names the deployed instance, function and arguments, and carries a signature and possibly currency. Nodes execute the call from the same prior chain state; a block is accepted only if its state transition satisfies the protocol's validity rules.
+
+Consider an exchange with a fixed price $p$ in ETH per token and a requested integer quantity $q>0$. Require exactly $pq$ ETH, then credit $q$ tokens. The quantity and payment are different units and must be recorded separately. For this simple example, assume arithmetic is checked, tokens are available and network fees are excluded from the table.
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=sparkcode,language=C,caption={Fixed-price token exchange, expressed as pseudocode rather than Solidity.},label={lst:ssa16-basic-token-source}]
+Contract Token {
+    int priceETHPerToken;
+    map tokenBalance (address => int)
+
+    void deploy(int p) { require(p > 0); priceETHPerToken = p; }
+
+    void exchange(int quantity) payable {
+        require(quantity > 0);
+        require(sender.sent == checkedMultiply(quantity, priceETHPerToken));
+        tokenBalance[sender] += quantity;
+    }
+
+    int getBalance() { return tokenBalance[sender]; }
+}
+\end{lstlisting}
+\end{minipage}\par
+
+To reason about an exchange, track separate assets. If the contract price is 10 ETH per token and the sender requests two tokens, the precondition is that the attached payment is exactly 20 ETH. The intended post-state is: sender ETH decreases by 20; contract ETH increases by 20; sender token quantity increases by 2. A robust specification states these units and conservation properties explicitly. The pseudocode specifies the transition; an implementation must additionally handle token supply, arithmetic limits and the platform payment API.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{State trace for the 2-token exchange example, with units made explicit for explanation.}
+\label{tab:ssa16-token-state-trace}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.6cm} C{2.4cm} C{2.4cm} Y}
+\rowcolor{TableHead}
+\coltitle{State} & \coltitle{Alice ETH} & \coltitle{Alice tokens} & \coltitle{Contract / condition} \\
+\rowcolor{TableBand}Before call & 20 ETH & 0 & Price parameter: 10 ETH per token.\\
+Valid \texttt{exchange(2)} & 0 ETH & 2 tokens & Contract receives 20 ETH; all nodes execute and validate the same transition.\\
+\rowcolor{TableBand}Attempt with only 10 ETH & 10 ETH & unchanged & Payment precondition fails; the exchange does not commit.\\
+\tableend
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=1.0cm,>=Latex]
+  \node[metadata,minimum width=2.7cm] (user) {User / wallet\\signs transaction};
+  \node[clientnode,right=of user,minimum width=3.0cm] (network) {Peer network\\validates and orders};
+  \node[masternode,right=of network,minimum width=3.0cm] (contract) {Contract code\\checks and updates state};
+  \node[datanode,below=of contract,minimum width=3.0cm] (state) {Replicated ledger\\persistent public state};
+  \node[storagenode,below=of network,minimum width=3.0cm] (observer) {Client / observer\\queries state and events};
+  \draw[dataflow] (user) -- (network);
+  \draw[dataflow] (network) -- (contract);
+  \draw[control] (contract) -- node[right,font=\scriptsize,align=left]{checks / effects} (state);
+  \draw[control] (state) -- (observer);
+  \draw[control] (observer.west) -| node[pos=0.25,below,font=\scriptsize]{read / query} (user.south);
+\end{tikzpicture}
+\caption{Contract deployment and execution model. A signed call is executed by nodes against prior state; the resulting state transition is checked before acceptance.}
+\label{fig:ssa16-contract-model}
+\end{figure}
+
+\Needspace{6\baselineskip}
+\section{Notary contract and state transition}
+A notary stores one document and a flag indicating whether it has accepted that document. Initially the flag is false. A caller submits $D$ and evidence of the required signatures. Validation is an abstract predicate here: it checks this exact document and the identities required by policy. Acceptance stores $D$ and changes the flag once. A failed check must leave the prior state unchanged.
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=sparkcode,language=C,caption={Single-document notary: validate the submitted value before committing it. Pseudocode, not Solidity.},label={lst:ssa16-notary-source}]
+Contract Notary {
+    string document;
+    boolean notarized;
+
+    void deploy(...) {
+        notarized = false;
+    }
+
+    void notarize(string D,...) {
+        require(!notarized);
+        require(checkValidity(D,...));
+        {
+            document = D;
+            notarized = true;
+        }
+    }
+
+    boolean checkValidity(string s,...) {
+        // Check document structure and required signatures.
+    }
+}
+\end{lstlisting}
+\end{minipage}\par
+
+The intended state transition can be specified as: before a valid call, \texttt{notarized=false}; after the submitted document passes validation, the state contains that document and \texttt{notarized=true}; if validation fails, accepted state remains unchanged. The predicate must bind every required signature to the submitted document and an authorized signer. This example rejects repeat notarization and does not provide document confidentiality.
+
+\begin{caveatbox}{Why the argument to validation matters}
+Suppose the condition instead read \texttt{checkValidity(document,...)}. It would test the old stored document, not the new input $D$. Even a correct validator then proves the wrong property. Keep the validated value bound to the committed value; do not exchange one for the other between the check and update.
+\end{caveatbox}
+
+The state is public and the validator is part of the trusted computing base of this application. If \texttt{checkValidity} is incomplete, consensus can faithfully preserve a fraudulent notarization. If an attacker can repeatedly cause expensive validation or fill storage, availability and cost are affected. If the notary contract offers a setter that omits the validation path, access control is bypassed. The exercise therefore connects smart-contract security to ordinary secure coding: define authorization, state invariants, failure behavior, and resource bounds.
+
+\Needspace{5\baselineskip}
+\subsection{Execution cost and residual risk}
+Executing the call consumes gas as instructions and storage operations run. The caller must budget for these costs even if the contract application transfers no currency of its own. Gas gives the protocol a way to bound computation, but it does not ensure that an operation is affordable, responsive, or correctly specified.
+
+Smart contracts can contain ordinary software defects as well as errors specific to externally callable state transitions. The DAO incident illustrates the consequences of re-entrancy, developed in Chapter~\ref{learn:17}. Static analysis and fuzz testing can help discover such bugs; they do not prove that the contract's intended policy is correct.
+
+\Needspace{6\baselineskip}
+\section{Threat-model checklist for a contract}
+Before implementation, identify assets (balances, ownership, votes, metadata), principals (owners, users, administrators, external contracts, validators), authority (who can call which state transitions), assumptions (consensus, key custody, external data), and failure outcomes (revert, lock, theft, censorship, or inconsistent state). For each transition, write preconditions, effects, and invariants. Test adversarial sequences, not only individual calls: contract composition and persistent state make histories security-relevant.

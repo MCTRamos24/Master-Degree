@@ -1,0 +1,6 @@
+\node[tile=Term] (a) at (0,0) {Private marks};
+\node[tile=Rule] (b) at (4.6,0) {Owner or examiner?};
+\node[tile=Work] (c) at (9.2,0) {Allow or refuse};
+\draw[route] (a) -- (b);
+\draw[route] (b) -- (c);
+\node[above=1mm of a,text=Slate]{Asset};\node[above=1mm of b,text=Slate]{Policy};\node[above=1mm of c,text=Slate]{Enforcement};

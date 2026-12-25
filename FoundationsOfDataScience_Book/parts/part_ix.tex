@@ -1,0 +1,260 @@
+% Chapter IX — Grid architectures and sequence modeling.
+\partopening[Grid architectures and sequences]{Grid Architectures and Sequence Modeling}
+
+\section{Images as Grids and the Segmentation Task}\label{guide:53}
+An image can be represented as a tensor $X\in\R^{C_{\mathrm{in}}\times H\times W}$ in channel-first order. A color image has three input channels; each spatial coordinate stores a vector of channel values. A classifier assigns one label to the whole image, whereas semantic segmentation predicts a class at every pixel.
+
+Applying one patch classifier to non-overlapping tiles can miss boundaries: a tile crossing bird and sky cannot represent both labels. A center-pixel classifier uses a larger receptive patch as evidence but predicts only the label for its center, then slides that rule across the image.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm,every node/.style={font=\scriptsize}]
+\foreach \panel/\title in {0/{Input grid},4.3/{Non-overlapping tiles},8.6/{Sliding center patch},12.9/{Dense class mask}}{
+  \begin{scope}[shift={(\panel,0)}]
+  \foreach \x in {0,1,2,3}{\foreach \y in {0,1,2,3}{\draw[fill=blue!8,draw=MidGray] (\x,0.2+\y) rectangle +(0.58,0.58);}}
+  \foreach \x/\y in {1/1,2/1,2/2}{\fill[Sapienza!70] (\x,0.2+\y) rectangle +(0.58,0.58);}
+  \node[align=center] at (1.15,4.35){\title};
+  \end{scope}
+}
+\begin{scope}[shift={(4.3,0)}]
+  \foreach \x/\y in {0/0,2/0,0/2,2/2}{\draw[very thick,Sapienza] (\x,0.2+\y) rectangle +(1.16,1.16);}
+  \node[align=center] at (1.15,-0.75){one label per tile\\can blur a boundary};
+\end{scope}
+\begin{scope}[shift={(8.6,0)}]
+  \draw[very thick,Sapienza] (0.5,0.7) rectangle +(1.74,1.74);
+  \fill[Sapienza] (1.08,1.28) circle (2pt);
+  \node[align=center] at (1.15,-0.75){overlap patches;\\predict the center};
+\end{scope}
+\begin{scope}[shift={(12.9,0)}]
+  \foreach \x/\y in {1/1,2/1,2/2}{\fill[Sapienza!60] (\x,0.2+\y) rectangle +(0.58,0.58);}
+  \node[align=center] at (1.15,-0.75){one class per pixel\\preserves the mask};
+\end{scope}
+\end{tikzpicture}
+\caption{From a grid image to dense segmentation: a tile classifier returns one label per tile, a sliding patch classifier predicts its center pixel, and a dense model returns one label at each pixel. This schematic highlights boundary precision; it is not a source dataset example.}
+\end{figure}
+
+The grid's locality matters. Nearby pixels often have related structure, and a useful detector should often respond similarly when a pattern moves. A fully connected layer gives each output a separate weight for every input and location.
+
+A locally connected layer limits the spatial neighborhood but still learns distinct weights at different locations. A convolutional layer imposes both locality and weight sharing: the same kernel is reused over positions. This reduces parameters and encodes a translation-related inductive bias.
+
+\subsection{Translation equivariance and invariance}
+For a signal on the integer lattice, define a translation by $\delta$ as $(T_\delta x)[i]=x[i-\delta]$. A stride-one convolution/cross-correlation with shared weights on an unbounded or circular domain is translation-\emph{equivariant}: translating the input translates the output by the same amount,
+\[
+ C(T_\delta x)=T_\delta C(x).
+\]
+Equivariance means that the representation moves with the pattern; it does not mean that the numerical feature map stays fixed. By contrast, a predictor $g$ is translation-\emph{invariant} when $g(T_\delta x)=g(x)$: moving the object leaves the output unchanged.
+
+Dense pixel labeling generally wants spatial equivariance so the mask follows the object, whereas image-level recognition often wants some tolerance or invariance to object location. Global pooling may encourage such invariance, but does not guarantee it for arbitrary boundary rules or architectures.
+
+The identity is exact on the infinite lattice because every output uses the same translated input neighborhood and the same kernel. On a finite image with zero padding, a translation can move values across the boundary and change which positions are padded; exact equivariance can therefore fail near edges. Circular padding preserves a finite periodic translation group.
+
+With stride $s>1$, an input shift by $s\delta$ aligns with an output shift by $\delta$ (away from boundary effects); shifts not divisible by $s$ change the sampling phase and generally have no exact output-grid translation. Padding choice, cropping, and any position-dependent operation also matter. Thus “convolution is translation equivariant” is a statement with domain, stride, and boundary assumptions, not an unconditional property of every convolutional pipeline.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\scriptsize}]
+\foreach \x/\v in {0/0,1/1,2/2,3/1,4/0}{\draw[fill=Sapienza!10] (\x,1.3) rectangle +(0.55,0.42);\node at (\x+0.275,1.51){\v};}
+\node[anchor=east] at (-0.2,1.51){input $x$};
+\foreach \x/\v in {0/0,1/1,2/2,3/1,4/0}{\draw[fill=blue!10] (\x,0.35) rectangle +(0.55,0.42);\node at (\x+0.275,0.56){\v};}
+\node[anchor=east] at (-0.2,0.56){response $Cx$};
+\foreach \x/\v in {0/0,1/0,2/1,3/2,4/1,5/0}{\draw[fill=Sapienza!10] (\x, -1.0) rectangle +(0.55,0.42);\node at (\x+0.275,-0.79){\v};}
+\node[anchor=east] at (-0.2,-0.79){shifted input $T_1x$};
+\foreach \x/\v in {0/0,1/0,2/1,3/2,4/1,5/0}{\draw[fill=blue!10] (\x, -1.95) rectangle +(0.55,0.42);\node at (\x+0.275,-1.74){\v};}
+\node[anchor=east] at (-0.2,-1.74){response $C(T_1x)$};
+\draw[->,Sapienza,thick] (5.0,0.55)--(5.65,0.55);
+\node[align=left,anchor=west] at (5.8,0.55){one-position\\ shift};
+\node[align=left,anchor=west] at (5.8,-1.74){The feature pattern\\ shifts with the input.};
+\end{tikzpicture}
+\caption{Schematic of translation equivariance: a shared local detector moves its response with the input pattern. Exact equality assumes stride one and a translation-compatible domain/boundary rule; finite zero padding can break it at the edges.}
+\end{figure}
+
+\section{Convolution, Cross-Correlation, Stride, and Padding}\label{guide:54}
+In common deep-learning libraries, the operation called convolution is usually cross-correlation: the kernel is applied in its stored order, without flipping it. In one dimension, for a width-$K$ kernel $w$, a valid stride-one response is $z_i=b+\sum_{a=0}^{K-1}w_a x_{i+a}$. Mathematical convolution reverses the kernel indices. For learned filters this reversal can be absorbed into the learned weights, but it matters when reproducing a specified numeric filter.
+
+\readidea{Think of a stencil}{Place a small pattern of weights over a patch. Multiply each entry by the value beneath it and add the products. Slide the same pattern to the next position. A strong response now means the same thing wherever it appears.}
+
+For each input channel, a filter has a spatial kernel; it sums contributions across channels and adds one bias per output channel. If input shape is $C_{\rm in}\times H\times W$ and there are $C_{\rm out}$ filters of size $K_h\times K_w$, the output has $C_{\rm out}$ feature maps. A filter has $C_{\rm in}K_hK_w$ weights plus one bias, so the layer has $C_{\rm out}(C_{\rm in}K_hK_w+1)$ trainable parameters, independent of image height and width.
+
+With dilation $D$, adjacent kernel taps are $D$ input locations apart and the effective kernel size is $K_{\rm eff}=1+D(K-1)$. For input length $N$, padding $P$ on each side, stride $S$, and a kernel that fits at least once,
+\[
+ N_{\rm out}=\left\lfloor\frac{N+2P-K_{\rm eff}}{S}\right\rfloor+1.
+\]
+Apply the formula independently to height and width. Dilation spreads taps within each patch; stride spaces patch centers. They are not interchangeable. The formula assumes symmetric integer padding and the usual floor convention.
+
+\bookwindow
+\readidea{Why sharing saves parameters}{A dense layer learns a separate weight for every input--output pair. The convolution learns each filter only once. Increasing the image area creates more places to apply the filter, not more filter weights.}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
+\foreach \x/\lab in {0/1,1/2,2/4,3/3,4/0}{\draw[fill=Sapienza!10,draw=Sapienza!60] (\x,0) rectangle +(0.65,0.55);\node at (\x+0.325,0.275){\lab};}
+\draw[very thick,Sapienza] (1,-0.12) rectangle (3.65,0.67);
+\node[below=4pt] at (2.3,-0.2) {one width-three window};
+\draw[->,MidGray] (2.32,0.8)--(2.32,1.35);
+\node[above,align=center] at (2.32,1.35) {same weights used at next location};
+\end{tikzpicture}
+\caption{Weight sharing applies one local rule at multiple grid positions. The output locations remain distinct even though the kernel is shared.}
+\end{figure}
+
+
+\section{Channels, Feature Maps, and Parameter Efficiency}\label{guide:55}
+For output channel $k$ at spatial location $(i,j)$, a convolution computes
+\[
+ Z_{kij}=b_k+\sum_{c=1}^{C_{\rm in}}\sum_{a=0}^{K_h-1}\sum_{q=0}^{K_w-1}
+ W_{kcaq}X_{c,\,iS_h+aD_h-P_h,\,jS_w+qD_w-P_w},
+\]
+where out-of-range padded values are taken as zero. Each output filter reads every input channel. A $1\times1$ filter mixes channels at a spatial location without looking at neighboring positions. The parameter count depends on the kernel and channel dimensions. The computation also depends on the number of output locations, since the same filter is applied at each one.
+
+Early feature maps often respond to local patterns; later convolutions recombine them. ReLU applies $\max(0,z)$ elementwise, while pooling or strided operations reduce spatial resolution. Feature hierarchies are a learned organization, not a guarantee that every channel has a single human-readable meaning.
+
+
+\section{Pooling, Downsampling, and Receptive Fields}\label{guide:56}
+Max pooling returns the largest activation in a local window; mean pooling averages it. Pooling can reduce resolution and create some tolerance to small shifts, but it discards information. Downsampling without suitable low-pass filtering can alias high-frequency patterns.
+
+For example, subsampling $[1,-1,1,-1,\ldots]$ at every other position can produce a constant sequence whose value depends on the phase; averaging adjacent pairs before downsampling suppresses this alternating component.
+
+The \concept{receptive field} of an output is the set of input positions that can affect it. Track both span $r_\ell$ and jump $j_\ell$ (distance between neighboring layer-$\ell$ centers in original-input coordinates). With $r_0=j_0=1$, kernel $K_\ell$, dilation $D_\ell$, and stride $S_\ell$,
+\[
+ K_{\mathrm{eff},\ell}=1+D_\ell(K_\ell-1),\qquad
+ r_\ell=r_{\ell-1}+(K_{\mathrm{eff},\ell}-1)j_{\ell-1},\qquad
+ j_\ell=j_{\ell-1}S_\ell.
+\]
+The span $r_\ell$ is the distance from the leftmost to rightmost theoretical input coordinate plus one; it does not assert that every coordinate inside the span is sampled. With dilation, support can have gaps (for example a width-three kernel with dilation two samples offsets $0,2,4$ inside a span of five).
+
+Padding and finite boundaries determine which theoretical taps overlap actual input pixels; output shape and receptive-field support are related but distinct calculations.
+
+An encoder reduces spatial resolution while increasing or reorganizing channels. A decoder upsamples features to recover dense outputs. U-Net-style skip connections join encoder features with decoder features at corresponding resolutions, preserving fine localization while the deeper path supplies wider context.
+
+Concatenation adds channel dimensions; addition requires compatible shapes. A residual block instead adds a learned change $F(x)$ to an identity or projected shortcut $x$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, node distance=9mm, every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=1.35cm,minimum height=0.62cm,inner sep=2pt}]
+\node (im) at (0,0) {Image\\$H\times W$};
+\node (e1) at (2,0) {Encoder 1\\high resolution};
+\node (e2) at (4.1,0) {Encoder 2\\downsample};
+\node (b) at (6.2,0) {Bottleneck\\wide context};
+\node (d2) at (8.3,0) {Decoder 2\\upsample};
+\node (d1) at (10.4,0) {Decoder 1\\fine detail};
+\node (mask) at (12.5,0) {Class mask\\$H\times W$};
+\draw[->] (im)--(e1);\draw[->] (e1)--(e2);\draw[->] (e2)--(b);\draw[->] (b)--(d2);\draw[->] (d2)--(d1);\draw[->] (d1)--(mask);
+\draw[->,dashed,Sapienza] (e1.north) to[out=90,in=90,looseness=1.25] node[above,draw=none,font=\scriptsize] {skip: local boundary cues} (d1.north);
+\draw[->,dashed,MidGray] (e2.south) to[out=-90,in=-90,looseness=1.2] node[below,draw=none,font=\scriptsize] {skip: intermediate features} (d2.south);
+\end{tikzpicture}
+\caption{An encoder-decoder can combine a deep, low-resolution context with earlier high-resolution feature maps. The skip paths preserve localization detail for dense segmentation.}
+\end{figure}
+
+For a pixel with class logits $o_j$, softmax gives $p_j=e^{o_j}/\sum_c e^{o_c}$ and the loss for the observed class $y$ is $-\log p_y$.
+
+
+\section{Causal Convolutions and Sequential Data}\label{guide:57}
+For sequence prediction, time has an order and the model must not use future inputs unavailable at prediction time. A centered convolution window may read observations after the target position and leak future information. A causal convolution restricts its receptive field to the current and earlier positions.
+
+Stacking causal layers expands the context: with kernel width $K$ and unit stride/dilation, $L$ layers have receptive-field span $1+L(K-1)$; dilation or stride changes this recurrence. Causality is a constraint on the information path, not simply a label attached to a convolution.
+
+
+\section{Recurrent Neural Networks and Shared State Updates}\label{guide:58}
+A recurrent neural network (RNN) carries a hidden state $h_t$ summarizing the prefix. A common form is
+\[
+ h_t=F(h_{t-1},x_t),\qquad o_t=G(h_t).
+\]
+The same learned parameters are reused at every time step. A cell can be drawn once with a loop, or unrolled into a chain of copies that share weights. The hidden state has the Markov property for the model's computation: once $h_t$ is known, later model updates use that state and future inputs, not the full earlier prefix. This is only as good as the information the state retained.
+
+For vector states, one form is $h_t=\phi(W_hh_{t-1}+W_xx_t+b)$ with $x_t\in\R^d$, $h_t\in\R^m$, $W_h\in\R^{m\times m}$, and $W_x\in\R^{m\times d}$. The shared matrices $W_h,W_x$ receive gradient contributions from every time they are used. Training through the unrolled computation is \concept{Backpropagation Through Time} (BPTT): the chain rule propagates loss gradients backward through the states and sums contributions to shared parameters.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={draw,rounded corners,minimum width=1.0cm,minimum height=0.55cm,font=\small}]
+\node (h0) at (0,1.4) {$h_0$};\node (h1) at (2,1.4) {$h_1$};\node (h2) at (4,1.4) {$h_2$};\node (h3) at (6,1.4) {$h_3$};
+\node (x1) at (2,0) {$x_1$};\node (x2) at (4,0) {$x_2$};\node (x3) at (6,0) {$x_3$};
+\draw[->] (h0)--node[above,draw=none] {$W_h$}(h1);\draw[->] (h1)--node[above,draw=none] {$W_h$}(h2);\draw[->] (h2)--node[above,draw=none] {$W_h$}(h3);
+\draw[->] (x1)--(h1);\draw[->] (x2)--(h2);\draw[->] (x3)--(h3);
+\end{tikzpicture}
+\caption{The unrolled RNN shows time explicitly. The recurrent weight matrix is shared across all transitions.}
+\end{figure}
+
+\subsection{BPTT and vanishing or exploding gradients}
+Unroll the recurrence and imagine temporarily giving each time step a separate copy of the recurrent weight. Each copy contributes a derivative. Because the copies stand for the same parameter, the chain rule adds those contributions.
+
+\begin{resultbox}[title={One shared weight, many paths}]
+For $h_t=wh_{t-1}+x_t$ with fixed $h_0$ and a terminal loss $L(h_T)$,
+\[
+ \frac{\partial L}{\partial w}
+ =L'(h_T)\sum_{t=1}^T w^{T-t}h_{t-1}.
+\]
+\end{resultbox}
+The factor $w^{T-t}$ counts how many times the backward signal passes through the same multiplier. Earlier contributions can shrink when $|w|<1$ or grow when $|w|>1$. In a nonlinear network the repeated factors become local Jacobians.
+
+If the model incurs a prediction loss at each time step, $L=\sum_{t=1}^T\ell_t(h_t)$, define $z_t=W_hh_{t-1}+W_xx_t+b$, $h_t=\phi(z_t)$, and $g_t=\partial L/\partial h_t$. Reverse accumulation gives
+\[
+ g_t=\frac{\partial\ell_t}{\partial h_t}+W_h^\top\delta_{t+1},\qquad
+ \delta_t=g_t\odot\phi'(z_t),\qquad
+ \nabla_{W_h}L=\sum_{t=1}^T\delta_t h_{t-1}^\top,
+\]
+with $\delta_{T+1}=0$. Similarly, $\nabla_{W_x}L=\sum_t\delta_t x_t^\top$ and $\nabla_bL=\sum_t\delta_t$. Each output contributes its own loss signal; early states receive both their local prediction gradient and gradients arriving through later recurrence.
+
+Gradient clipping limits an update's magnitude, often by rescaling the full gradient when its norm exceeds a threshold. Clipping can prevent one unstable step but does not restore information lost to vanishing gradients. Truncated BPTT stops the backward path at segment boundaries; it reduces memory and computation but omits gradient contributions from earlier segments. The forward state may still be carried across the boundary.
+
+\begin{table}[htbp]
+\centering
+\caption{Different architectures provide different routes for past information to reach a prediction.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}p{0.35\textwidth}Y@{}}
+\toprule
+\rowcolor{Term!9}
+\textbf{Architecture} & \textbf{Information path} & \textbf{Consequence}\\
+\midrule
+Causal convolution & Finite window of preceding inputs & Position computations can be parallel; longer context needs wider/deeper/dilated layers.\\
+RNN & Prefix summarized in a recurrent state & Sequential state updates; BPTT gradients cross repeated transitions and may vanish/explode.\\
+Causal attention & Direct weighted access to visible prefix states & Training queries can run in parallel; per-query work grows with prefix length, while KV caching avoids recomputing past states during generation.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Autoregressive Objectives, Training, and Generation}\label{guide:59}
+An autoregressive model assigns the next token a conditional distribution given the prefix. For sequence $x_1,\ldots,x_T$,
+\[
+ p(x_1,\ldots,x_T)=\prod_{t=1}^T p(x_t\mid x_{<t}),\qquad
+ -\log p(x_{1:T})=\sum_{t=1}^T-\log p(x_t\mid x_{<t}).
+\]
+An embedding table maps token IDs to vectors, a recurrent state or decoder representation maps the visible prefix to logits, and softmax converts logits to probabilities. The cross-entropy loss for one-hot target $y$ is $-\sum_j y_j\log p_j$, which selects the negative log-probability of the observed token.
+
+During teacher-forced training, the recorded previous token is fed to predict the next recorded token. During generation, the model samples or selects a token and feeds that generated token back in.
+
+These procedures have different inputs after the first step; a generated continuation can therefore diverge from the training prefix. Attention offers a direct path to earlier representations rather than compressing the entire prefix into one recurrent state; the next part develops that mechanism.
+
+An encoder-decoder model can condition generation on a separate input representation. In the lecture's molecule-to-caption example, the encoder supplies a representation to a decoder that predicts caption tokens autoregressively.
+
+During training, the recorded caption token is the next decoder input and the target at each position is the following token; one-hot targets select the corresponding vocabulary probability. During generation, each sampled caption token becomes the next input. This separates conditioning information from the decoder's causal language prefix.
+
+
+\section{Video as a Space-Time Grid}\label{guide:60}
+Video can be represented as a tensor with time, height, width, and channels. A 3D convolution spans neighboring positions across space and time; its receptive field is a volume. A 2D spatial slice through frames may reveal motion differently from a horizontal or vertical image slice.
+
+A detector that is equivariant to a temporal shift can move its response when an event moves in time, whereas a stationary data distribution is a separate assumption about how observations are generated. For prediction, a temporal receptive field must end at or before the prediction time.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\scriptsize}]
+\foreach \t in {0,1,2}{\draw[fill=Sapienza!8,draw=Sapienza!60] (\t*2.15,0) rectangle +(1.45,1.15);\node[above] at (\t*2.15+0.72,1.15){frame $t=\t$};\draw[fill=blue!45] (\t*2.15+0.35+0.22*\t,0.35) rectangle +(0.35,0.38);}
+\draw[->,thick] (0,-0.45)--(5.65,-0.45) node[midway,below]{time};
+\draw[thick,dashed,Sapienza] (0.25,0.25)--(2.2,0.25)--(2.2,0.82)--(4.65,0.82)--(4.65,0.25)--(6.15,0.25);
+\node[align=center] at (3.2,-1.1){A spatiotemporal kernel covers a local volume across\\height, width, and time; each frame's feature map is not independent.};
+\end{tikzpicture}
+\caption{Video as a sequence of grids. A 3D convolution links spatial neighborhoods across adjacent frames; for causal prediction, the temporal kernel must not include future frames. Schematic, not a measured result.}
+\end{figure}
+
+
+\begin{takeawaybox}
+\begin{itemize}
+\item Convolution combines local connectivity with shared weights; use explicit tensor shapes to count outputs, parameters, and operations.
+\item Stride, padding, and dilation affect output dimensions differently. Receptive-field span and jump should be tracked across layers.
+\item Segmentation needs spatially resolved predictions; encoders and decoders balance context and localization.
+\item RNNs reuse state-update weights over time. BPTT sums gradient contributions from every use, while long products can vanish or explode.
+\item Autoregressive likelihood factors into next-token conditionals. Teacher forcing and generation use different next inputs.
+\end{itemize}
+\end{takeawaybox}
+
+
+

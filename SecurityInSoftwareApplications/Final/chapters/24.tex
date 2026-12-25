@@ -1,0 +1,64 @@
+\Needspace{6\baselineskip}
+\section{Testing is broader than execution testing}
+A unit test isolates one operation. An integration test examines how components cooperate. An acceptance test asks whether the result meets the stakeholder's requirement. Security testing must be allocated across the lifecycle because each technique finds different failures. Scenario testing validates whether requirements include abuse and misuse cases: identify trust relationships, exposed resources, insecure defaults, and likely configuration or implementation errors. It requires threat imagination and system knowledge, not merely language expertise.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Testing methods in SSA-24, compared by purpose and limitation.}
+\label{tab:ssa24-test-methods}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.6cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Method} & \coltitle{What it examines / useful security evidence} & \coltitle{What it cannot establish by itself} \\
+\rowcolor{TableBand}Scenario & Requirements coverage through abuse/misuse cases and trust-boundary analysis. & Completeness of the specification or absence of implementation defects.\\
+Specification & Whether a formal specification is consistent/correct, sometimes by proof or symbolic execution. & A correct implementation if the code is not linked to the specification.\\
+\rowcolor{TableBand}Inline & State invariants and policy assertions at executed program points. & Untested paths, omitted assertions, or safety after control has been hijacked.\\
+Unit & Local function behavior, bounds, and edge cases. & Cross-component assumptions and system-wide authorization.\\
+\rowcolor{TableBand}Integration & Interface, linking/loading and responsibility boundaries. & Complete adversarial coverage of the assembled system.\\
+Human interaction & Whether users interpret warnings, links, prompts and security choices correctly. & Server-side implementation correctness.\\
+\rowcolor{TableBand}Final/system & Whole-system fault injection, random or grammar-generated inputs, and end-to-end outcomes. & All inputs, paths, schedules or states.\\
+Acceptance & Customer/reviewer validation including likely threats and flaw hypotheses. & Specialist competence or complete assurance merely because a customer accepted the product.\\
+\tableend
+\end{tabularx}
+\end{table}
+
+Specification testing asks whether the specification is complete and correct, using formal proof or symbolic execution. It is common mainly in high-assurance efforts. The lecture warns that designing secure communication protocols is difficult; testing code against an incomplete protocol specification cannot establish the missing security properties.
+
+\Needspace{6\baselineskip}
+\section{Assertions and local tests}
+Inline assertions check that internal state satisfies security policy, expectations, and invariants at selected program points. They can provide useful runtime or test oracles. Their limitations include execution overhead, poor user-facing errors, incomplete placement, disabled assertions in production configurations, and lack of coverage for paths never executed. Assertions also cannot help once control has already been transferred to malicious code.
+
+Unit tests exercise local functions, including boundary values and low-level defects such as overflows. Integration tests probe interfaces, linking, loading, and mismatched security assumptions—for example, which component performs authentication or access control. They should verify both that permitted actions work and that forbidden or partial accesses are actually denied.
+
+\Needspace{6\baselineskip}
+\section{Human interaction, acceptance, and final testing}
+Human-interaction testing asks whether interfaces guide users toward sound security decisions and communicate warnings clearly. Click-through behavior, phishing, social engineering, misleading colors, obscured links, and deceptive filenames are examples in the lecture. Acceptance testing should include likely threats and flaw-hypothesis testing; a customer may lack the specialist skills needed to validate a vendor's security claims.
+
+Final testing exercises the whole system and can use fault injection, random input, and grammar-generated input. Random tests may trigger crashes and denial of service, but a crash is only an oracle for some bug classes. Reproducing and locating faults can be difficult when a long input sequence creates hidden internal state. The lecture suggests isolating a failing sequence, including by binary-search-like reduction where valid for the stateful system.
+
+A random sample can miss rare paths. A reproducible pseudo-random sequence helps repeat a failure, but a long history of state changes can still make its cause difficult to isolate. Grammar-based generation can produce structured messages or files that exercise deeper parser behavior, but the grammar itself may omit malformed or undocumented cases. For stateful systems, reducing a failure sequence must preserve the state precondition that triggers the bug; ordinary binary search is not always valid.
+
+\Needspace{6\baselineskip}
+\section{Coverage and limits}
+Statement coverage asks which statements ran; branch coverage asks which branch outcomes ran. Coverage indicates exercised structure, not correctness or security. The lecture warns that coverage targets can perversely discourage defensive code when rare failure paths are hard to trigger. Preserve valuable guards and construct tests to exercise them rather than deleting them to raise a metric.
+
+\section{Two tests, full branch coverage, one missed error}
+A store gives free shipping when the order total $x$ reaches a threshold $T$. The requirement is $x\ge T$, but the implementation uses $x>T$. Assume totals are whole cents and $T$ is positive. Which test can distinguish these rules?
+
+\begin{conceptpic}
+\foreach \x/\lab in {0/{T-1},3.1/{T},6.2/{T+1}}{\node[Ink] at (\x,2.1){$\lab$};}
+\node[anchor=east] at (-1.6,1.25){Required};
+\node[anchor=east] at (-1.6,.15){Implemented};
+\foreach \x/\y/\lab/\col in {0/1.25/fee/Term,3.1/1.25/free/Work,6.2/1.25/free/Work,0/.15/fee/Term,3.1/.15/fee/Trap,6.2/.15/free/Work}{
+\node[block=\col,minimum width=2.55cm] at (\x,\y){\lab};}
+\draw[Trap,dashed,thick,rounded corners=2pt] (1.66,-.35) rectangle (4.54,1.77);
+\node[below,Trap] at (3.1,-.38){Only the boundary differs};
+\end{conceptpic}
+\explain{The outer columns exercise both outcomes of the implementation. They also agree with the requirement. Only the middle column makes the faulty comparison observable.}
+
+\term{Change the test, not the percentage.} Include $T$ and check the actual fee against the stated shipping policy. Coverage need not increase: both branches already ran. What improves is the suite's ability to distinguish the intended rule from a plausible mistake.
+
+\begin{keyconcept}
+Coverage tells you where execution went. The input determines whether a fault matters on that run. The oracle determines whether you notice its effect.
+\end{keyconcept}

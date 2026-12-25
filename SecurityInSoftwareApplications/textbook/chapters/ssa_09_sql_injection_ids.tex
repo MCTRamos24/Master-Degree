@@ -1,0 +1,93 @@
+\chapter{SQL Injection and Intrusion-Detection Evasion}
+\label{chap:ssa09}
+
+SSA-9 introduces relational tables and queries, then traces how dynamically assembled SQL lets attacker-controlled input alter a login predicate. It also examines signature-based input filters and intrusion-detection evasion. The core issue is the same code/data boundary developed in SSA-4 and SSA-5, but this lecture emphasizes the SQL grammar, common evasions, and database/operating-system hardening.
+
+\section{SQL Tables, Queries, DML, and DDL}
+A relational database organizes records as rows in named tables with columns. A query such as \texttt{SELECT LastName FROM users WHERE UserID = 1} produces a result set containing values satisfying the predicate. Data manipulation statements include \texttt{SELECT}, \texttt{UPDATE}, \texttt{INSERT}, and \texttt{DELETE}; data-definition language (DDL) statements create or alter tables, define indexes, establish relationships, and impose constraints. SQL implementations share major keywords but add vendor-specific syntax and procedures, so the exact behavior is database-dependent.
+
+The SSA-9 deck calls SQL99 the “most current” standard. That is a source-era statement, not a current standards claim; this chapter focuses on the query-construction behavior relevant to the lecture rather than attempting to summarize later SQL standards.
+
+\section{The Vulnerable Login Query}
+The lecture's vulnerable application forms a login query by embedding username and password values inside quoted SQL text:
+\begin{lstlisting}[language=SQL,style=sparkcode]
+SELECT * FROM users
+WHERE login = 'victor' AND password = '123';
+\end{lstlisting}
+
+The application-side code concatenates the two form values into this statement. The database parses the final string as SQL, so a value containing a quote or expression can change the query structure. For example, the source deck uses a username that closes the string literal, adds a condition that is always true, and comments out the password predicate. In a controlled classroom example, the resulting logic can become “match this username condition OR true,” causing the query to return a row even when the supplied password is not correct. Never test such input against a live or unauthorized service.
+
+The vulnerability is in the application’s dynamic query construction, not in the database engine or SQL language itself. It can affect any programming language or SQL database when untrusted values are incorporated into query text.
+
+\section{Signatures and Evasion}
+An intrusion-detection system (IDS) or input filter may search for a known signature such as a particular quote-plus-condition string. SSA-9 demonstrates that equivalent SQL logic can be expressed in many forms: different tautologies, string concatenation, pattern matching, comparison operators, set membership, and range predicates. Encoding and database-specific syntax can further alter the text seen by the filter or interpreter.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Input and SQL tokens the SSA-9 slides identify as relevant to parsing and signature filters.}
+\label{tab:ssa09-sql-tokens}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.1cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Token or feature & SQL/interpreter role noted in lecture & Defensive implication \\
+\midrule
+Single/double quote & String delimiters & Do not rely on quote escaping instead of parameter binding \\
+\texttt{--}, \texttt{\#}, \texttt{/*...*/} & Comment syntax (database-dependent) & Query parsing may ignore a suffix after a comment \\
+\texttt{+}, \texttt{||}, \texttt{\%} & Concatenation, wildcard, or URL-context characters & Grammar and encoding vary by context/database \\
+URL parameters & Transported application values & Decode consistently before policy checks \\
+Database variables/commands & Vendor-specific expressions and procedures & Limit privileges and disable unneeded features \\
+Time-delay functions & Can change response timing & Monitoring needs timing-aware rules; avoid error/detail leakage \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The attack variations in the lecture are conceptually equivalent predicates written in different syntax. The important learning objective is to understand why a signature such as “reject this exact substring” is brittle, not to memorize a list of payloads. Input validation, IDS signatures, and database/OS hardening should be combined; none substitutes for a query interface that separates SQL structure from data.
+
+\section{Escaping and Parameter Binding}
+The source discusses escaping routines such as PHP \texttt{addslashes}. Escaping can be incorrect when the database, connection encoding, SQL mode, field type, or later decoding differs from the assumptions of the escape routine. Numeric and date fields also have syntax risks even when quote characters are not involved.
+
+Parameterized queries bind values separately from the query text. The application supplies a fixed statement with placeholders, then binds the username and password as values. The SQL parser therefore treats them as data instead of syntax. This is the preferred general defense for values. It does not automatically parameterize identifiers or arbitrary query fragments; dynamic structure should use a fixed mapping to approved choices.
+
+Stored procedures can provide a stable interface and may affect performance or bandwidth, but a stored procedure that concatenates its arguments into dynamic SQL remains vulnerable. The security property comes from safe parameter handling inside the database operation, not from the fact that code is called a procedure.
+
+\section{Database Commands, Privileges, and Error Handling}
+SSA-9 notes database command injection as a variation: an attacker may attempt to introduce a second statement where the driver/database permits multiple statements. Database-specific features such as SQL Server's \texttt{xp\_cmdshell} can cross from query execution to operating-system functionality when enabled. The exact feasibility depends on product and configuration; the defensive approach is to disable unneeded features and avoid running the application as a highly privileged database account.
+
+Least privilege reduces impact: a web application should not connect as a database administrator or \texttt{sa} when it needs only restricted table operations. Limit access to tables and stored procedures, remove unused procedures, handle database exceptions internally, and do not return ODBC/OLE DB or SQL error details to untrusted clients. Protected logs should capture enough information for investigation without exposing secrets in the response.
+
+\section{Defense in Depth for SQL Injection and IDS}
+The lecture recommends input validation, parameterized queries or safe stored procedures, language/system controls, least privilege, and configuration-specific threat analysis. SSA-4 and SSA-5 add an important clarification: character blacklists and generic “sanitization” are fragile, while allowlists are appropriate for constrained choices and output encoding must match the final context.
+
+IDS and web-application scanners are detection layers. A signature can alert on known patterns, while anomalies and error behavior can reveal suspicious activity. However, obfuscation, encoding, query variations, legitimate unusual input, and database-specific syntax complicate detection. A system should test the application logic and access-control properties directly rather than assume that blocking known strings prevents injection.
+
+\begin{keyconcept}
+If the database receives a query whose structure was assembled using untrusted values, a filter may only be seeing one representation of the vulnerability. Parameter binding removes the interpretation ambiguity at the application/database boundary; least privilege and monitoring limit residual risk.
+\end{keyconcept}
+
+\section{Chapter Summary}
+SQL injection occurs when user input changes the grammar or logic of a dynamically assembled query. Signature filters can be evaded by equivalent syntax, encodings, and database-specific behavior. Prepared statements separate values from query structure; stored procedures are safe only if their internals avoid unsafe dynamic SQL. Least privilege, restricted database features, careful error handling, logging, and IDS are complementary controls, not replacements for safe query construction.
+
+\section{Quick Review and Active Recall}
+\begin{enumerate}[label=\textbf{L1.\arabic*}]
+  \item Distinguish DML from DDL using one example of each.
+  \item What is the central parsing error in a concatenated login query?
+  \item What does binding a parameter change about the database's interpretation?
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L2.\arabic*},start=1]
+  \item Why can escaping quotes fail when the database encoding or SQL mode differs?
+  \item How can a stored procedure remain vulnerable to SQL injection?
+  \item Why does least privilege reduce the impact rather than prevent the injection itself?
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L3.\arabic*},start=1]
+  \item Explain how changing the grammar of a login query can make a password predicate irrelevant.
+  \item Why are exact-string IDS signatures vulnerable to syntactic or encoding variations?
+  \item Name two ways a database configuration can affect command-injection risk.
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L4.\arabic*},start=1]
+  \item Design a defense-in-depth plan for a legacy web application that still constructs SQL dynamically.
+  \item Which dynamic query parts cannot normally be treated as ordinary bound values, and how should they be constrained?
+\end{enumerate}
+
+\section{Source and Editorial Notes}
+Primary source: SSA-9, physical pages 1--14. SQL basics and the vulnerable query follow pages 2--7; the login-query walkthrough and signature/evasion material follow pages 8--11; parameterization and procedure considerations follow pages 12--13; the final implementation comparison follows page 14. The current-standard statement about SQL99 is retained as historical lecture context, not asserted as current. Attack strings are explained as controlled query-parsing examples and are not instructions for use against live systems.

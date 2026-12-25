@@ -1,0 +1,64 @@
+\chapter{Course Synthesis: Prevention, Detection, Containment, and Assurance}
+\label{ch:synthesis}
+
+This synthesis connects the lecture topics without replacing their detailed explanations. A secure system is not obtained by selecting one “security tool.” It is engineered from explicit assets and policies, constrained implementations, detection evidence, bounded impact, and a response path when assumptions fail.
+
+\section{Five complementary security activities}
+\begin{table}[htbp]
+\centering
+\small
+\caption{How the course's techniques contribute different kinds of evidence and risk reduction.}
+\label{tab:synthesis-controls}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.8cm} Y Y Y}
+\toprule
+\rowcolor{TableTint}
+Activity & Course examples & Primary contribution & Important limitation\\
+\midrule
+Prevent & Requirements and threat models (Chs. 1, 12, 15); validation and safe APIs (Chs. 3--5); least privilege/design (Chs. 10, 13--14) & Avoid introducing known defect classes or unauthorized transitions. & Requirements may omit a threat; implementation can diverge from design.\\
+Detect & Static/dynamic analysis (Chs. 6--7); code review; tests and fuzzing (Chs. 24--25) & Find defects or policy violations in analyzed/executed cases. & False negatives, false positives, path/state gaps and weak oracles remain.\\
+Contain & Memory/runtime defenses (Ch. 8); process/language boundaries (Chs. 19, 21); least authority and sandboxing principles (Chs. 10, 12) & Limit what a defect can corrupt or access. & Containment is only as strong as its boundary, configuration and trusted implementation.\\
+Establish properties & Information-flow types (Ch. 20); assertions/contracts/VCGen (Ch. 26) & Prove selected properties under explicit semantics and assumptions. & A proof cannot establish a property absent from the specification or model.\\
+Respond & Monitoring, vulnerability handling and secure lifecycle (Chs. 13--15) & Reduce exposure after newly discovered faults and feed lessons back. & Response capacity, deployment reach and stakeholder coordination constrain effectiveness.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These activities reinforce one another. A specification test can expose an incomplete requirement; a fuzzing failure can become a regression test and a code-review rule; a verified invariant can become a runtime assertion; a sandbox can reduce the consequences of an unanticipated memory defect. None should be represented as a substitute for the others.
+
+\section{Integrated worked scenario: an uploaded image service}
+Consider a service that accepts an image, stores it, generates a thumbnail, and lets a user retrieve it. The data are untrusted; the assets include stored images, account data, service availability, and the integrity of access decisions.
+
+\begin{enumerate}
+\item \textbf{Specify the boundary.} Define accepted formats, size/dimension limits, ownership and retrieval authorization, storage location, retention, and failure behavior. Threat-model malformed files, path manipulation, resource exhaustion, unauthorized access and privacy leakage (Chs. 1, 5, 12, 15).
+\item \textbf{Implement safely.} Parse with a memory-safe API where possible; validate decoded dimensions and arithmetic before allocation; use generated server-side filenames rather than trusting path fragments; parameterize any metadata query. This connects buffer/size reasoning with injection and file-boundary rules (Chs. 3--5).
+\item \textbf{Analyze and test.} Run static checks for dangerous calls and tainted flows, unit tests for boundary values, integration tests for authorization, and grammar/mutation fuzzing for the parser. The oracle should check more than crashes: no unauthorized file read, state corruption, excessive resource use, or malformed output (Chs. 6--7, 24--25).
+\item \textbf{Contain.} Run parsing and thumbnailing with minimal file/network privileges and resource quotas. If a native library has a memory-safety defect, process isolation should constrain its access to unrelated user data (Chs. 8, 10, 12).
+\item \textbf{Reason about shared state.} If a cleanup job checks a file path and later deletes it, an attacker may replace the path between check and use. Use atomic or handle-based operations and test interleavings rather than treating two individually correct operations as a safe transaction (Ch. 11).
+\item \textbf{State and verify contracts.} Specify that a retrieved image must belong to the authenticated owner, that thumbnail dimensions are bounded, and that failed processing does not publish a partial record. Prove/check selected invariants where practical; do not claim that a proof of one helper validates the whole deployment (Chs. 20, 26).
+\item \textbf{Operate and respond.} Log security-relevant failures without leaking image contents, monitor repeated parser failures, keep dependency updates and incident procedures ready, and feed field findings back into the threat model and regression suite (Chs. 13--15).
+\end{enumerate}
+
+The scenario illustrates why a single “secure language” or “high coverage” claim is insufficient. Parser safety, authorization, filesystem semantics, concurrency, native dependencies, deployment policy and response each require different evidence.
+
+\section{Assurance argument and residual risk}
+A defensible security claim should identify: (1) the asset and policy; (2) the threat model and trust boundaries; (3) the control or proof intended to enforce the policy; (4) evidence that the control is correctly implemented and exercised; (5) assumptions about runtimes, libraries, configuration and users; and (6) residual risk and response. For example, “the parser is fuzzed” is incomplete without corpus, duration, instrumentation, oracle, environment, findings and limits. “The method is verified” is incomplete without the exact specification, semantics, tool version and trusted computing base.
+
+The course repeatedly returns to a common principle: security is about protecting intended behavior against adversarial influence. Bugs, vulnerabilities and exploits are related but distinct; types, tests and static analyses each rule out or reveal different behaviors; and a control's benefit is conditional on deployment and policy. The missing SSA-23 Sandboxing deck remains an explicit source gap in this edition; the general containment concepts used here are supported by the supplied lectures but are not claimed to reconstruct that absent lecture.
+
+\section{Final study checklist}
+Before asserting that a design is secure, ask:
+\begin{enumerate}
+\item What are the assets, trust boundaries, attacker capabilities and security policy?
+\item Which inputs can affect memory, interpretation, authority, shared state or resource use?
+\item Which invariants must hold before and after each operation, including exceptions and callbacks?
+\item Which controls prevent, detect, contain or formally constrain violations, and what evidence supports each claim?
+\item Which executions, schedules, inputs, interfaces, deployment settings and components remain outside the evidence?
+\item How will failures be detected, corrected, communicated and converted into new tests or design constraints?
+\end{enumerate}
+
+\begin{keyconcept}
+Assurance is a structured argument supported by evidence, not a label. A strong argument states the property, model, assumptions, evidence and residual limitations—and uses multiple complementary controls where failure matters.
+\end{keyconcept}
+
+\section*{Editorial note}
+This is a newly written synthesis across SSA-1--22 and SSA-24--26. It is not a reconstruction of an additional lecture and does not fill the missing SSA-23 source.

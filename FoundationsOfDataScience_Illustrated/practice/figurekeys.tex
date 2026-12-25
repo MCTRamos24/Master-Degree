@@ -1,0 +1,62 @@
+\clearpage\pdfbookmark[0]{Visual answer keys}{figurekeys}
+\paper{va0}{VISUAL ANSWERS}{\hyperref[plates]{Figure index}}{Reading the evidence: 1--6}
+\phantomsection\label{av0-1}{\sffamily\large\color{Work}\bfseries ROC under an alert budget\par}\medskip
+\solution{qv0-1}{1}{B}{B is on the allowed boundary and has greater TPR than A. C would catch more events but exceeds the limit.}
+\solution{qv0-1}{2}{D}{Subtract the vertical coordinates: $(0.70-0.45)100=25$. The horizontal change uses negatives, a different population.}
+\solution{qv0-1}{3}{A}{B detects 70 positives and flags $0.20(900)=180$ negatives. Precision divides by all 250 alerts, not by the number of cases or errors.}
+\phantomsection\label{av1-1}{\sffamily\large\color{Work}\bfseries Precision and recall\par}\medskip
+\solution{qv1-1}{4}{C}{At most one quarter of alerts may be false, so precision must be at least $0.75$. P and Q qualify; Q reaches more positives.}
+\solution{qv1-1}{5}{A}{Q finds half of the 200 positives. Those 100 hits form 80 percent of alerts, so there are $100/0.8=125$ alerts.}
+\solution{qv1-1}{6}{A}{Use $2pr/(p+r)$, not the height alone. P, Q, R and S give approximately $0.33,0.62,0.72,0.57$. The best F1 need not obey a precision constraint.}
+\null
+\paper{va2}{VISUAL ANSWERS}{\hyperref[plates]{Figure index}}{Reading the evidence: 7--12}
+\phantomsection\label{av2-1}{\sffamily\large\color{Work}\bfseries Trusting a probability\par}\medskip
+\solution{qv2-1}{7}{D}{The horizontal coordinate is the forecast, $0.8$. The observed fraction is $0.6$. A point below the diagonal overstates event risk.}
+\solution{qv2-1}{8}{C}{The middle 60 observations contribute zero. Weight the two outer gaps: $(20+20)0.2/100=0.08$. Signed cancellation is not allowed.}
+\solution{qv2-1}{9}{B}{Both weighted means equal $0.5$. Pooling hides offsetting errors; agreement in one pooled bin does not imply conditional calibration.}
+\phantomsection\label{av3-1}{\sffamily\large\color{Work}\bfseries A projection in the plane\par}\medskip
+\solution{qv3-1}{10}{D}{The unit direction is $(1,1)/\sqrt2$. A and B have the same coordinate sum; C has a negative sum. Equality of scores need not mean equality of inputs.}
+\solution{qv3-1}{11}{B}{Drop a perpendicular from $(2,0)$ to the diagonal. The foot is the midpoint of A and B; $(2,2)$ lies on the line but is not the nearest point.}
+\solution{qv3-1}{12}{A}{A and B each contribute $1^2+1^2=2$. C already lies on the line. Divide four by three observations, not by six scalar entries.}
+\null
+\paper{va4}{VISUAL ANSWERS}{\hyperref[plates]{Figure index}}{Reading the evidence: 13--18}
+\phantomsection\label{av4-1}{\sffamily\large\color{Work}\bfseries Reading descent from a trace\par}\medskip
+\solution{qv4-1}{13}{B}{The first transition is $2$ to $-1$. The sign alternates while magnitude halves. A negative multiplier alone does not imply divergence.}
+\solution{qv4-1}{14}{C}{Set $1-\eta h=-1/2$. Solving gives $3/2$, between the one-step optimum and the stability boundary.}
+\solution{qv4-1}{15}{A}{Doubling the step gives $\eta h=3$, hence multiplier $-2$. Doubling the multiplier instead of the step gives a different prediction.}
+\phantomsection\label{av5-1}{\sffamily\large\color{Work}\bfseries Which tree drew the boundary?\par}\medskip
+\solution{qv5-1}{16}{D}{The root cut spans the full rectangle. The horizontal segment appears only in the right branch, even though a different tree could implement the same classes.}
+\solution{qv5-1}{17}{C}{One unsplit left leaf plus two right leaves gives three. Counting distinct class labels instead gives two.}
+\solution{qv5-1}{18}{D}{The arrow enters the lower-right B leaf. Moving vertically on the left never crosses a split; the upper-right region still predicts A.}
+\null
+\paper{va6}{VISUAL ANSWERS}{\hyperref[plates]{Figure index}}{Reading the evidence: 19--24}
+\phantomsection\label{av6-1}{\sffamily\large\color{Work}\bfseries Diagnosing a training run\par}\medskip
+\solution{qv6-1}{19}{C}{The dashed curve reaches its lowest point at four. The lowest blue point at six answers a different question.}
+\solution{qv6-1}{20}{B}{Training improves as validation deteriorates. That supports overfitting but cannot identify its sole cause or prove distribution shift.}
+\solution{qv6-1}{21}{A}{The dashed curve already informed selection. Averaging part of it does not create independent data. Test once after the choice is fixed.}
+\phantomsection\label{av7-1}{\sffamily\large\color{Work}\bfseries A hidden layer as a circuit\par}\medskip
+\solution{qv7-1}{22}{D}{Six incoming and three outgoing weights give nine. Three hidden biases and one output bias add four; inputs have no learned bias here.}
+\solution{qv7-1}{23}{B}{Inactive ReLUs with strictly negative inputs block their paths. An active unit permits, but does not guarantee, a nonzero gradient. Use the zero derivative convention at the kink.}
+\solution{qv7-1}{24}{C}{The product of two weight matrices is one matrix, and the biases combine into an intercept. More linear layers cannot create a change of slope.}
+\null
+\paper{va8}{VISUAL ANSWERS}{\hyperref[plates]{Figure index}}{Reading the evidence: 25--30}
+\phantomsection\label{av8-1}{\sffamily\large\color{Work}\bfseries Reading a filter's footprint\par}\medskip
+\solution{qv8-1}{25}{A}{There are three arrows per output. Their source indices differ by two, and the next output shifts the entire footprint by two. Span five is not width five.}
+\solution{qv8-1}{26}{B}{Valid starting positions are 0, 2 and 4. A start at 6 would require index 10. Only the first two outputs are explicitly drawn.}
+\solution{qv8-1}{27}{D}{Intersect the two source sets $\{0,2,4\}$ and $\{2,4,6\}$. A location can fall inside a span without being sampled.}
+\phantomsection\label{av9-1}{\sffamily\large\color{Work}\bfseries Following a recurrent state\par}\medskip
+\solution{qv9-1}{28}{C}{Detachment preserves the forward value. Its history can still affect later predictions even though differentiation stops there.}
+\solution{qv9-1}{29}{A}{The transitions producing $h_3$ and $h_4$ are still connected to the loss. The detached value is an input to the former. Earlier uses do not receive this backward signal.}
+\solution{qv9-1}{30}{C}{Every path from the early input crosses the cut. A finite difference that recomputes the whole sequence follows the forward dependence instead.}
+\null
+\paper{va10}{VISUAL ANSWERS}{\hyperref[plates]{Figure index}}{Reading the evidence: 31--36}
+\phantomsection\label{av10-1}{\sffamily\large\color{Work}\bfseries A masked attention map\par}\medskip
+\solution{qv10-1}{31}{D}{Read across the second row: $0.75(2)+0.25(6)=3$. A simple mean would ignore the unequal weights.}
+\solution{qv10-1}{32}{B}{The third column is masked for the first two queries. The last query gives it half the weight, so its output changes by $0.5(4)$.}
+\solution{qv10-1}{33}{A}{Exponentiating negative infinity gives zero. A zero logit contributes one, and replacing values would not remove their scores from the denominator.}
+\phantomsection\label{av11-1}{\sffamily\large\color{Work}\bfseries A change of scanner\par}\medskip
+\solution{qv11-1}{34}{C}{The first two bars change the scan but not the reader. Refitting alters model parameters and would confound this comparison.}
+\solution{qv11-1}{35}{B}{Two methods can make different errors yet have equal totals. Checking identities, scores or subgroups requires finer evidence than the bars provide.}
+\solution{qv11-1}{36}{D}{The earlier intervention addressed contrast, not handwriting. Hold writers apart and keep final outcomes out of model selection to test transfer.}
+\null
+

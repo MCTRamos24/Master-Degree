@@ -1,0 +1,89 @@
+\lesson{band}{A sliding filter is a structured matrix}{Grid lecture, slides 22--26}
+\why{What would a dense layer have to look like to act exactly like a sliding filter? Most entries would have to vanish. The rest would repeat.}
+For a one-dimensional cross-correlation with weights $a,b$, no padding, unit stride and zero bias, every output uses two adjacent inputs. Writing all the dot products together exposes the pattern:
+\visual{Each row moves one place to the right}{
+\foreach \i in {0,1,2}{
+\foreach \j in {0,1,2,3}{
+\pgfmathtruncatemacro{\d}{\j-\i}
+\ifnum\d=0\def\c{Term}\def\v{a}\else\ifnum\d=1\def\c{Work}\def\v{b}\else\def\c{MidGray}\def\v{0}\fi\fi
+\node[minimum width=1.1cm,minimum height=.75cm,fill=\c!12,text=\c] at (1.2*\j,-.85*\i){$\v$};}
+\node[txt,anchor=west] at (6,-.85*\i){$y_{\the\numexpr\i+1\relax}=a x_{\the\numexpr\i+1\relax}+ b x_{\the\numexpr\i+2\relax}$};
+\draw[->,Rule] (4.35,-.85*\i)--(5.8,-.85*\i);}
+\foreach \j in {1,2,3,4}{\node at (1.2*\j-1.2,.72){$x_\j$};}
+}{Repeated blue and green entries are the same two parameters. Each zero rules out a connection.}
+\field{Where the gradient goes}{Let $g_i=\partial L/\partial y_i$. Every placement provides evidence about the same filter. The weight derivatives therefore collect contributions from every row:}
+\[
+ \frac{\partial L}{\partial a}=\sum_i g_i x_i,\qquad
+ \frac{\partial L}{\partial b}=\sum_i g_i x_{i+1}.
+\]
+With a shared bias its derivative is $\sum_i g_i$. A locally connected layer without sharing would give each placement separate parameters.
+\assume{A conventional mathematical convolution reverses the kernel. Here the coefficients appear in the order used in the lecture's sliding dot product.}
+\trap{Increasing the input length increases the number of placements and the cost of applying the filter. It need not increase the number of learned weights.}
+\recall{What would stride two do to the matrix?}{Keep every other output row starting at the first. Dilation instead moves the nonzero entries apart within a row.}
+
+\lesson{alias}{What sampling throws away}{Grid lecture, slides 46--52}
+\why{Can a pattern that alternates rapidly look completely flat? Yes, if the sampling grid always lands on the same phase.}
+\visual{Two signals, identical retained samples}{
+\foreach \y/\name in {2/Alternating,0/Constant}{
+\node[anchor=east,txt] at (-.8,\y){\name};
+\draw[MidGray!60] (-.45,\y)--(9.5,\y);
+\foreach \i in {0,...,7}{
+\pgfmathsetmacro{\h}{(\y>0 && mod(\i,2)==1) ? -.65 : .65}
+\ifodd\i\def\c{MidGray}\else\def\c{Term}\fi
+\draw[thick,\c] (1.3*\i,\y)--++(0,\h);
+\fill[\c] (1.3*\i,\y+\h) circle(2.6pt);
+}}
+\foreach \i in {0,2,4,6}{\draw[dashed,Term!50] (1.3*\i,.7)--(1.3*\i,2.6);}
+}{Keep blue positions and discard gray positions. Both retained sequences contain only positive ones, even though the original signals differ.}
+This is \concept{aliasing}: distinct signals become indistinguishable after sampling. A later layer that receives only these samples cannot recover which signal was present.
+\begin{resultbox}[title=Smooth before discarding positions]
+For adjacent pairs, compute $y_j=(x_{2j}+x_{2j+1})/2$. Alternating $+1,-1$ pairs now produce zero; constant $+1,+1$ pairs still produce one. This simple filter solves the pictured example, not every possible aliasing problem.
+\end{resultbox}
+\field{Pooling across space or channels}{Spatial max pooling says a strong response occurred somewhere in a window, but not exactly where. Max pooling across orientation channels at a fixed pixel says some edge was strong, but can lose which angle produced it. The reduction axis determines which fact disappears.}
+\trap{Max pooling is not a general low-pass filter. For these same pairs it returns positive one for both signals.}
+\recall{Can changing the sampling offset change the result?}{Yes. Retaining the other phase of the alternating sequence produces negative ones, while the constant input is unchanged.}
+
+\lesson{reach}{Trace one output back to the image}{Grid lecture, slides 53--75}
+\why{The size of an output map tells us how many predictions we make. The receptive field tells us which input positions could affect one of them.}
+\visual{A second layer combines three overlapping windows}{
+\foreach \j in {0,1,2}{\foreach \i in {0,1,2}{
+\draw[Term!55] ({1.6*(2*\j+\i)},0)--({1.6*(2*\j+1)},1.35);}
+\draw[Rule,thick] ({1.6*(2*\j+1)},1.35)--(4.8,2.7);}
+\foreach \i in {0,...,6}{\node[cell,inner sep=2pt,minimum height=6mm] at (1.6*\i,0){$x_\i$};}
+\foreach \j in {0,1,2}{\node[cell,fill=Rule!10,text=Rule] at ({1.6*(2*\j+1)},1.35){$h_\j$};}
+\node[cell,fill=Work!10,text=Work] at (4.8,2.7){$y$};
+}{The first filter has width three and stride two. The next filter sees three first-layer responses. Their union spans seven inputs, not nine.}
+\begin{resultbox}[title=Keep track of spacing as well as width]
+Start with span $r_0=1$ and jump $j_0=1$. At layer $\ell$,
+\[
+ r_\ell=r_{\ell-1}+(K_\ell-1)D_\ell j_{\ell-1},\qquad
+ j_\ell=S_\ell j_{\ell-1}.
+\]
+Here $r_1=3$, $j_1=2$ and $r_2=3+2\cdot2=7$. Use the previous jump when growing the span.
+\end{resultbox}
+\field{When location is useful}{The same blue patch might be sky at the top and water at the bottom. Adding a height channel gives a shared filter absolute location. This can help on familiar views but fail when the camera tilts.}
+\trap{An encoder--decoder skip can restore access to fine detail by concatenating aligned maps. Adding a residual instead requires compatible shapes and does not append channels.}
+\recall{Does a span of seven mean every position contributes?}{Not necessarily. Dilation can leave gaps, and learned weights or nonlinear gates can suppress paths.}
+
+\lesson{time}{Two directions through a stacked RNN}{Grid lecture, slides 94--117}
+\why{In an unrolled recurrent network, moving right means waiting for the next input. Moving up means computing a deeper representation of the same input.}
+\visual{Each layer carries its own state}{
+\foreach \i/\name in {0/t-1,1/t,2/t+1}{
+\node[cell] (x\i) at (3.4*\i,0){$x_{\name}$};
+\foreach \j in {1,2}{\node[cell,fill=Rule!9,text=Rule] (h\j\i) at (3.4*\i,1.3*\j){$h^{(\j)}_{\name}$};}
+\draw[->,Work,thick] (x\i)--(h1\i);\draw[->,Work,thick] (h1\i)--(h2\i);}
+\foreach \j in {1,2}{\draw[->,Term,thick] (h\j0)--(h\j1);\draw[->,Term,thick] (h\j1)--(h\j2);}
+\node[txt,anchor=west,Term] at (8,1.3){Time $\rightarrow$};
+\node[txt,anchor=west,Work] at (8,2.6){Depth $\uparrow$};
+}{A paused two-layer model must retain both recurrent states to resume exactly. The lower layer does not inherit the upper layer's weights.}
+\field{One small backward pass}{For $h_t=wh_{t-1}+x_t$ with $h_0=0$, expanding two steps gives $h_2=wx_1+x_2$. With terminal loss $L=(h_2-y)^2/2$, the derivative is $(h_2-y)x_1$. The first use of $w$ contributes nothing directly here because its input state was zero.}
+\begin{resultbox}[title=What changes when every step is scored?]
+If $L=\sum_t\ell_t(h_t)$, the scalar backward message is
+\[
+ b_t=\ell_t'(h_t)+w b_{t+1},\quad b_{T+1}=0,\qquad
+ \partial_w L=\sum_t b_t h_{t-1}.
+\]
+A state receives evidence from its own loss and from the future.
+\end{resultbox}
+\trap{Truncating backpropagation cuts a gradient path. It need not erase the numerical state passed forward. Clipping instead bounds an already computed gradient.}
+\recall{Why not update the shared weight after each backward arrow?}{Those arrows describe one computation at one parameter value. Accumulate all contributions before taking the optimizer step.}

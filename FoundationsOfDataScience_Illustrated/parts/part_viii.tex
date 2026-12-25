@@ -1,0 +1,226 @@
+% Chapter VIII — Deep networks, optimization, and regularization.
+\partopening[Deep networks and training]{Deep Neural Networks, Optimization, and Regularization}
+
+\section{Depth as Function Composition}\label{guide:47}
+A deep feed-forward network repeatedly transforms a representation. With $h_0=x$, layer $\ell$ computes
+\[
+ h_\ell=\sigma_\ell(W_\ell h_{\ell-1}+b_\ell),\qquad
+ f_\theta(x)=W_{L+1}h_L+b_{L+1}.
+\]
+The dimensions of each $W_\ell$ must match the preceding and following feature widths. Depth is the number of composed transformations; width is the number of features in a layer. Two shallow networks can be composed into a deeper network by substituting the first network's outputs into the second network's inputs.
+
+With nonlinear activations, the resulting composition can create a richer sequence of transformations than a single affine layer. The lecture's “folding” analogy illustrates how an early transformation can bring distant input regions together, after which a later simple separator distinguishes them; the analogy is explanatory, not a proof that every deep model trains or generalizes better than every shallow model.
+
+\subsection{Composing two shallow networks}
+For the lecture's scalar-input first network, let $h_j=\sigma(\theta_{j0}+\theta_{j1}x)$ for $j=1,2,3$ and $y=\phi_0+\sum_{j=1}^3\phi_jh_j$. A second network can form
+\[
+ h'_k=\sigma(\theta'_{k0}+\theta'_{k1}y),\qquad
+ y'=\phi'_0+\sum_{k=1}^3\phi'_kh'_k.
+\]
+Substitution gives
+\[
+ h'_k=\sigma\!\left((\theta'_{k0}+\theta'_{k1}\phi_0)+
+ \sum_{j=1}^3(\theta'_{k1}\phi_j)h_j\right).
+\]
+Define $\psi_{k0}=\theta'_{k0}+\theta'_{k1}\phi_0$ and $\psi_{kj}=\theta'_{k1}\phi_j$. The second layer is now an affine map of the first layer's three features followed by its activation.
+
+This re-expression makes the matrix form of a two-layer network explicit; it does not remove the first layer's nonlinear dependence on $x$. The diagrams in the lecture visualize how the first map can fold input locations together so the later map applies its rule to the folded representation.
+
+\clearpage
+\subsection{How a distant layer hears about an error}
+Return to the folded input. Two distant points may now look identical. In the forward pass, a layer records which transformation it applied. In the backward pass it answers a different question: if its output must change, which of its inputs could have caused that change?
+
+\visual{Read the lower path from right to left}{
+\foreach \x/\lab in {0/{Features $h_{\ell-1}$},4.75/{Scores $z_\ell$},9.5/{Activations $h_\ell$}}{\node[cell]at(\x,1.6){\lab};}
+\draw[->,Term,thick](1.6,1.6)--node[above]{$W_\ell,b_\ell$}(3.4,1.6);
+\draw[->,Term,thick](6.06,1.6)--node[above]{$\sigma_\ell$}(7.8,1.6);
+\draw[->,Rule,thick](9.5,.9)--(9.5,0)--node[below]{local slope}(4.75,0)node[above]{$\delta_\ell$};
+\draw[->,Rule,thick](4.75,0)--node[below]{$W_\ell^\top$}(0,0)--(0,.9);
+}{The activation scales the incoming derivative coordinate by coordinate. The transpose then sends the resulting signal back to the preceding features.}
+
+Write $z_\ell=W_\ell h_{\ell-1}+b_\ell$ and $h_\ell=\sigma_\ell(z_\ell)$ for $\ell=1,\dots,L$, with linear output $f=W_{L+1}h_L+b_{L+1}$, and let $\sigma_\ell$ act elementwise. For a single-example loss $\mathcal L$, define $\delta_\ell=\partial\mathcal L/\partial z_\ell$. Then
+\begin{align*}
+ \delta_{L+1}&=\nabla_f\mathcal L,\\
+ \delta_\ell&=\sigma_\ell'(z_\ell)\odot\bigl(W_{\ell+1}^\top\delta_{\ell+1}\bigr),\qquad \ell=L,\dots,1,\\
+ \nabla_{W_\ell}\mathcal L&=\delta_\ell h_{\ell-1}^\top,\qquad \nabla_{b_\ell}\mathcal L=\delta_\ell,\qquad \ell=1,\dots,L+1.
+\end{align*}
+One forward pass stores every $h_\ell$ and $z_\ell$; one backward pass then reuses them, so all gradients cost a small constant multiple of a forward pass.
+
+The loss surface is generally non-convex: it can contain saddle regions and narrow valleys, as well as local minima. Gradients are propagated backward through products of layer Jacobians; repeated multiplication can shrink or amplify signals. Deep networks therefore require choices about architecture, initialization, optimization, and regularization. A lower training loss alone is not evidence that the final model generalizes.
+
+
+\field{A shape check that catches a transposed gradient}{If one layer maps $d$ inputs to $m$ outputs, its weight matrix has shape $m\times d$. The output-side error is a column of length $m$ and the input is a column of length $d$. Their outer product has exactly the required shape. The reversed product would update the wrong map.}
+\recall{Why multiply by the stored input?}{Each weight controls one input's contribution to one score. When that input is zero, a small change in the weight does not change the score for this example.}
+\clearpage
+\section{Mini-Batches and Optimizer Updates}\label{guide:48}
+In mini-batch training, one update uses a subset $B_t$ of examples, while an epoch is one pass through the training set. Batch size affects update noise, hardware efficiency, and normalization statistics. Use validation data to select settings or checkpoints; use the held-out test set only for the final evaluation. Do not update parameters using the validation loss merely because it was measured.
+
+\subsection{When different batches disagree}
+Suppose a network learns to recognize handwriting. One batch contains tilted digits, the next mostly upright ones. A correction that helps the first batch may be reversed by the next. But if both batches reveal the same missing stroke, that part of the correction should persist.
+
+\visual{Which components survive averaging?}{
+\foreach \i in {0,...,5}{
+\draw[->,Term,very thick](1.13*\i,0)--++(.74,{.92*(-1)^\i});}
+\draw[gray!65](0,0)--(6.6,0);
+\draw[->,Work,very thick](8,0)--(11.5,0);
+\node[txt]at(3.2,-1.43){Successive directions};
+\node[txt]at(9.7,-1.43){Mean direction};}
+{Every arrow points right. The vertical components cancel in an equal average; momentum gives greater weight to recent steps, so cancellation need not be exact.}
+
+Plain stochastic gradient descent updates $\theta_t=\theta_{t-1}-\alpha g_t$, where $g_t=\nabla_\theta L_{B_t}(\theta_{t-1})$. Momentum accumulates a direction:
+\[
+ v_t=\mu v_{t-1}-\alpha g_t,\qquad \theta_t=\theta_{t-1}+v_t.
+\]
+The velocity smooths noisy directions and can accelerate progress along directions whose gradients persist. Nesterov momentum evaluates the gradient at a look-ahead point, for example $g_t=\nabla L_{B_t}(\theta_{t-1}+\mu v_{t-1})$, before applying the velocity update. Both depend on implementation conventions for velocity and learning-rate placement.
+
+\begin{resultbox}[title=What happens with zero gradient on the next batch?]
+Plain SGD stops for that step. Momentum can keep moving because the old velocity is not zero. The gradient measures the current slope; velocity also records where earlier batches were pushing.
+\end{resultbox}
+\clearpage
+\subsection{When the coordinates have different scales}
+A feature that appears in nearly every example can receive frequent updates. A rare feature may wait many steps before receiving one. Instead of asking only which direction persists, ask how large a typical gradient has been in each coordinate.
+
+\visual{The same history, seen two ways}{
+\foreach \i/\g in {0/1,1/-1,2/1,3/-1,4/1,5/-1}{
+\fill[Term!80](.83*\i,0)rectangle++(.55,\g);
+\fill[Rule!75](7+.83*\i,0)rectangle++(.55,1);}
+\foreach \x in {0,7}{\draw[->](\x-.15,0)--++(5.3,0);}
+\node[txt]at(2.4,-1.45){Signed gradients $g_t$};
+\node[txt]at(9.4,-1.45){Squared gradients $g_t^2$};}
+{Sign reversals reduce the signed average, not the average square. Adam uses both signals: one sets the direction, the other helps set the scale.}
+
+AdaGrad accumulates squared gradients per parameter, $s_t=s_{t-1}+g_t\odot g_t$, and scales the update by $1/(\sqrt{s_t}+\epsilon)$. Its effective rate can become very small as the sum grows. RMSProp instead uses an exponentially weighted average $s_t=\rho s_{t-1}+(1-\rho)g_t\odot g_t$. Adam combines a first-moment average and a second-moment average:
+\begin{align*}
+ m_t&=\beta_1m_{t-1}+(1-\beta_1)g_t,\\
+ v_t&=\beta_2v_{t-1}+(1-\beta_2)(g_t\odot g_t),\\
+ \hat m_t&=m_t/(1-\beta_1^t),\qquad \hat v_t=v_t/(1-\beta_2^t),\\
+ \theta_t&=\theta_{t-1}-\alpha\,\hat m_t/(\sqrt{\hat v_t}+\epsilon).
+\end{align*}
+Bias correction compensates for moment estimates initialized at zero. Typical values such as $\beta_1=0.9$, $\beta_2=0.999$, and small $\epsilon$ are conventions, not mathematical necessities.
+
+\subsection{AdamW and schedules}
+Adding an $L_2$ penalty to the loss changes the gradient that enters Adam's moment estimates. Decoupled weight decay instead shrinks parameters separately from the adaptive gradient step, schematically
+\[
+ \theta_t=(1-\alpha\lambda)\theta_{t-1}-\alpha\,\hat m_t/(\sqrt{\hat v_t}+\epsilon).
+\]
+This distinction matters because an adaptive preconditioner acts on a penalty gradient differently from direct shrinkage. Warmup can increase the learning rate gradually early in training; cosine decay then lowers it smoothly. A plateau schedule reduces the rate after validation performance stalls. Schedules are part of the training procedure and should be selected without repeatedly adapting to the final test set.
+
+\readidea{Momentum or adaptation?}{Momentum remembers which way previous gradients pointed. An adaptive denominator remembers how large each coordinate's gradients have been. A method can use both kinds of memory.}
+
+
+\clearpage
+\section{Initialization and Gradient Flow}\label{guide:49}
+Independent random weights break the symmetry that would make identical units learn the same features. The initial scale matters: too-large activations may saturate or grow; too-small signals and gradients may vanish. For a dense layer with $d_{\mathrm{in}}$ inputs and $d_{\mathrm{out}}$ outputs, common variance-scaled initializations include
+\[
+ \operatorname{Var}(W_{ij})=\frac{2}{d_{\mathrm{in}}+d_{\mathrm{out}}}\quad\text{(Glorot/Xavier)},\qquad
+ \operatorname{Var}(W_{ij})=\frac{2}{d_{\mathrm{in}}}\quad\text{(He for ReLU)}.
+\]
+These are scale-preservation heuristics under assumptions about independent activations and weights, not guarantees of stable training in every architecture. The He formula is a fan-in variance choice for ReLU-like layers; for example, one may initialize $W_{ij}\sim\mathcal N(0,2/d_{\rm in})$, while a matching uniform distribution can use the same variance. The derivation assumes approximately independent zero-mean weights that are independent of the incoming signals, negligible/zero bias contribution, and pre-activations roughly symmetric about zero so that about half are active.
+
+If incoming pre-activations have second moment $q$, ReLU then has output second moment about $q/2$. A next-layer pre-activation sums about $d_{\rm in}$ terms, giving variance approximately $d_{\rm in}(2/d_{\rm in})(q/2)=q$. This motivates He scaling; correlations, nonzero bias means, normalization, residual paths, non-ReLU activations, and architecture can violate the assumptions. The stated variance is not a universal rule for every layer or activation.
+
+The sigmoid derivative is $\sigma'(z)=\sigma(z)(1-\sigma(z))\le1/4$ and approaches zero for large positive or negative $z$. A layer's Jacobian also includes its weights, so a chain of small factors can attenuate gradients. ReLU has derivative one on positive inputs and zero on negative inputs (a chosen subgradient at zero). It avoids sigmoid saturation on the positive side, but a unit that remains inactive receives no gradient through that path.
+
+
+\section{Residual Connections}\label{guide:50}
+A residual block adds a learned transformation to its input:
+\[
+ y=x+F(x),\qquad J_y(x)=I+J_F(x),\qquad \nabla_xL=(I+J_F(x))^\top\nabla_yL.
+\]
+When input and output shapes differ, a projection may be needed on the shortcut. The identity term supplies a direct gradient path, but the learned branch can still amplify, attenuate, or rotate the gradient.
+
+Residual connections improve optimization in many deep architectures; they do not prove that the branch is harmless or that accuracy always improves. Distinguish residual blocks (add a transformed feature) from encoder-decoder skip connections (often concatenate or combine features across resolutions to restore spatial detail).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={draw,rounded corners,align=center,font=\small,minimum height=8mm,inner sep=4pt}]
+\node (in) at (0,0) {input $x$};
+\node (f) at (3.4,1.05) {transformed branch\\$F(x)$};
+\node (add) at (6.2,0) {$+$};
+\node (out) at (8.5,0) {output\\$y=x+F(x)$};
+\draw[->] (in) |- (f);\draw[->] (f) -| (add.north);\draw[->,Sapienza,thick] (in)--node[below,draw=none,font=\scriptsize]{identity shortcut} (add);\draw[->] (add)--(out);
+\end{tikzpicture}
+\caption{Residual block paths. The shortcut carries $x$ directly to the addition, while the learned branch computes $F(x)$. A shape-changing block may replace the identity path with a projection.}
+\end{figure}
+
+
+\section{Normalization: BatchNorm and LayerNorm}\label{guide:51}
+Input standardization computes training-set feature statistics and reuses them at validation and test time. Batch Normalization (BatchNorm) instead normalizes activations inside a model. During training, for each normalized feature, it uses mini-batch mean $\mu_B$ and variance $\sigma_B^2$:
+\[
+ \hat x_i=\frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\qquad y_i=\gamma\hat x_i+\beta.
+\]
+In convolutional networks the statistics are usually per channel over batch and spatial positions. Running estimates are accumulated for evaluation, where an example is normalized without depending on other examples in its evaluation batch.
+
+Small or nonrepresentative batches make estimates noisy; batch-dependent training behavior and evaluation-mode mistakes can cause discrepancies. The historical internal-covariate-shift motivation is not a complete explanation of every observed benefit.
+
+Layer Normalization computes statistics across the features of one example (or token):
+\[
+ \mu(x)=\frac1d\sum_{j=1}^d x_j,\qquad
+ \sigma^2(x)=\frac1d\sum_{j=1}^d(x_j-\mu(x))^2,\qquad
+ y_j=\gamma_j\frac{x_j-\mu(x)}{\sqrt{\sigma^2(x)+\epsilon}}+\beta_j.
+\]
+It uses the same normalization rule in training and evaluation and does not couple examples in a batch. BatchNorm and LayerNorm therefore differ in which axes supply their statistics and when those statistics are reused; neither is universally superior.
+
+\booknorm
+
+
+\section{Dropout and Training Diagnostics}\label{guide:52}
+Dropout randomly masks activations during training. Let each mask coordinate be Bernoulli with keep probability $q=1-p$. An unscaled mask has $\mathbb E[m\odot x\mid x]=qx$, changing the activation scale. Inverted dropout uses
+\[
+ \tilde x=(m\odot x)/q,\qquad \mathbb E[\tilde x\mid x]=x,
+\]
+and uses the identity at evaluation. The expectation statement is conditional on the input and mask sampling; it does not imply that the network's output expectation equals the output at the expected input, because later layers are nonlinear. Dropout can discourage co-adaptation, but its effect depends on architecture and rate.
+
+Training and validation curves help diagnose overfitting: training loss that continues to fall while validation loss rises suggests the selected checkpoint may be earlier. The target metric and deployment conditions still matter. A useful debugging check is whether a small model can deliberately overfit one mini-batch.
+
+A flat loss curve is a prompt to inspect the forward pass, labels, loss reduction, gradient magnitudes, optimizer step, and whether parameters actually change. Near-zero one-batch loss diagnoses a fitting pipeline; it is not evidence of generalization.
+
+\begin{examplebox}[title=Heuristic for an unchanging one-batch loss]
+If the loss is numerically identical across repeated updates on one fixed mini-batch, first verify that the gradients are finite and nonzero, the optimizer is stepping the intended parameter objects, and gradients are cleared and recomputed each iteration.
+
+Then check whether the output and target shapes agree and whether the model is in the intended train/evaluation mode. Only after the model can overfit this tiny batch should the full data pipeline be used to investigate generalization.
+\end{examplebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.72cm,y=0.62cm,>=Latex]
+\draw[->] (0,0)--(7.5,0) node[right]{updates};\draw[->] (0,0)--(0,4.4) node[above]{loss};
+\draw[thick,blue] plot[smooth] coordinates {(0,3.8)(1,3.2)(2,2.7)(3,2.4)(4,2.2)(5,2.1)(6,2.0)(7,1.9)};
+\draw[thick,Sapienza] plot[smooth] coordinates {(0,3.9)(1,3.4)(2,3.0)(3,2.7)(4,2.5)(5,2.4)(6,2.3)(7,2.2)};
+\node[blue,anchor=west] at (5.6,1.65){training};\node[Sapienza,anchor=west] at (5.6,2.65){validation};
+\draw[thick,blue,dashed] plot[smooth] coordinates {(0,3.7)(1,3.0)(2,2.3)(3,1.6)(4,1.0)(5,0.55)(6,0.3)(7,0.2)};
+\draw[thick,Sapienza,dashed] plot[smooth] coordinates {(0,3.9)(1,3.2)(2,2.7)(3,2.5)(4,2.7)(5,3.1)(6,3.5)(7,3.8)};
+\node[align=left,anchor=west] at (5.6,0.65){underfit: both high};\node[align=left,anchor=west] at (3.7,3.85){overfit: validation rises};
+\end{tikzpicture}
+\caption{Illustrative loss histories, not source-reported experiments. Solid curves depict a model that remains underfit; dashed curves depict training loss falling while validation loss rises. A separately flat training curve suggests optimization or pipeline failure and requires inspecting gradients and updates.}
+\end{figure}
+
+
+\begin{takeawaybox}
+\begin{itemize}
+\item Deep models compose nonlinear transformations; the training problem remains non-convex.
+\item Momentum, adaptive scaling, Adam, and AdamW use different update rules; decoupled weight decay is not just a rename for an $L_2$ loss penalty under Adam.
+\item Initialization and residual paths influence signal and gradient propagation but do not guarantee stability.
+\item BatchNorm and LayerNorm normalize different axes; dropout's training and evaluation behavior must be distinguished.
+\item Validation diagnoses checkpoint selection; a one-batch overfit check diagnoses the learning pipeline.
+\end{itemize}
+\end{takeawaybox}
+
+\begin{table}[H]
+\centering
+\caption{First checks for common training symptoms. These are diagnostic starting points, not unique causes.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}Y@{}}
+\toprule
+\rowcolor{Term!9}
+\textbf{Observed symptom} & \textbf{First checks}\\
+\midrule
+Training loss stays flat & Confirm targets/output shapes, finite nonzero gradients, correct optimizer parameter references, gradient reset/recompute, and training mode.\\
+Training falls while validation rises & Inspect checkpoint selection, model capacity/regularization, data split, duplicate leakage, and target-domain mismatch.\\
+Train/evaluation outputs differ unexpectedly & Check dropout mode and BatchNorm running statistics; compare inference using the same fixed input.\\
+Many ReLU units stay inactive & Inspect pre-activation ranges, initialization scale, biases, and learning-rate/update behavior.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+

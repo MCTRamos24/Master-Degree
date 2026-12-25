@@ -1,0 +1,140 @@
+\chapter{Race Conditions and Time-of-Check/Time-of-Use Errors}
+\label{chap:ssa11}
+
+A race condition arises when the outcome depends on the relative ordering of operations that access shared state. It becomes a security vulnerability when an attacker can influence the interleaving so that a security assumption no longer holds. Concurrency may come from threads, processes, asynchronous callbacks, multiple server instances, databases, or changes to filesystem objects.
+
+\section{Conditions for a Security-Relevant Race}
+The SSA-11 slides identify three ingredients:
+\begin{enumerate}
+  \item Two or more execution contexts can access the same object or state.
+  \item At least one context modifies it.
+  \item The algorithm does not enforce the ordering required by the invariant.
+\end{enumerate}
+
+If the result changes with the schedule, a test may pass repeatedly and fail only occasionally. An attacker may deliberately repeat requests, choose timing, or race a check against a state change. A race condition is not automatically a security bug; the security impact depends on which property or asset the interleaving violates.
+
+\section{Atomicity and the Check-Then-Act Window}
+A check-then-act sequence first establishes a condition and later performs an operation assuming that condition still holds. If another execution context can change the relevant state between these steps, the action may occur under a false assumption. The interval is a window of vulnerability.
+
+An operation is atomic with respect to a shared object when other execution contexts cannot observe or interleave partial effects that violate the required invariant. Reducing the vulnerable window to zero typically means protecting the complete check-and-update operation, not merely one line that appears important.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=3.0cm,minimum height=0.75cm] at (2.0,4.0) (t1a) {Thread A reads $x=0$};
+  \node[clientnode,minimum width=3.0cm,minimum height=0.75cm] at (2.0,2.7) (t1b) {Thread A computes $1$};
+  \node[datanode,minimum width=3.0cm,minimum height=0.75cm] at (2.0,1.4) (t1c) {Thread A writes $x=1$};
+  \node[metadata,minimum width=3.0cm,minimum height=0.75cm] at (7.2,4.0) (t2a) {Thread B reads $x=0$};
+  \node[clientnode,minimum width=3.0cm,minimum height=0.75cm] at (7.2,2.7) (t2b) {Thread B computes $1$};
+  \node[datanode,minimum width=3.0cm,minimum height=0.75cm] at (7.2,1.4) (t2c) {Thread B writes $x=1$};
+  \draw[dataflow] (t1a) -- (t1b);
+  \draw[dataflow] (t1b) -- (t1c);
+  \draw[dataflow] (t2a) -- (t2b);
+  \draw[dataflow] (t2b) -- (t2c);
+  \draw[control,dashed] (t1a.east) -- node[above,font=\scriptsize]{interleaving} (t2a.west);
+  \node[draw=LineGray,fill=SoftGray,rounded corners=1mm,minimum width=7.8cm,minimum height=0.65cm] at (4.6,0.3) {Two increments can leave $x=1$ instead of the serialized result $x=2$.};
+\end{tikzpicture}
+\caption{Lost-update interleaving for two non-atomic read/modify/write increments, adapted from SSA-11, physical page 20.}
+\label{fig:ssa11-lost-update}
+\end{figure}
+
+For a counter that begins at zero, two threads can both read zero, compute one, and then each store one. The final result is one rather than two. The expression \texttt{x = x + 1} is not necessarily a single indivisible machine operation; it commonly includes a read, arithmetic step, and write.
+
+\section{Java Servlet Example: Protect the State Transition}
+SSA-11's servlet example increments a shared field on each request. Multiple requests can be handled concurrently; an unsynchronized increment can lose updates. The Java \texttt{synchronized} keyword makes a method or block mutually exclusive for threads using the same monitor. A short critical section can copy the updated count into a local variable, release the lock, and then write the response:
+\begin{lstlisting}[language=Java,style=sparkcode]
+private int count = 0;
+
+public void doGet(HttpServletRequest request,
+                  HttpServletResponse response) {
+    count++;
+    writeResponse(response, count + " hits so far!");
+}
+\end{lstlisting}
+
+The increment is a read/modify/write sequence. Replacing \texttt{count++} with \texttt{++count} changes evaluation order but does not make the operation atomic.
+
+One safe pattern protects the shared update and snapshots the response value:
+\begin{lstlisting}[language=Java,style=sparkcode]
+private int count = 0;
+
+public void doGet(HttpServletRequest request,
+                  HttpServletResponse response) {
+    int observed;
+    synchronized (this) {
+        observed = ++count;
+    }
+    writeResponse(response, observed);
+}
+\end{lstlisting}
+
+The shared invariant is protected only if every access to \texttt{count} uses the same synchronization discipline. Synchronization has performance cost and scope: a monitor in one servlet instance does not coordinate separate server processes, containers, or machines. A distributed counter may require a database transaction, atomic update, or another cross-instance mechanism.
+
+\section{File-System TOCTOU and Symlink Races}
+A time-of-check-to-time-of-use (TOCTOU) flaw occurs when the program checks a name or resource and later uses it, while another actor can change what that name refers to. The lecture's filesystem example checks access to a filename and then opens the path. Between the two calls, an attacker may replace the directory entry, remove the object, or substitute a symbolic link. The authorization decision then applies to one object while the operation affects another.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.9cm,>=Latex]
+  \node[metadata,minimum width=3.0cm] (check) {Application checks\\path/object};
+  \node[clientnode,right=of check,minimum width=3.0cm] (attacker) {Concurrent actor\\changes name binding};
+  \node[masternode,right=of attacker,minimum width=3.0cm] (use) {Application uses\\same path string};
+  \draw[control] (check) -- node[above,font=\scriptsize]{allowed object A} (attacker);
+  \draw[shufflearrow] (attacker) -- node[above,font=\scriptsize]{substitute object B} (use);
+  \node[draw=LineGray,fill=SoftGray,rounded corners=1mm,below=0.75cm of attacker,minimum width=7.0cm] (warning) {The checked name may no longer identify the object that is used.};
+\end{tikzpicture}
+\caption{TOCTOU race at a pathname boundary, adapted from SSA-11, physical pages 14--16 and 23--24.}
+\label{fig:ssa11-toctou}
+\end{figure}
+
+The lecture's historical \texttt{mkdir} example used a privileged utility that created a directory with broad permissions before changing ownership and applying the user's umask. A race in that sequence could allow another user to substitute a link before the ownership change. The same general pattern affects temporary files, print utilities, and cleanup operations. Predictable names in publicly writable directories increase exposure.
+
+The earlier file-permission example has the same pattern: a creator makes a world-writable file and later changes it to mode 700, leaving an interval in which another user can replace or modify the name. Set restrictive permissions at creation time (for example through the correct umask or secure-create API) rather than briefly creating a broadly accessible object. The source slide's concluding observation that users must be trustworthy is not a sufficient engineering control; systems should assume untrusted principals can act concurrently and enforce permissions and atomicity accordingly.
+
+Safer designs bind the security decision to the object handle used for the operation, use atomic filesystem primitives where available, create temporary objects securely, and avoid re-resolving attacker-controlled path strings after authorization. A pathname is a name, not a stable capability to a particular object.
+
+\section{Database and Financial-Transaction Races}
+An application may check that one database field meets a condition and then change another field. If a concurrent transaction changes the first field before the update commits, the resulting row can violate a business invariant. For a bank account, two payment requests may each observe enough balance and both proceed, even though the balance can cover only one. The security objective is not merely “each query succeeded” but “the invariant holds across the atomic transaction.”
+
+Database transactions, row locks, atomic conditional updates, uniqueness constraints, optimistic concurrency tokens, and serializable isolation can help. The correct choice depends on the invariant, isolation level, transaction scope, retries, and external side effects. An in-process lock does not coordinate multiple application servers, and a database transaction may not make an external payment or email atomic with the database update.
+
+\section{Other Shared-State and Cryptographic Races}
+The lecture gives the example of reusing one buffer for plaintext and ciphertext. In a multithreaded service, a schedule that sends the buffer before encryption completes can disclose plaintext. Separate buffers, clear ownership, and synchronization prevent one operation from observing an intermediate state. This example connects race safety with confidentiality and safe object lifetime.
+
+The source also discusses races in common system utilities and a historical Solaris \texttt{at} issue (CVE-2003-1073), where path checking and later deletion could be separated by a directory-structure change. This combines a race with inadequate validation of path components; a single vulnerability may belong to multiple defect families.
+
+\section{Race Conditions, Data Races, and Detection}
+The terms overlap but are not identical. A data race is an unsynchronized conflict over shared memory, typically involving concurrent access with at least one write. A race condition is broader: behavior depends on timing/order and can involve files, transactions, messages, or operating-system state. A TOCTOU flaw is a common security-relevant check/use pattern. Not every data race violates a security policy, and some TOCTOU vulnerabilities occur across separate system calls rather than threads in one process.
+
+Concurrency makes defects intermittent, so a bug may appear rarely in normal testing. An attacker can sometimes increase the probability of a vulnerable order through repeated requests or controlled timing. Stress tests, race detectors, static analysis, and model checking help, but design-level invariants and atomic interfaces remain essential. The lecture notes the growing relevance of concurrency on multi-core systems and cites Herb Sutter's “The Free Lunch Is Over” as context.
+
+\begin{keyconcept}
+Ask whether the check and the action apply to the same state and object at the same time. If another actor can intervene, protect the complete invariant with an atomic operation, transaction, lock, object handle, or protocol designed for that concurrency scope.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Race conditions arise when concurrent operations share mutable state without enforcing the ordering required by an invariant. Atomicity, synchronization, database transactions, safe file APIs, and separate ownership of buffers address different scopes. TOCTOU failures are especially dangerous because a pathname or condition can change after validation. Detection and stress tests are valuable, but the control must cover all processes and instances that share the state.
+
+\section{Quick Review and Active Recall}
+\begin{enumerate}[label=\textbf{L1.\arabic*}]
+  \item State the three conditions for a security-relevant race described in SSA-11.
+  \item Why can two increments of a shared counter leave the result at one?
+  \item Define a TOCTOU flaw.
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L2.\arabic*},start=1]
+  \item How does a synchronized block differ from synchronizing an entire method?
+  \item Why may a Java monitor not protect a counter shared by multiple server instances?
+  \item Distinguish a data race from a security race condition.
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L3.\arabic*},start=1]
+  \item Trace a path-substitution TOCTOU attack without relying on a check/use operation being incorrect individually.
+  \item How can concurrent payments violate a balance invariant if each request validates the balance?
+  \item Why can a database transaction fail to make an external side effect atomic?
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L4.\arabic*},start=1]
+  \item Design a race-safe file operation for a temporary file in a shared directory.
+  \item Explain how concurrent reuse of a plaintext/ciphertext buffer can violate confidentiality.
+\end{enumerate}
+
+\section{Source and Editorial Notes}
+Primary source: SSA-11, physical pages 1--25. Progressive servlet examples on pages 3--9 are consolidated into the state-transition and synchronization discussion. The filesystem, database, mkdir, shared-buffer, and TOCTOU examples follow pages 10--24. Source-era operating-system cases are discussed as historical patterns; no exploit commands are reproduced. The terminology distinction between data races, broader race conditions, and TOCTOU is added to prevent treating them as exact synonyms.

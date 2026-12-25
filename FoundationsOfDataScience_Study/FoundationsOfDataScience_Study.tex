@@ -1,0 +1,1946 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- TYPOGRAPHY AND LANGUAGE ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage[protrusion=true,expansion=true]{microtype}
+
+% ---------- PAGE GEOMETRY AND SPACING ----------
+\usepackage[a4paper,margin=2.6cm,headheight=27pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.145}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.40em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+
+% ---------- MATHEMATICS AND TABLES ----------
+\usepackage{amsmath,mathtools,bm}
+\usepackage{booktabs,tabularx,array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------- FIGURES / TIKZ ----------
+\usepackage{graphicx}
+% Resolve assets when compiling from the course folder, out, or repository root.
+\IfFileExists{assets/concept-diagrams.tex}{%
+  \newcommand{\courseassets}{assets/}%
+}{%
+  \IfFileExists{../assets/concept-diagrams.tex}{%
+    \newcommand{\courseassets}{../assets/}%
+  }{%
+    \newcommand{\courseassets}{FoundationsOfDataScience/assets/}%
+  }%
+}
+\edef\coursegraphicspath{\noexpand\graphicspath{{\courseassets}}}
+\coursegraphicspath
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\textfloatsep}{15pt plus 3pt minus 3pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\usepackage{placeins}
+\usepackage{needspace}
+
+% ---------- LISTS AND COLORS ----------
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.35em,itemsep=0.22em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.55em,itemsep=0.22em,topsep=0.35em}
+\usepackage{xcolor}
+\definecolor{Sapienza}{HTML}{7A1737}
+\definecolor{SapienzaDark}{HTML}{581128}
+\definecolor{SoftWine}{HTML}{F7EFF2}
+\definecolor{SoftGray}{HTML}{F4F4F4}
+\definecolor{MidGray}{HTML}{666666}
+\definecolor{NearBlack}{HTML}{202124}
+\usepackage{colortbl}
+\color{NearBlack}
+\newcommand{\concept}[1]{\textbf{\textcolor{SapienzaDark}{#1}}}
+\newcommand{\lecturesource}[1]{\par\smallskip{\footnotesize\color{MidGray}\textit{Lecture source: #1}}\par\smallskip}
+\captionsetup{labelfont={bf,color=SapienzaDark},skip=6pt}
+
+% ---------- SEMANTIC BOXES ----------
+\usepackage[most]{tcolorbox}
+\input{parts/study_style.tex}
+\newenvironment{formulabox}{\par\smallskip\begingroup\small\noindent\textbf{\color{Rule}Notation.}\enspace}{\par\endgroup\smallskip}
+
+% ---------- SECTION HIERARCHY ----------
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{SapienzaDark}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{Term}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{NearBlack}}{\thesubsubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{2.5ex plus .5ex minus .2ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{2.0ex plus .4ex minus .2ex}{0.8ex}
+\titlespacing*{\subsubsection}{0pt}{1.4ex plus .3ex minus .2ex}{0.5ex}
+\AddToHook{cmd/section/before}{\FloatBarrier\Needspace{8\baselineskip}}
+\AddToHook{cmd/subsection/before}{\Needspace{5\baselineskip}}
+
+% ---------- HEADERS / FOOTERS ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Foundations of Data Science}}
+\fancyhead[R]{\parbox[b]{0.56\headwidth}{\raggedleft\footnotesize\nouppercase{\leftmark}}}
+% Running heads follow the current section; part openings set an initial mark.
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyfoot[L]{\small Matt Clifford Trinidad Ramos}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Sapienza}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{Sapienza}\leaders\hrule height \footrulewidth\hfill}}
+
+% ---------- HYPERREF ----------
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  bookmarksdepth=2,
+  linkcolor=SapienzaDark,
+  citecolor=SapienzaDark,
+  urlcolor=Sapienza,
+  pdftitle={Foundations of Data Science - Written Exam Edition},
+  pdfauthor={Matt Clifford Trinidad Ramos}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% ---------- UTILITY MACROS ----------
+\newcommand{\course}{Foundations of Data Science}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\iid}{\text{i.i.d.}}
+% ---------- TOC AND COMPACT PART OPENINGS ----------
+\setcounter{tocdepth}{1}
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\Large\bfseries\color{SapienzaDark}}
+\renewcommand{\cftpartfont}{\bfseries\color{SapienzaDark}}
+\renewcommand{\cftpartpagefont}{\bfseries}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{1.2em}
+\setlength{\cftbeforepartskip}{0.65em}
+\setlength{\cftbeforesecskip}{0.12em}
+\setlength{\cftbeforesubsecskip}{0.08em}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsubsecpagefont}{\small}
+\setlength{\cftpartnumwidth}{2.8em}
+\setlength{\cftsecnumwidth}{2em}
+\setlength{\cftsubsecindent}{2em}
+\setlength{\cftsubsecnumwidth}{2.8em}
+\newcommand{\partopening}[2][]{%
+  \clearpage\refstepcounter{part}\phantomsection
+  \addcontentsline{toc}{part}{\protect\numberline{\Roman{part}}#2}%
+  \if\relax\detokenize{#1}\relax
+    \markboth{Part \Roman{part}\enspace #2}{}%
+  \else
+    \markboth{Part \Roman{part}\enspace #1}{}%
+  \fi
+  {\small\scshape\color{Sapienza}Part \Roman{part}\par}
+  \vspace{0.35em}
+  {\Large\bfseries\color{SapienzaDark}#2\par}
+  \vspace{0.55em}{\color{Sapienza}\hrule height 0.5pt}\vspace{.7em}\openingquestion
+}
+% Crops use original image coordinates; raster assets remain intact.
+\newcommand{\figurecrop}[2]{\expandafter\def\csname crop@#1\endcsname{#2}}
+\figurecrop{iris.png}{0bp 13bp 0bp 0bp}
+\figurecrop{deepcluster.png}{0bp 17bp 0bp 0bp}
+\newcommand{\academicfigure}[3][0.88\textwidth]{%
+\begin{figure}[htbp]
+  \centering
+  \ifcsname crop@#2\endcsname
+    \edef\currentcrop{\csname crop@#2\endcsname}%
+    \edef\croppedgraphic{\noexpand\includegraphics[width=\unexpanded{#1},trim=\currentcrop,clip]{#2}}%
+    \croppedgraphic
+  \else
+    \includegraphics[width=#1]{#2}%
+  \fi
+  \caption{#3}
+\end{figure}}
+\input{\courseassets concept-diagrams.tex}
+
+\newcommand{\pcadirectionsdiagram}{%
+\begin{tikzpicture}[font=\small]
+  \draw[->,draw=MidGray] (-3,0) -- (3,0) node[right] {$x_1$};
+  \draw[->,draw=MidGray] (0,-2) -- (0,2) node[above] {$x_2$};
+  \begin{scope}[rotate=30]
+    \filldraw[fill=Sapienza!8,draw=Sapienza!45] (0,0) ellipse (2.4 and 0.7);
+    \foreach \x/\y in {-1.9/0.1,-1.5/-0.2,-1.2/0.35,-0.8/-0.4,-0.4/0.2,0/0,0.3/-0.3,0.7/0.4,1.1/-0.2,1.5/0.2,1.9/-0.1}
+      \fill[Sapienza!75] (\x,\y) circle (1.5pt);
+    \draw[concept arrow] (0,0) -- (2.7,0) node[right] {$\vect v_1$};
+    \draw[concept arrow] (0,0) -- (0,1.2) node[above] {$\vect v_2$};
+  \end{scope}
+  \node[align=center] at (0,-2.65) {Principal directions are orthogonal;\\$\lambda_1>\lambda_2$ for this elongated cloud.};
+\end{tikzpicture}}
+
+\newcommand{\manifolddiagram}{%
+\begin{tikzpicture}[font=\small]
+  \draw[draw=MidGray!45] (0,0) circle (1.4);
+  \draw[draw=Sapienza,line width=1.2pt] (1.4,0) arc (0:180:1.4);
+  \foreach \x in {-1.4,1.4}
+    \draw[draw=Sapienza,fill=white] (\x,0) circle (2pt);
+  \node at (0,1.85) {$U$: open upper semicircle};
+  \draw[draw=Sapienza,line width=1.2pt] (5,-0.1) -- (7.8,-0.1);
+  \foreach \x/\label in {5/-1,7.8/1}{
+    \draw[draw=Sapienza,fill=white] (\x,-0.1) circle (2pt);
+    \node[below] at (\x,-0.15) {$\label$};
+  }
+  \node at (6.4,1.85) {$V=(-1,1)$};
+  \draw[concept arrow] (1.7,0.9) -- (4.7,0.9)
+    node[midway,above] {$\phi(x,y)=x$};
+  \draw[concept arrow] (4.7,-1) -- (1.7,-1)
+    node[midway,below] {$\phi^{-1}(t)=(t,\sqrt{1-t^2})$};
+\end{tikzpicture}}
+
+% ---- readability patch: common to master and workbook ----
+\usepackage{needspace}
+% Answer options (level-2 enumerate): compact and never split from the stem
+\setlist[enumerate,2]{nosep,topsep=3pt,leftmargin=2.2em,
+  beginpenalty=10000,midpenalty=10000}
+\newcommand{\ansc}[1]{#1:\,\underline{\hspace{1.6em}}}
+\newcommand{\answergrid}{\par\medskip\noindent
+  \begin{tabularx}{\linewidth}{@{}*{10}{>{\raggedright\arraybackslash}X}@{}}
+  \ansc{1}&\ansc{2}&\ansc{3}&\ansc{4}&\ansc{5}&\ansc{6}&\ansc{7}&\ansc{8}&\ansc{9}&\ansc{10}\\[10pt]
+  \ansc{11}&\ansc{12}&\ansc{13}&\ansc{14}&\ansc{15}&\ansc{16}&\ansc{17}&\ansc{18}&\ansc{19}&\ansc{20}
+  \end{tabularx}\par}
+% Section number with a fallback for the workbook, which has no theory labels
+\makeatletter
+\newcommand{\secno}[2]{\@ifundefined{r@#1}{#2}{\ref{#1}}}
+\makeatother
+% ---- readability patch: master only ----
+\tcbset{breakable,lines before break=4}
+\newtcolorbox{takeawaybox}[1][]{breakable=false,title={Part \thepart\ --- Key takeaways},
+  colback=Sapienza!5,colframe=Sapienza!30,coltitle=Sapienza,
+  borderline west={1.3pt}{0pt}{Sapienza},#1}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforepartskip}{0.4em}
+\begin{document}
+\hypersetup{pageanchor=false}
+
+% ============================================================
+% TITLE PAGE
+% ============================================================
+\begin{titlepage}
+\thispagestyle{empty}
+% Fit the cover to A4 without cropping or changing its proportions.
+\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0pt] at (current page.center) {%
+    \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{copertinaFoundationsOfDataScience.png}%
+  };
+\end{tikzpicture}
+\null
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\section*{Reading Guide and Notation}
+\phantomsection
+\addcontentsline{toc}{section}{Reading Guide and Notation}
+\markboth{Reading guide and notation}{}
+\input{parts/reading.tex}
+\subsection*{Shared notation}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}Y@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Symbol} & \textbf{Convention throughout the notes}\\
+\midrule
+$n$, $d$ & Number of observations and number of original input features\\
+$\vect x_i\in\R^d$, $y_i$ & Feature column vector and target of observation $i$\\
+$X\in\R^{n\times d}$ & Original data matrix; observation $i$ is row $i$, feature $j$ is column $j$\\
+$\widetilde X=[\vect 1\ X]$ & Regression design matrix with an intercept column; shape $n\times(d+1)$\\
+$C\in\R^{d\times K}$ & $K$ orthonormal directions; $C^\top C=I_K$\\
+$\vect z_i=C^\top\vect x_i$ & PCA score vector for a centered observation; the score matrix is $XC$\\
+$\Sigma$, $\lambda_j$, $\vect v_j$ & Empirical covariance, its eigenvalues, and unit principal directions\\
+$\alpha$, $\alpha_k$, $\varepsilon$ & Constant step size, iteration-dependent step size, and tolerance\\
+$\vect\beta$, $\lambda$ & Regression coefficients and regularization strength (Part V)\\
+$C_{\rm in},C_{\rm out},K,S,P,D$ & Input/output channels, kernel width, stride, padding, and dilation for grid layers (Part IX)\\
+$r_\ell,j_\ell$ & Receptive-field span and center spacing at layer $\ell$ (Part IX)\\
+$h_t,W_h,W_x$ & Recurrent state and shared state/input transforms at time $t$ (Part IX)\\
+$d_{\rm model},d_k,H$ & Transformer width, per-head query/key width, and number of attention heads (Part X)\\
+$Q,K,V,A$ & Query, key, value, and row-normalized attention-weight matrices (Part X)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For centered observations, the column-oriented convention $X_{\mathrm{col}}=[\vect x_1,\ldots,\vect x_n]=X^\top$ is equivalent: $\Sigma=X^\top X/n=X_{\mathrm{col}}X_{\mathrm{col}}^\top/n$. Elsewhere $N$ is a locally defined count (batch size, input length, or number of tokens), and $P$ denotes padding in Part IX. A polynomial feature map uses $\Phi\in\R^{n\times q}$ and coefficients $\vect\beta\in\R^q$. Local indices are defined where used. For sequence models, $t$ indexes time and the next-token target is shifted one position after the current input.
+
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================
+% PART I
+% ============================================================
+\partopening[Foundations]{Data Science and Machine Learning Foundations}
+
+\section{What Is Data Science?}
+
+\begin{definitionbox}[title=Definition --- Data science]
+\concept{Data science} is an interdisciplinary field concerned with extracting actionable insight and knowledge from structured and unstructured data, using methods from statistics, mathematics, computer science, and domain expertise.
+\end{definitionbox}
+
+\textbf{Prerequisites.} Calculus and linear algebra (including derivatives and matrix--vector products), and basic probability and statistics (including Gaussian distributions, mean, and standard deviation).
+
+Data science is broader than model fitting. Consider a shop deciding how much stock to order. A sales forecast is useful only if it arrives before the order deadline. After deployment, the shop must track errors: a change in buying habits can make a once reliable forecast misleading.
+
+\begin{figure}[htbp]
+\centering\lifecyclediagram
+\caption{Data science lifecycle from business understanding through data engineering, model engineering, deployment, and monitoring. Feedback from monitoring initiates a new development cycle.}
+\end{figure}
+
+The stages involve the following activities:
+\begin{itemize}
+  \item \textbf{Business understanding:} define business objectives and translate them into machine-learning objectives.
+  \item \textbf{Data engineering:} collect and verify data, clean and visualize it, augment it when appropriate, and standardize it.
+  \item \textbf{Model engineering:} select a model, train it, and evaluate it.
+  \item \textbf{Deployment:} move the model into production and consider user acceptance and usability.
+  \item \textbf{Monitoring:} monitor efficacy, collect new data, and retrain when required.
+\end{itemize}
+
+\section{Machine Learning as a Subfield of AI}
+Artificial Intelligence (AI) is the field of computer science devoted to creating agents capable of tasks that typically require human intelligence, such as learning, reasoning, and problem solving. Supervised learning, unsupervised learning, and reinforcement learning are major machine-learning paradigms within AI. Deep learning cuts across these paradigms.
+
+\begin{figure}[htbp]
+\centering\hierarchydiagram
+\caption{Artificial intelligence, machine learning, and the three learning paradigms. Deep learning supplies model families across the paradigms; the diagram is conceptual rather than a strict set-theoretic taxonomy.}
+\end{figure}
+
+\subsection{Tom Mitchell's learning-task formulation}
+In Tom Mitchell's learning-task formulation, a machine-learning system improves its \textbf{performance} $P$ at a \textbf{task} $T$ through \textbf{experience} $E$. A well-defined learning problem can therefore be summarized by the triple
+\[
+\langle P,T,E\rangle.
+\]
+
+\begin{formulabox}
+$T$ denotes the task to be performed; $P$ is the quantitative performance measure; $E$ is the experience or data from which the system learns.
+\end{formulabox}
+
+\begin{table}[htbp]
+\centering
+\caption{Examples of tasks, performance measures, and learning experience.}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}YY@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Task $T$} & \textbf{Performance $P$} & \textbf{Experience $E$}\\
+\midrule
+Playing checkers & Percentage of games won against an arbitrary opponent & Practice games played against itself\\
+Recognizing handwritten words & Percentage of words correctly classified & Human-labeled images of handwritten words\\
+Driving on four-lane highways using vision sensors & Average distance traveled before a human-judged error & Images and steering commands recorded while observing a human driver\\
+Classifying email as spam or legitimate & Percentage of messages correctly classified & A database of emails with human-provided labels\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Why machine learning?}
+Many useful tasks are too complex to specify with explicit hand-written rules. Object recognition, speech understanding, and natural-language processing are canonical examples. Instead of manually encoding all rules, machine-learning systems learn useful regularities automatically from data or experience.
+
+\subsection{Machine learning and statistics}
+Statistics and machine learning share substantial mathematical and methodological foundations: both fields uncover patterns in data, rely on calculus, probability, and linear algebra, and share many algorithms. Their differences lie mainly in emphasis: statistics traditionally focuses more strongly on inference, conclusions, interpretability, and rigor, whereas machine learning often emphasizes prediction, scalability, and autonomy. These differences in goals and emphasis do not establish a hard boundary between the disciplines.
+
+\section{Learning Paradigms}
+
+\begin{table}[htbp]
+\centering
+\caption{Input/output view of the three paradigms.}
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}YY@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Paradigm} & \textbf{Input} & \textbf{Output}\\
+\midrule
+Supervised learning & Examples of inputs paired with desired outputs & A model that predicts an output for a new input\\
+Unsupervised learning & Examples of data without target outputs & A representation of structure in the data\\
+Reinforcement learning & A sequence of interactions with an environment & A policy that performs a desired task\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Supervised Learning}
+\begin{definitionbox}[title=Definition --- Supervised learning]
+Supervised learning defines a mapping from input to output and learns this mapping from paired input/output examples. In traditional programming, \emph{data + program} produce the output; in machine learning, \emph{data + observed outputs} are used to learn the program/model.
+\end{definitionbox}
+
+\begin{figure}[htbp]
+\centering\programmingdiagram
+\caption{Traditional programming and machine learning: a program computes outputs, whereas learning uses observed inputs and outputs to construct a model.}
+\end{figure}
+
+\section{Representative Supervised-Learning Tasks}
+A common prediction pipeline encodes raw real-world objects numerically, processes them with a model, and decodes the results into meaningful outputs. The examples differ primarily in the structure and dimensionality of the target.
+
+\subsection{Regression}
+Regression predicts real-valued quantities. In the univariate example, real-estate information is encoded as a feature vector and mapped to a single predicted price. In the graph-regression example, a molecular graph is encoded and mapped to more than one continuous target, namely physical properties such as freezing and boiling point.
+
+\academicfigure[0.98\textwidth]{regression.png}{Univariate regression example: a real-world description is encoded numerically and mapped to a single real-valued output.}
+\academicfigure[0.98\textwidth]{graph_regression.png}{Graph regression example: a molecular structure is represented numerically and mapped to multiple continuous outputs.}
+
+\subsection{Classification}
+Classification predicts discrete classes. A binary text-classification example assigns a sentence to one of two classes (positive/negative) using a Transformer. A music-genre example and an image-classification example illustrate multiclass prediction using a recurrent neural network (RNN) and a convolutional network, respectively.
+
+\academicfigure[0.98\textwidth]{text_classification.png}{Binary text classification: text $\rightarrow$ numerical representation $\rightarrow$ class scores $\rightarrow$ positive/negative label.}
+\academicfigure[0.98\textwidth]{music_classification.png}{Multiclass music-genre classification using a recurrent neural network.}
+\academicfigure[0.98\textwidth]{image_classification.png}{Multiclass image classification using a convolutional network.}
+
+\subsection{A supervised model as a family of equations}
+A supervised model can predict height from age. Training means searching through a family of candidate equations and selecting one that fits the training observations well. Deep neural networks form extremely flexible families of equations; fitting such networks is an instance of \concept{deep learning}.
+
+\academicfigure[0.88\textwidth]{supervised_model.png}{Supervised-learning view of model fitting: an input value is mapped to an output through an equation fitted to training data.}
+
+\subsection{Structured and high-dimensional outputs}
+Some supervised tasks produce many outputs rather than a single scalar. Examples include:
+\begin{itemize}
+  \item \textbf{Image segmentation:} many binary/discrete outputs, one per spatial location; the example uses a convolutional encoder--decoder network.
+  \item \textbf{Depth estimation:} many continuous outputs forming a dense depth map, using a convolutional encoder--decoder.
+  \item \textbf{Pose estimation:} many continuous outputs describing body or keypoint geometry, using a convolutional encoder--decoder.
+\end{itemize}
+
+\academicfigure[0.98\textwidth]{image_segmentation.png}{Image segmentation example: an input image is mapped to a dense discrete mask.}
+\academicfigure[0.98\textwidth]{depth_estimation.png}{Depth estimation example: an input image is mapped to a dense continuous depth representation.}
+\academicfigure[0.98\textwidth]{pose_estimation.png}{Pose estimation example: an input image is mapped to multiple continuous outputs representing pose.}
+
+\subsection{Sequence and cross-modal generation}
+The same input--model--output pattern extends to structured sequences and multimodal tasks. Examples include machine translation (text sequence to text sequence), image captioning (image to text sequence), and text-to-image generation (text sequence to image).
+
+\academicfigure[0.98\textwidth]{translation.png}{Machine-translation example: text is tokenized to a numerical representation and decoded into a target-language sequence.}
+\academicfigure[0.98\textwidth]{image_captioning.png}{Image-captioning example: an image is encoded numerically and decoded into a textual description.}
+\academicfigure[0.98\textwidth]{text_to_image.png}{Text-to-image example: a text prompt is encoded and transformed into an image.}
+
+\FloatBarrier
+\begin{keybox}
+Across these examples, the relationship between input and output can be highly complex and there may be multiple valid outputs. Nevertheless, outputs---and often inputs---possess structure: language follows grammatical rules and natural images obey strong statistical regularities. This observation motivates learning the ``grammar'' of data from large quantities of unlabeled examples.
+\end{keybox}
+
+\section{Unsupervised Learning and Generative Models}
+\begin{definitionbox}[title=Definition --- Unsupervised learning]
+Unsupervised learning studies datasets without target labels. Representative goals include clustering, outlier detection, generation of new examples, and filling in missing data.
+\end{definitionbox}
+
+A central idea is to exploit the abundance of unlabeled data to learn structure before or alongside a supervised task. An example is \emph{DeepCluster: Deep Clustering for Unsupervised Learning of Visual Features} (Caron et al., 2018), where visual examples are organized into coherent feature clusters without conventional class labels.
+
+\academicfigure[0.88\textwidth]{deepcluster.png}{DeepCluster: visually coherent groups discovered from unlabeled images.}
+
+\concept{Generative models} can create new examples. Approaches include generative adversarial networks (GANs), as well as probabilistic generative models such as variational autoencoders (VAEs), normalizing flows, and diffusion models. Generative modeling is not synonymous with unsupervised learning: conditional generative models may also use labels, paired data, or other forms of supervision.
+
+
+\begin{figure}[htbp]
+\centering\catimageexamples
+\caption{Variation in cat appearance, pose, and background. A generative image model aims to reproduce such diversity in newly sampled images.}
+\end{figure}
+
+\subsection{Latent variables}
+In a common construction, a latent-variable generative model represents high-dimensional observed data through lower-dimensional latent variables. Samples are drawn in the latent space and decoded by the model into observations.
+
+\academicfigure[0.83\textwidth]{latent_variables.png}{Latent-variable generation: low-dimensional latent samples are transformed by a deep model into high-dimensional observed data.}
+
+\begin{importantbox}[title=Syllabus-listed topics without a dedicated supplied lecture]
+The syllabus slide in \textit{00.pdf} (slide 14) names variational autoencoders (VAEs) and multimodal learning. The supplied detailed materials discuss a linear autoencoder view of PCA and masked autoencoders, and give multimodal task examples, but no dedicated VAE or multimodal lecture deck was present. The following two short notes are explicitly supplemental orientation, not reconstructed lecture content; consult any additional official course slides if these topics were taught elsewhere.
+\end{importantbox}
+
+\subsection{Variational autoencoders: a syllabus supplement}
+A VAE specifies a prior $p(z)$ over latent variables, a decoder likelihood $p_\theta(x\mid z)$, and an encoder distribution $q_\phi(z\mid x)$ that approximates the posterior. Maximizing the log evidence admits the lower bound
+\[
+\log p_\theta(x)\ge \mathbb E_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)]-D_{\mathrm{KL}}\!\left(q_\phi(z\mid x)\,\|\,p(z)\right).
+\]
+The first term rewards reconstruction likelihood; the KL term regularizes the approximate posterior toward the prior. For a diagonal-Gaussian encoder, sampling can be written $z=\mu_\phi(x)+\sigma_\phi(x)\odot\epsilon$, with $\epsilon\sim\mathcal N(0,I)$, so gradients can pass through $\mu$ and $\sigma$. Unlike a deterministic linear autoencoder, a VAE is a probabilistic latent-variable model with an explicit prior and likelihood objective. This overview supplies terminology only; no VAE-specific experiment or detailed derivation appears in the supplied lecture files.
+
+\subsection{Multimodal learning: scope note}
+Multimodal examples in the supplied introduction include image-to-text captioning and text-to-image generation. A system may encode each modality with a different encoder, then fuse or align representations for a joint prediction or generation task. The important modeling question is which information is available at training and inference, and how the evaluation pairs represent the intended deployment. The lectures do not develop a specific fusion architecture, so none is assumed here.
+
+\section{Reinforcement Learning}
+\begin{definitionbox}[title=Definition --- Reinforcement learning]
+Reinforcement learning (RL) involves three basic ingredients: a set of \concept{states}, a set of \concept{actions}, and a set of \concept{rewards}. The agent interacts with the environment and seeks a policy that maximizes expected cumulative reward, often discounted over time. Unlike ordinary supervised learning, the agent is not given a fixed labeled dataset in advance; it must gather information through interaction.
+\end{definitionbox}
+
+\subsection{Chess as an example}
+In chess, states are valid chess positions and available actions are valid moves. An illustrative reward scheme assigns positive rewards for taking pieces and negative rewards for losing them.
+
+\academicfigure[0.90\textwidth]{rl_chess.png}{Reinforcement-learning pipeline for chess: board state $\rightarrow$ model representation $\rightarrow$ action scores $\rightarrow$ selected move.}
+
+\begin{remarkbox}
+Piece-capture rewards illustrate \textbf{reward shaping}: intermediate rewards provide feedback during interaction. Arbitrary shaping can change the optimal policy, so the reward must reflect the intended objective.
+\end{remarkbox}
+
+\subsection{Why reinforcement learning is difficult}
+Three central difficulties are:
+\begin{itemize}
+  \item \textbf{Stochasticity:} the same action need not lead to the same future because other agents or the environment may behave differently.
+  \item \textbf{Temporal credit assignment:} a reward observed now may be caused by an earlier sequence of decisions rather than the most recent action alone.
+  \item \textbf{Exploration--exploitation trade-off:} an agent must decide whether to reuse a known good strategy or explore alternatives that might be better.
+\end{itemize}
+
+\Needspace{30\baselineskip}
+\section{Deep-Learning Landmarks}
+Yoshua Bengio, Geoffrey Hinton, and Yann LeCun received the 2018 ACM A.M. Turing Award. The following timeline summarizes influential developments in neural networks and deep learning.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected milestones in neural networks and deep learning.}
+\small
+\begin{tabularx}{\textwidth}{@{}C{1.5cm}Y@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Year} & \textbf{Milestone}\\
+\midrule
+1958 & Perceptron (simple neural model)\\
+1986 & \href{https://www.nature.com/articles/323533a0}{Backpropagation for learning representations in multilayer networks}\\
+1989 & Convolutional networks (supervised learning)\\
+2012 & AlexNet image classification (supervised learning)\\
+2014 & Generative adversarial networks (unsupervised learning)\\
+2015 & \href{https://doi.org/10.1038/nature14236}{Deep Q-network: human-level control on Atari games}\\
+2016 & AlphaGo (reinforcement learning)\\
+2017 & \href{https://arxiv.org/abs/1706.03762}{Transformer architecture for machine translation}\\
+2019 & \href{https://openai.com/index/better-language-models/}{GPT-2: language modeling through next-token prediction}\\
+2022 & DALL-E 2, image synthesis from text prompts\\
+2022 & ChatGPT\\
+2023 & GPT-4 multimodal model\\
+2024 & Demis Hassabis and John Jumper: Nobel Prize in Chemistry in connection with AlphaFold-related work; Geoffrey Hinton and John Hopfield: Nobel Prize in Physics\\
+2026 & OpenAI announced an AI-generated proof concerning the Navier--Stokes Millennium problem; formal acceptance remains a separate matter.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent{\small\textbf{Historical note (20 October 2026).}
+OpenAI announced the proof on 8 September 2026; this announcement does not by itself establish a finalized Millennium Prize determination.
+See \href{https://openai.com/index/navier-stokes-solution/}{OpenAI's announcement} and the \href{https://www.claymath.org/news/navier-stokes-announcement/}{Clay Mathematics Institute's announcement and evaluation process}.}
+
+\begin{takeawaybox}
+\begin{itemize}
+  \item Data science covers the full lifecycle from problem definition and data preparation to deployment and monitoring.
+  \item Machine learning replaces explicit hand-coded rules with models learned from data or interaction.
+  \item Supervised, unsupervised, and reinforcement learning differ primarily in the information available during learning and the object being learned.
+  \item Deep learning supplies highly flexible model families that can be used across several learning paradigms.
+  \item Modern tasks often involve structured, high-dimensional inputs and outputs rather than simple scalar prediction.
+\end{itemize}
+\end{takeawaybox}
+
+% ============================================================
+% PART II
+% ============================================================
+\partopening[Data representation and linear algebra]{Data Representation and Linear Algebra Foundations}
+
+\section{The Iris Dataset and Supervised-Learning Data}
+Fisher's Iris dataset provides a compact supervised-learning example. It contains \textbf{150 flowers}: 50 \emph{setosa}, 50 \emph{versicolor}, and 50 \emph{virginica}. Each flower is described by four measurements in centimeters: sepal length, sepal width, petal length, and petal width. The target is the iris species.
+
+\academicfigure[0.63\textwidth]{iris.png}{The three Iris species: versicolor, virginica, and setosa. The classification task predicts the species from sepal and petal measurements.}
+
+\subsection{Features and target}
+For $n$ observed objects, the \concept{features} are properties used to describe each object, while the \concept{target} is the output variable or prediction goal. Supervised learning assumes that some relationship exists between features and target and attempts to learn a predictive rule from observed examples.
+
+\begin{table}[htbp]
+\centering
+\caption{Illustrative Iris data: four measurements in centimeters and the species label.}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Sepal L.} & \textbf{Sepal W.} & \textbf{Petal L.} & \textbf{Petal W.} & \textbf{Species}\\
+\midrule
+4.3 & 3.0 & 1.1 & 0.1 & setosa\\
+5.0 & 3.3 & 1.4 & 0.2 & setosa\\
+7.7 & 3.8 & 6.7 & 2.2 & virginica\\
+5.5 & 2.5 & 4.0 & 1.3 & versicolor\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data types and numerical encoding}
+Features and targets can have different types:
+\begin{itemize}
+  \item numerical variables in $\R$;
+  \item integer variables in $\Z$;
+  \item categorical variables taking values in a finite set $\{C_1,\ldots,C_g\}$;
+  \item binary variables in $\{0,1\}$.
+\end{itemize}
+For target variables, the distinction between continuous and discrete values leads naturally to regression and classification tasks.
+
+Most learning algorithms expect numerical input. A categorical variable with $k$ mutually exclusive categories can be represented by a one-hot vector
+\begin{equation}
+\vect e_i=(0,\ldots,0,\underbrace{1}_{i\text{-th position}},0,\ldots,0)^\top,
+\qquad i\in\{1,\ldots,k\}.
+\label{eq:onehot}
+\end{equation}
+For categories with a natural order, an encoding should reflect that ordinality, for example through an ordered sequence of integers.
+
+\begin{formulabox}
+In \cref{eq:onehot}, $k$ is the number of categories and $\vect e_i$ is the binary indicator for category $i$; exactly one coordinate equals 1.
+\end{formulabox}
+
+\subsection{Labels and dataset notation}
+Entries in the target column are called \concept{labels}. Data are \concept{labeled} when the target is observed and \concept{unlabeled} when it is unknown.
+
+Let $\mathcal X\subseteq\R^d$ be the input space and $\mathcal Y$ the target space. Treat the dataset as an indexed sequence, so repeated observations are allowed:
+\begin{equation*}
+ Z=((\vect x_i,y_i))_{i=1}^n\in(\mathcal X\times\mathcal Y)^n,
+ \qquad (\vect x_i,y_i)\in\mathcal X\times\mathcal Y.
+\end{equation*}
+Each $\vect x_i=(x_{i1},\ldots,x_{id})^\top$ is a column vector. The data matrix stores these observations as rows:
+\[
+ X=\begin{bmatrix}\vect x_1^\top\\\vdots\\\vect x_n^\top\end{bmatrix}
+ \in\R^{n\times d},\qquad
+ X_{:j}=(x_{1j},\ldots,x_{nj})^\top\in\R^n.
+\]
+Here $i$ indexes observations, $j$ indexes features, and $X_{:j}$ denotes feature column $j$ rather than observation $j$.
+
+\section{Data Generation and the i.i.d. Assumption}
+The observed dataset $Z$ is assumed to arise from an underlying joint probability distribution $P_{XY}$ defined on $\mathcal X\times\mathcal Y$. The true distribution is generally unknown. Supervised machine learning seeks to learn enough of its structure to predict $y$ from $\vect x$.
+
+A standard assumption is that samples are drawn independently and identically distributed (\iid{}) from $P_{XY}$. This contains two assumptions:
+\begin{enumerate}
+  \item \textbf{Identically distributed:} every sample follows the same underlying distribution.
+  \item \textbf{Independent:} the realization of one observation does not depend on the other $n-1$ observations.
+\end{enumerate}
+This is a strong assumption and may fail in more complex settings such as time series.
+
+\section{Data Points as Vectors}
+For vector representations in the input space $\mathcal X$, assume that the dataset has been \concept{mean-centered}: the mean along each input dimension is subtracted so that the data cloud is centered around the origin. This operation is reversible as long as the feature means are retained.
+
+\begin{formulabox}
+Throughout these notes, $n$ counts observations and $d$ counts input dimensions. Each $\vect x_i\in\R^d$ is a column vector, while $X\in\R^{n\times d}$ stores observations as rows.
+\end{formulabox}
+
+Each observation can then be viewed as a point---equivalently, a vector---in a multidimensional vector space. A real vector space supports vector addition and real scalar multiplication satisfying the vector-space axioms. In particular, it contains the zero vector and is closed under these operations.
+
+\academicfigure[0.72\textwidth]{vectors_visual.png}{Two equivalent visualizations of the same 2-D data: points (left) and arrows from the origin (right).}
+
+\section{Spanning Sets and Bases}
+\subsection{Spanning sets}
+\begin{definitionbox}[title=Definition --- Spanning set]
+A \concept{spanning set} is a collection of vectors whose linear combinations can produce every vector in the space being spanned.
+\end{definitionbox}
+
+In two dimensions, the standard vectors
+\[
+\vect e_1=\begin{bmatrix}1\\0\end{bmatrix},\qquad
+\vect e_2=\begin{bmatrix}0\\1\end{bmatrix}
+\]
+span the plane because any point $\begin{bmatrix}x&y\end{bmatrix}^\top$ can be written as
+\begin{equation*}
+\begin{bmatrix}x\\y\end{bmatrix}=x\vect e_1+y\vect e_2.
+\end{equation*}
+
+\subsection{Basis}
+\begin{definitionbox}[title=Definition --- Basis]
+A \concept{basis} is a linearly independent spanning set. In a $d$-dimensional vector space, a basis therefore contains exactly $d$ vectors. A spanning set with more than $d$ vectors is linearly dependent and therefore is not a basis.
+\end{definitionbox}
+
+For a candidate basis $\vect c_1,\ldots,\vect c_d$ and each data point $\vect x_i$, perfect representation means that there are weights $w_{1,i},\ldots,w_{d,i}$ such that
+\begin{equation*}
+\sum_{j=1}^{d}\vect c_j w_{j,i}=\vect x_i,
+\qquad i=1,\ldots,n.
+\end{equation*}
+
+\begin{formulabox}
+$d$ is the ambient dimension; $n$ is the number of observations; $\vect c_j$ is basis vector $j$; $w_{j,i}$ is the coordinate of observation $i$ along $\vect c_j$; and $\vect x_i$ is that observation.
+\end{formulabox}
+
+\academicfigure[0.78\textwidth]{basis_visual.png}{Points, vectors from the origin, and a basis representation in two dimensions.}
+
+\section{Standard and Orthonormal Bases}
+\label{s:std}
+
+\subsection{The standard basis}
+The $k$-th standard basis vector has zeros everywhere except for a 1 in position $k$:
+\[
+\vect c_k=(0,\ldots,0,1,0,\ldots,0)^\top.
+\]
+For distinct basis vectors, the inner product is zero, while each vector has unit Euclidean norm:
+\begin{align*}
+\vect c_j^\top \vect c_m &=0, && j\neq m,\\
+\|\vect c_j\|_2^2&=1, && j=1,\ldots,d.
+\end{align*}
+Thus the standard basis is orthonormal. If
+\[
+C=[\vect c_1\;\vect c_2\;\cdots\;\vect c_d],
+\]
+then
+\begin{equation*}
+C^\top C=I_d.
+\end{equation*}
+In the standard basis, the coordinate vector of a point is simply the point itself: $\vect w_i=\vect x_i$.
+
+\begin{figure}[htbp]
+\centering\standardbasisdiagram
+\caption{Reconstruction in the standard basis: $(5,5)^\top=5\vect e_1+5\vect e_2$. The dashed segments show the two coordinate contributions.}
+\end{figure}
+
+\subsection{Encoding with an orthonormal basis}
+For an orthonormal basis, the encoding of $\vect x_i$ is obtained directly by inner products:
+\begin{resultbox}[title=Orthonormal encoding]
+\begin{equation}
+\vect w_i=C^\top \vect x_i,
+\qquad i=1,\ldots,n.
+\label{eq:orthonormal-encoding}
+\end{equation}
+\end{resultbox}
+Reconstruction is exact when $C$ is a complete $d\times d$ orthonormal basis:
+\begin{equation*}
+CC^\top\vect x_i=\vect x_i,
+\qquad i=1,\ldots,n.
+\end{equation*}
+
+\begin{formulabox}
+$C$ contains the orthonormal basis vectors as columns; $C^\top\vect x_i$ produces the coordinate vector $\vect w_i$; multiplying by $C$ decodes the coordinates back into the original data space.
+\end{formulabox}
+
+\section{Non-Standard Bases and Coordinate Transformations}
+\label{s:nonstd}
+For a non-standard basis, the coordinate vector generally differs numerically from the original data point. The encoding is
+\begin{equation*}
+\vect w_i=
+\begin{bmatrix}
+w_{1,i}\\w_{2,i}\\\vdots\\w_{d,i}
+\end{bmatrix},
+\end{equation*}
+which represents $\vect x_i$ in a transformed feature space whose coordinate axes are defined by the spanning vectors.
+
+Consider the basis vectors
+\begin{equation*}
+\vect c_1=\begin{bmatrix}2\\1\end{bmatrix},
+\qquad
+\vect c_2=\begin{bmatrix}1\\2\end{bmatrix}.
+\end{equation*}
+Because these vectors are linearly independent, any point in $\R^2$ can be expressed uniquely as
+\begin{equation*}
+w_{1,i}\vect c_1+w_{2,i}\vect c_2=\vect x_i.
+\end{equation*}
+
+\academicfigure[0.75\textwidth]{nonstandard_basis_example.png}{A point $\vect x_1$ in the original coordinates (left) and its encoding $\vect w_1$ in coordinates defined by the non-standard basis (right).}
+\begin{figure}[htbp]
+\centering\nonstandarddecompositiondiagram
+\caption{With $\vect c_1=(2,1)^\top$ and $\vect c_2=(1,2)^\top$, the point $(5,5)^\top$ has coordinates $(5/3,5/3)^\top$. The right panel plots these coordinates in the basis coordinate system.}
+\end{figure}
+
+\section{Finding the Encoding Weights}
+\label{s:weights}
+Let the basis/spanning vectors be stacked column-wise into
+\begin{equation*}
+C=[\vect c_1\;\vect c_2\;\cdots\;\vect c_d],
+\end{equation*}
+and let $\vect w_i$ contain the weights for point $\vect x_i$. The squared reconstruction cost is
+\begin{equation*}
+h(\vect w_i)=\|C\vect w_i-\vect x_i\|_2^2.
+\end{equation*}
+The gradient is $\nabla h(\vect w_i)=2C^\top(C\vect w_i-\vect x_i)$. Since $h$ is convex, its stationary points are global minimizers. Setting the gradient to zero yields the normal equations
+\begin{equation}
+C^\top C\vect w_i=C^\top\vect x_i,
+\qquad i=1,\ldots,n.
+\label{eq:normal-equations}
+\end{equation}
+For all $n$ points together, the optimization problem is
+\begin{equation*}
+\underset{\vect w_1,\vect w_2,\ldots,\vect w_n}{\operatorname{minimize}}
+\;\frac{1}{n}\sum_{i=1}^{n}\|C\vect w_i-\vect x_i\|_2^2.
+\end{equation*}
+
+\begin{formulabox}
+$C$ is the matrix of spanning vectors; $\vect w_i$ is the coordinate/encoding vector; $\vect x_i$ is the original point; $h(\vect w_i)$ is squared reconstruction error. Equation~\eqref{eq:normal-equations} is the normal-equation form obtained from the first-order optimality condition.
+\end{formulabox}
+
+\begin{figure}[htbp]
+\centering\coordinateclouddiagram
+\caption{Illustrative observations before and after a non-standard coordinate transformation. With $C=[(2,1)^\top\ (1,2)^\top]$, each right-hand point is $\vect w_i=C^{-1}\vect x_i$. The observations are unchanged; only their coordinates differ.}
+\end{figure}
+
+\section{Subspaces and Projection}
+\label{s:subsp}
+Up to this point, perfect representation in a generic $d$-dimensional space requires enough independent spanning directions. If only $K<d$ independent vectors are used, they can span at most a $K$-dimensional subspace of the full $d$-dimensional space. For example, in three dimensions, $K=2$ independent vectors span a plane, while $K=1$ spans a line.
+
+\academicfigure[0.75\textwidth]{subspace_3d.png}{Lower-dimensional subspaces: a line or plane cannot represent every point in the ambient space exactly.}
+
+For $K$ spanning vectors, the matrix now has shape
+\[
+C=[\vect c_1\;\cdots\;\vect c_K]\in\R^{d\times K},
+\]
+but the first-order system keeps the same form:
+\begin{equation*}
+C^\top C\vect w_i=C^\top\vect x_i,
+\qquad i=1,\ldots,n.
+\end{equation*}
+
+\subsection{Encoding, decoding, and projection}
+When $K<d$, a point cannot in general be reconstructed exactly. Least-squares encoding chooses $K$ coordinates whose decoded vector is the closest point in the subspace. With independent columns, these coordinates are $\vect w_i=(C^\top C)^{-1}C^\top\vect x_i$. Geometrically, this is an orthogonal \concept{projection}: dropping the point perpendicularly onto the subspace.
+
+\academicfigure[0.86\textwidth]{encoding_decoding.png}{Encoding and decoding in a lower-dimensional subspace. The decoded point lies in the chosen subspace. The example maps a three-dimensional observation to two coordinates and back.}
+
+If the $K$ subspace basis vectors are orthonormal, the encoding again simplifies to
+\begin{equation*}
+\vect w_i=C^\top\vect x_i,
+\qquad i=1,\ldots,n,
+\end{equation*}
+and decoding gives the orthogonal projection
+\begin{equation*}
+\hat{\vect x}_i=CC^\top\vect x_i,
+\qquad i=1,\ldots,n.
+\end{equation*}
+The reconstruction satisfies $\hat{\vect x}_i=\vect x_i$ precisely when the original point lies in the spanned subspace; this holds for every point when $C$ is a complete orthonormal basis.
+
+\begin{formulabox}
+For an orthonormal $d\times K$ matrix $C$, $C^\top\vect x_i$ is the $K$-dimensional encoding and $CC^\top\vect x_i$ is the decoded projection in the original $d$-dimensional space. The residual vector is $\vect r_i=\vect x_i-\hat{\vect x}_i$; its norm $\|\vect r_i\|_2$ measures the reconstruction error, and $C^\top\vect r_i=\vect0$.
+\end{formulabox}
+
+\Needspace{33\baselineskip}
+\academicfigure[0.86\textwidth]{orthonormal_projection.png}{Geometric interpretation of orthonormal projection for one and two basis directions. The residual is perpendicular to the spanned subspace.}
+
+\begin{takeawaybox}
+\begin{itemize}
+  \item A supervised dataset pairs feature vectors with targets; categorical features often require numerical encoding.
+  \item Samples are modeled as independent, identically distributed draws from an unknown joint distribution $P_{XY}$.
+  \item A spanning set generates a space through linear combinations; a basis is a minimal linearly independent spanning set.
+  \item Orthonormal bases make encoding especially simple: coordinates are inner products, $\vect w=C^\top\vect x$.
+  \item A non-standard basis changes coordinates but can still represent the same point exactly when it spans the entire space.
+  \item With only $K<d$ directions, decoding produces a projection onto a lower-dimensional subspace rather than an exact reconstruction in general.
+\end{itemize}
+\end{takeawaybox}
+
+% ============================================================
+% PART III
+% ============================================================
+\partopening[Optimization and differentiation]{Optimization and Automatic Differentiation}
+
+\section{Optimization Fundamentals}
+The reconstruction objectives above are examples of optimization problems. Optimization searches for a parameter vector $\vect w$ that minimizes or maximizes an \concept{objective function} $g(\vect w)$. When the objective is minimized in a learning problem, it is often called a \textbf{loss} or \textbf{cost function}. An optimizer is commonly denoted by $\vect w^\star$.
+
+\subsection{Global and local optima}
+A point $\vect w^\star$ is a global minimizer when
+\begin{equation}
+  g(\vect w^\star)\le g(\vect w)\qquad\text{for every admissible }\vect w,
+  \label{eq:global-minimum}
+\end{equation}
+and a global maximizer when the inequality is reversed. Minimization and maximization are directly related:
+\[
+\operatorname*{arg\,max}_{\vect w} g(\vect w)
+=
+\operatorname*{arg\,min}_{\vect w}[-g(\vect w)].
+\]
+
+A \textbf{local minimum} is smaller than or equal to the function values in a neighborhood of the point, but need not be the smallest value over the entire domain. Nonconvex objectives can therefore contain several local minima and maxima in addition to a global optimum.
+
+\academicfigure[0.66\textwidth]{opt_quadratic_min.png}{The strictly convex quadratic shown has a unique global minimum. The highlighted point marks the minimizer of the objective.}
+
+\subsection{Zero-order and first-order conditions}
+A zero-order definition compares objective values directly, as in \cref{eq:global-minimum}. First-order conditions use derivatives. For a differentiable scalar function $g(w)$, every differentiable local optimum in the interior of the domain must satisfy
+\begin{equation*}
+  \frac{d}{dw}g(w^\star)=0.
+\end{equation*}
+In $d$ dimensions the corresponding stationary-point condition is
+\begin{equation*}
+  \nabla g(\vect w^\star)=\vect 0,
+  \qquad
+  \nabla g(\vect w)=
+  \begin{bmatrix}
+  \partial g/\partial w_1\\
+  \partial g/\partial w_2\\
+  \vdots\\
+  \partial g/\partial w_d
+  \end{bmatrix}.
+\end{equation*}
+
+\begin{importantbox}[title={Stationarity is necessary, not sufficient}]
+At an interior point of a differentiable objective, a zero gradient identifies a \emph{stationary point}. It can be a minimum, a maximum, a saddle point, or a degenerate stationary point. For example, $g(w)=w^3$ satisfies $g'(0)=0$, yet $w=0$ is neither a local minimum nor a local maximum. Additional information is needed to classify stationary points. Second-order information (the second derivative in one dimension or the Hessian in several dimensions) can help with this classification, although the optimization development below focuses mainly on first-order methods.
+\end{importantbox}
+
+In simple problems, the stationary equations can sometimes be solved analytically in closed form. For more complicated objectives, a closed-form solution may be unavailable or algebraically impractical, which motivates iterative procedures such as gradient descent.
+
+\academicfigure[0.76\textwidth]{opt_stationary_tangent.png}{At a differentiable minimum, the first-order Taylor approximation is flat: a horizontal tangent in one dimension and a horizontal tangent hyperplane in higher dimensions.}
+
+\section{Local Linear Approximation and the Gradient}
+\label{s:locallin}
+For a differentiable function $g:\R^d\to\R$, the first-order Taylor approximation around $\vect w^{(0)}$ is
+\begin{equation*}
+  h(\vect w)
+  =g(\vect w^{(0)})+\nabla g(\vect w^{(0)})^\top(\vect w-\vect w^{(0)}).
+\end{equation*}
+Equivalently, $h(\vect w)=a+\vect b^\top\vect w$, where
+\[
+\vect b=\nabla g(\vect w^{(0)}),
+\qquad
+ a=g(\vect w^{(0)})-\nabla g(\vect w^{(0)})^\top\vect w^{(0)}.
+\]
+The vector $\vect b$ determines the orientation of the tangent hyperplane; the scalar $a$ shifts it so that it touches $g$ at $\vect w^{(0)}$.
+
+\academicfigure[0.80\textwidth]{opt_taylor_hyperplane.png}{First-order Taylor approximation in one and two input dimensions. The tangent line or hyperplane matches the function locally at the expansion point.}
+
+\subsection{Directions of steepest ascent and descent}
+Consider a linear function $h(\vect w)=a+\vect b^\top\vect w$ with $\vect b\neq\vect 0$ and a unit direction $\vect d$, $\|\vect d\|_2=1$. With respect to the Euclidean norm, moving one unit from $\vect w^{(0)}$ changes the linear model by
+\[
+ h(\vect w^{(0)}+\vect d)
+ =a+\vect b^\top\vect w^{(0)}+\vect b^\top\vect d.
+\]
+Only $\vect b^\top\vect d$ depends on the direction. Since
+\[
+\vect b^\top\vect d=\|\vect b\|_2\|\vect d\|_2\cos\theta
+=\|\vect b\|_2\cos\theta,
+\]
+the largest increase occurs when $\theta=0$ and the largest decrease when $\theta=\pi$:
+\begin{equation*}
+ \vect d_{\mathrm{asc}}=\frac{\vect b}{\|\vect b\|_2},
+ \qquad
+ \vect d_{\mathrm{desc}}=-\frac{\vect b}{\|\vect b\|_2}.
+\end{equation*}
+Applying this result to the local linear approximation, $\vect b=\nabla g(\vect w^{(0)})$. Whenever $\nabla g(\vect w^{(0)})\neq\vect 0$, the normalized gradient gives the direction of steepest local ascent under the Euclidean norm, and its negative gives steepest local descent. At regular points, the gradient is normal to the corresponding smooth level curve or level surface.
+
+\academicfigure[0.77\textwidth]{opt_hyperplane_directions.png}{Ascent and descent directions for a linear function in one dimension and for a hyperplane in multiple dimensions.}
+
+\begin{keybox}[title=Gradient --- Geometric Meaning]
+At a point $\vect w^{(0)}$ with nonzero gradient, $\nabla g(\vect w^{(0)})$ combines three pieces of local information: its direction gives steepest ascent under the Euclidean norm, its negative gives steepest descent, and its norm measures the first-order rate of increase in that steepest direction.
+\end{keybox}
+
+\section{Computing Derivatives}
+Analytical differentiation can become cumbersome for deeply nested functions. A centered finite-difference approximation estimates a one-dimensional derivative at $w^0$ using a small $\varepsilon>0$:
+\begin{equation*}
+ \left.\frac{dg}{dw}\right|_{w^0}
+ \approx
+ \frac{g(w^0+\varepsilon)-g(w^0-\varepsilon)}{2\varepsilon}.
+\end{equation*}
+This is a numerical approximation, whereas automatic differentiation computes derivatives by systematically applying differentiation rules to the operations that define the function.
+
+Two essential rules are
+\begin{align*}
+ \frac{d}{dw}f(g(w)) &= f'(g(w))\,g'(w), &&\text{(chain rule)}\\
+ \frac{d}{dw}[f(w)g(w)] &= f'(w)g(w)+f(w)g'(w). &&\text{(product rule)}
+\end{align*}
+
+\subsection{Computation graphs}
+A computation graph decomposes a function into elementary operations. Consider
+\begin{equation*}
+ g(w)=\tanh(w)\cos(w)+\log(w),\qquad w>0,
+\end{equation*}
+where $\log$ is the natural logarithm. The domain restriction ensures real-valued output. One convenient decomposition is
+\[
+ a=\tanh(w),\qquad b=\cos(w),\qquad c=\log(w),\qquad d=ab,\qquad e=d+c=g(w).
+\]
+Each node is a function of its parent nodes, and evaluation proceeds from the input toward the final output.
+
+\begin{figure}[htbp]
+\centering\adgraphdiagram
+\caption{Computation graph for $g(w)=\tanh(w)\cos(w)+\log(w)$ on $w>0$. At $w=1.5$, the natural-logarithm branch gives $c\approx0.4055$, and the final value is $g(w)\approx0.4695$. Values are rounded only for display.}
+\end{figure}
+
+\subsection{Forward-mode automatic differentiation}
+Forward mode propagates both function values and derivatives from the input toward the output. Starting from $dw/dw=1$,
+\[
+ \frac{da}{dw}=1-\tanh^2(w),\qquad
+ \frac{db}{dw}=-\sin(w),\qquad
+ \frac{dc}{dw}=\frac{1}{w}.
+\]
+For $d=ab$, the product rule gives
+\[
+ \frac{dd}{dw}
+ =\frac{da}{dw}b+a\frac{db}{dw}
+ =(1-\tanh^2 w)\cos w-\tanh w\sin w,
+\]
+and therefore
+\begin{equation*}
+ \frac{dg}{dw}
+ =(1-\tanh^2 w)\cos w-\tanh w\sin w+\frac{1}{w}.
+\end{equation*}
+Forward mode is direct and exact up to floating-point arithmetic. More generally, one forward sweep propagates derivative information for one chosen input/tangent direction (a Jacobian--vector product). For a scalar-valued function of many independent inputs, constructing the entire gradient by forward mode generally requires one seed direction per input, so its cost grows with the input dimension.
+
+\subsection{Reverse mode and backpropagation}
+Reverse mode first evaluates the graph forward, then propagates derivative information backward from the scalar output toward the inputs. Along each path, local derivatives are multiplied by the chain rule; contributions from multiple child paths are summed.
+
+For the two-input quadratic
+\[
+ g(w_1,w_2)=w_1^2+w_2^2,
+\]
+reverse accumulation recovers
+\[
+ \nabla g(w_1,w_2)=
+ \begin{bmatrix}2w_1\\2w_2\end{bmatrix}.
+\]
+
+\academicfigure[0.88\textwidth]{opt_reverse_mode.png}{Reverse-mode differentiation on a two-input quadratic computation graph. Local derivatives are accumulated backward to obtain the gradient with respect to the inputs.}
+
+Reverse mode is particularly efficient for the common machine-learning setting of many parameters and one scalar loss: after the forward evaluation, one reverse sweep can accumulate the full gradient with respect to all inputs/parameters. It is the foundation of backpropagation and automatic-gradient systems used in modern deep-learning frameworks. Its main memory cost is storing intermediate values for the backward sweep; checkpointing can trade recomputation for storage.
+
+\section{Gradient Descent}
+\label{s:gd}
+Gradient descent iteratively updates the parameters in the negative-gradient direction:
+\begin{resultbox}[title=Gradient descent update]
+\begin{equation}
+ \vect w^{(k)}
+ =\vect w^{(k-1)}-\alpha\nabla g\!\left(\vect w^{(k-1)}\right),
+ \label{eq:gradient-descent}
+\end{equation}
+\end{resultbox}
+where $\alpha>0$ is the \concept{step size} or \concept{learning rate}. When the gradient is nonzero, $-\nabla g$ is the steepest first-order descent direction under the Euclidean norm. A finite update decreases the objective only when the step size is appropriate for the local geometry and regularity of $g$.
+
+\academicfigure[0.76\textwidth]{opt_gd_path.png}{Gradient descent viewed through successive local tangent approximations. Each iterate moves in the negative-gradient direction before recomputing the local model.}
+
+\subsection{Convex and nonconvex objectives}
+\begin{definitionbox}[title=Convex function]
+A function $g$ on a convex domain is \concept{convex} if
+\[
+ g(t\vect u+(1-t)\vect v)\le t\,g(\vect u)+(1-t)\,g(\vect v)
+\]
+for all $\vect u,\vect v$ in the domain and all $t\in[0,1]$. A twice continuously differentiable function on an open convex domain is convex if and only if its Hessian is positive semidefinite everywhere.
+\end{definitionbox}
+For a convex function, every local minimum is also a global minimum. For nonconvex objectives, different initializations can converge to different local minima or stall near stationary points. Consequently, both the initialization $\vect w^{(0)}$ and the step size $\alpha$ can materially affect the optimization trajectory.
+
+\academicfigure[0.88\textwidth]{opt_nonconvex_gd.png}{Gradient descent on a nonconvex one-dimensional objective from two different initializations. The trajectories can converge to different minima.}
+\academicfigure[0.72\textwidth]{opt_convex_gd.png}{Gradient descent on a convex quadratic objective. The iterates move smoothly toward the unique global minimum.}
+
+\begin{examplebox}[title=One step on a quadratic (supplement)]
+Let $g(w)=(w-3)^2$, so $g'(w)=2(w-3)$. From $w^{(0)}=0$ with $\alpha=0.4$: $w^{(1)}=0-0.4(-6)=2.4$ and $g$ falls from $9$ to $0.36$. With $\alpha=1.1$ the step gives $w^{(1)}=6.6$ and $g=12.96$: the update overshoots and the objective increases.
+\end{examplebox}
+
+\subsection{Choosing the step size}
+The step size controls how far each update moves. A value that is too small produces slow progress; a value that is too large can overshoot the minimum and may even diverge. Illustrative schedules include a fixed step size, such as $\alpha=10^{-m}$, and a diminishing schedule such as $\alpha_k=1/k$ for $k\ge1$. Whether a schedule converges depends on properties of the objective and on the step-size assumptions; no single schedule is universally convergent.
+
+\academicfigure[0.90\textwidth]{opt_step_sizes.png}{Effect of the step size on gradient descent for a quadratic objective: a small step converges slowly, a moderate step converges efficiently, and an excessively large step diverges.}
+
+For the nonsmooth objective $g(w)=|w|$, the illustrated subgradient update with a fixed step oscillates around the minimizer, while the illustrated diminishing schedule progressively reduces the oscillation toward zero.
+
+\academicfigure[0.84\textwidth]{opt_fixed_diminishing.png}{Fixed and diminishing step-length strategies for $g(w)=|w|$. The cost-history plot reveals persistent oscillation for the fixed step and convergence for the diminishing schedule.}
+
+\subsection{Cost-function history plots}
+A cost-history plot displays $g(\vect w^{(k)})$ against iteration $k$. Such plots are useful for diagnosing divergence, oscillation, stagnation, and poorly chosen hyperparameters when the parameter space itself cannot be visualized directly. A useful trajectory need not decrease monotonically at every iteration; oscillatory behavior can still reach a lower final objective value.
+
+\academicfigure[0.90\textwidth]{opt_cost_histories.png}{Three optimization trajectories on the same nonconvex objective and their cost histories. Different step sizes produce slow, locally trapped, or strongly oscillatory behavior.}
+
+\subsection{Stopping criteria}
+Gradient descent is typically terminated when progress becomes negligible. Common criteria include
+\begin{align*}
+ \|\nabla g(\vect w^{(k-1)})\|_2 &\le \varepsilon_g,\\
+ \|\vect w^{(k)}-\vect w^{(k-1)}\|_2 &\le \varepsilon_w,\\
+ \left|g(\vect w^{(k)})-g(\vect w^{(k-1)})\right| &\le \varepsilon_f,
+\end{align*}
+or a prescribed maximum number of iterations. Optional normalizations by the parameter dimension merely rescale the corresponding tolerance and should be stated explicitly when used. Near a stationary point, $\nabla g\approx\vect 0$, so the update in \cref{eq:gradient-descent} becomes very small.
+
+\subsection{Weaknesses of vanilla gradient descent}
+Two characteristic difficulties are associated with gradient direction and magnitude:
+\begin{itemize}
+  \item \textbf{Zig-zagging.} In a narrow elongated valley, gradients are nearly perpendicular to closely spaced contours, so successive steps alternate across the valley and convergence slows.
+  \item \textbf{Slow crawling.} Near minima or saddle-type stationary regions, the gradient norm can become very small, producing tiny updates even when a better region exists elsewhere.
+\end{itemize}
+
+\academicfigure[0.80\textwidth]{opt_zigzag.png}{Increasing anisotropy in a quadratic objective produces progressively stronger zig-zagging under gradient descent.}
+\academicfigure[0.60\textwidth]{opt_slow_crawl.png}{Small gradients cause slow progress near stationary regions; on a nonconvex objective, an iterate can effectively stall before reaching the best minimum.}
+
+
+\subsection{Constrained gradient updates for PCA}
+Let $X\in\R^{n\times d}$ contain mean-centered observations as rows, and let $C\in\R^{d\times K}$ contain orthonormal directions, $C^\top C=I_K$. The variance-maximization objective is
+\[
+ \underset{C^\top C=I_K}{\operatorname{maximize}}\;
+ \frac{1}{n}\operatorname{tr}(C^\top X^\top X C)
+ =\operatorname{tr}(C^\top\Sigma C),\qquad \Sigma=\frac{1}{n}X^\top X.
+\]
+A Euclidean ascent step, absorbing $2/n$ into the step size, is
+\[
+ C^{(k+1/2)}=C^{(k)}+\alpha X^\top X C^{(k)},
+\]
+followed by re-orthonormalizing the columns, for example using a thin QR factorization, to obtain $C^{(k+1)}$.
+
+The equivalent reconstruction objective uses the row-wise reconstruction $XCC^\top$:
+\[
+ L(C)=\|XCC^\top-X\|_F^2,\qquad E(C)=XCC^\top-X.
+\]
+Because $C$ appears twice, its unrestricted Euclidean gradient has two terms:
+\begin{equation}
+ \nabla_C L(C)=2X^\top E(C)C+2E(C)^\top XC.
+ \label{eq:pca-general-gradient}
+\end{equation}
+On the constraint set, $E(C)C=X(CC^\top-I_d)C=0$. Consequently, \cref{eq:pca-general-gradient} simplifies to
+\[
+ \nabla_C L(C)=2E(C)^\top XC
+ =-2(I_d-CC^\top)X^\top XC.
+\]
+This simplification evaluates the unrestricted gradient at an orthonormal $C$; it is not an identity for arbitrary $C$. Here $C^\top\nabla_C L=0$, so the displayed gradient is also tangent to the orthonormality constraint. A finite step still requires re-orthonormalization. Part~\ref{part:pca} derives the principal subspace as the constrained optimum.
+
+\begin{takeawaybox}
+\begin{itemize}
+  \item First-order stationary points satisfy $\nabla g(\vect w)=\vect 0$, but stationarity alone does not classify the point.
+  \item At regular points, the gradient is normal to level sets. For a nonzero gradient and the Euclidean norm, it gives steepest first-order ascent; $-\nabla g$ gives steepest descent.
+  \item Computation graphs organize complex functions into elementary operations and make automatic differentiation systematic.
+  \item Forward mode propagates derivatives from inputs to outputs; reverse mode propagates sensitivities from a scalar output back to many inputs.
+  \item Gradient descent depends critically on step size, initialization, objective geometry, and stopping criteria.
+\end{itemize}
+\end{takeawaybox}
+
+% ============================================================
+% PART IV
+% ============================================================
+\partopening[PCA and dimensionality reduction]{Principal Component Analysis and Dimensionality Reduction}
+\label{part:pca}
+
+\section{Linear Transformations and Projection}
+For $\vect x\in\R^d$ and $A\in\R^{r\times d}$, the matrix-vector product
+\[
+ \vect y=A\vect x\in\R^r
+\]
+defines a linear transformation. Different matrix structures have different geometric effects: diagonal matrices scale coordinate axes; square orthonormal matrices rotate or reflect without changing Euclidean lengths; off-diagonal structure can shear; and rank-deficient maps can collapse data into a lower-dimensional subspace.
+
+\begin{formulabox}
+In PCA, $X\in\R^{n\times d}$ stores mean-centered samples as rows. The matrix $C\in\R^{d\times K}$ contains $K$ retained directions, $C^\top C=I_K$, and $\vect z_i=C^\top\vect x_i\in\R^K$ is the score vector for observation $i$. The complete score matrix is $XC\in\R^{n\times K}$ and its reconstruction is $XCC^\top\in\R^{n\times d}$.
+\end{formulabox}
+
+For an orthonormal-column matrix $C\in\R^{d\times K}$, $C^\top C=I_K$. Encoding a point and decoding it are
+\begin{equation*}
+ \vect w_i=C^\top\vect x_i,
+ \qquad
+ C\vect w_i=CC^\top\vect x_i.
+\end{equation*}
+If $C$ is a complete $d\times d$ orthonormal basis, $CC^\top\vect x_i=\vect x_i$. If $C\in\R^{d\times K}$ with $K<d$, the decoded vector is the orthogonal projection onto the $K$-dimensional subspace and generally differs from the original point.
+
+\section{From a Fixed Basis to a Learned Basis}
+Projection determines the best coordinates for a given subspace. The next step is to learn that subspace from data. With a fixed basis $C$, the encoding weights minimize the reconstruction error
+\[
+ h(\vect w_i)=\|C\vect w_i-\vect x_i\|_2^2.
+\]
+Principal Component Analysis (PCA) extends this idea by learning the spanning directions themselves. The joint linear encoding-decoding objective can be written as
+\begin{equation*}
+ g(\vect w_1,\ldots,\vect w_n,C)
+ =\frac{1}{n}\sum_{i=1}^{n}\|C\vect w_i-\vect x_i\|_2^2.
+\end{equation*}
+For an orthonormal $C$, the optimal encoding is $\vect w_i=C^\top\vect x_i$, yielding
+\begin{equation*}
+ g(C)=\frac{1}{n}\sum_{i=1}^{n}
+ \|CC^\top\vect x_i-\vect x_i\|_2^2.
+\end{equation*}
+This is a linear autoencoder viewpoint: $C^\top$ encodes each sample and $C$ decodes it back into the original space.
+
+\subsection{Reconstruction error and variance}
+For one mean-centered sample and orthonormal $C$,
+\begin{align*}
+ \|CC^\top\vect x_i-\vect x_i\|_2^2
+ &=\vect x_i^\top C C^\top C C^\top\vect x_i
+   -2\vect x_i^\top CC^\top\vect x_i
+   +\vect x_i^\top\vect x_i\\
+ &=-\|C^\top\vect x_i\|_2^2+\|\vect x_i\|_2^2.
+\end{align*}
+Because $\|\vect x_i\|_2^2$ does not depend on $C$, minimizing reconstruction error is equivalent to maximizing the squared norm of the projected coordinates.
+
+If $C=[\vect c_1\ \cdots\ \vect c_K]$, then
+\[
+ \|C^\top\vect x_i\|_2^2
+ =\sum_{j=1}^{K}(\vect c_j^\top\vect x_i)^2.
+\]
+Thus learning an orthonormal basis for the retained $K$-dimensional subspace is equivalent to maximizing projected variance along $K$ mutually orthogonal directions.
+In matrix form, with $\Sigma=X^\top X/n$,
+\[
+ \frac{1}{n}\|XCC^\top-X\|_F^2
+ =\operatorname{tr}(\Sigma)-\operatorname{tr}(C^\top\Sigma C),
+ \qquad C^\top C=I_K.
+\]
+The first term is constant in $C$. This identity holds on the constraint set; differentiating its right-hand side as a function of unrestricted $C$ would give the gradient of a different ambient objective.
+
+\section{Covariance and the First Principal Component}
+\label{s:cov}
+For a unit vector $\vect c_1$, define
+\begin{equation*}
+ h(\vect c_1)
+ =\frac{1}{n}\sum_{i=1}^{n}(\vect c_1^\top\vect x_i)^2,
+ \qquad \|\vect c_1\|_2=1.
+\end{equation*}
+When the data are mean-centered, this quantity is the \textbf{empirical variance under the $1/n$ normalization} along direction $\vect c_1$.
+
+Stack the samples as
+\[
+ X=\begin{bmatrix}\vect x_1^\top\\\vect x_2^\top\\\vdots\\\vect x_n^\top\end{bmatrix}\in\R^{n\times d}.
+\]
+Then
+\begin{resultbox}[title=Variance as a Rayleigh quotient]
+\begin{equation}
+ h(\vect c_1)
+ =\frac{1}{n}\vect c_1^\top X^\top X\vect c_1
+ =\vect c_1^\top\Sigma\vect c_1,
+ \qquad
+ \Sigma=\frac{1}{n}X^\top X.
+ \label{eq:pca-covariance-rayleigh}
+\end{equation}
+\end{resultbox}
+The matrix $\Sigma$ is the empirical covariance matrix under the $1/n$ normalization. Its diagonal entries are empirical feature variances and its off-diagonal entries are empirical covariances between features. For $n>1$ i.i.d. observations with finite second moments, the factor $1/(n-1)$ applied after sample-mean centering gives the usual unbiased covariance estimator; changing between these two global normalizations rescales the eigenvalues but does not change the PCA eigenvector directions.
+
+\begin{remarkbox}[title=Feature scaling (supplement)]
+PCA depends on the units of the features: a feature measured on a much larger numerical scale can dominate the first component. When units are not comparable, standardize each centered feature to unit variance before PCA, which amounts to diagonalizing the correlation matrix. Fit the means and standard deviations on training data only.
+\end{remarkbox}
+
+\begin{figure}[htbp]
+\centering
+\pcadirectionsdiagram
+\caption{Geometric interpretation of a covariance matrix: orthogonal eigenvectors define the principal axes of an elongated data cloud, while the associated eigenvalues quantify spread along those axes.}
+\end{figure}
+
+\section{Eigenvalues, Eigenvectors, and Principal Components}
+\label{s:eig}
+Because $\Sigma$ is real and symmetric, it admits an orthonormal eigendecomposition
+\begin{equation*}
+ \Sigma\vect v_i=\lambda_i\vect v_i,
+ \qquad
+ \Sigma=V\Lambda V^\top,
+ \qquad
+ V^\top V=I.
+\end{equation*}
+For a covariance matrix, the eigenvalues are real and nonnegative. Ordering them as
+\[
+ \lambda_1\ge\lambda_2\ge\cdots\ge\lambda_d\ge0,
+\]
+the Rayleigh-quotient objective in \cref{eq:pca-covariance-rayleigh} is maximized by any unit eigenvector associated with the largest eigenvalue. Choosing one such vector as $\vect c_1=\vect v_1$ gives a \concept{first principal-component direction}, and $\lambda_1$ is the empirical variance captured along that direction.
+
+If an eigenvalue is repeated, individual eigenvectors inside its eigenspace are not unique. Changing the orthonormal basis preserves that full eigenspace. If the retention cutoff splits a group of equal eigenvalues, the optimal retained subspace itself need not be unique, although the captured variance is unchanged.
+
+The second direction maximizes
+\[
+ h(\vect c_2)=\vect c_2^\top\Sigma\vect c_2
+\]
+subject to $\|\vect c_2\|_2=1$ and $\vect c_1^\top\vect c_2=0$. Its solution is $\vect c_2=\vect v_2$. Repeating this construction gives the ordered principal directions.
+
+For a $K$-dimensional representation, PCA selects
+\begin{equation*}
+ C_K=[\vect v_1\ \vect v_2\ \cdots\ \vect v_K],
+\end{equation*}
+so that encoding and reconstruction become
+\begin{resultbox}[title=PCA encoding and reconstruction]
+\begin{equation}
+ \vect z_i=C_K^\top\vect x_i,
+ \qquad
+ \hat{\vect x}_i=C_K\vect z_i=C_KC_K^\top\vect x_i.
+ \label{eq:pca-reconstruction}
+\end{equation}
+\end{resultbox}
+
+\begin{figure}[htbp]
+\centering\pcapipelinediagram
+\caption{PCA with one retained direction: a two-dimensional observation is encoded to the scalar $z_i=\vect v_1^\top\vect x_i$, then decoded to its orthogonal projection $\hat{\vect x}_i=\vect v_1z_i$ on the principal line.}
+\end{figure}
+
+\begin{keybox}[title=PCA --- Core Equivalence]
+For mean-centered data, minimizing linear reconstruction error over an orthonormal $K$-dimensional basis is equivalent to maximizing the variance captured by the projected coordinates. The global solution is given by the top $K$ eigenvectors of the covariance matrix.
+\end{keybox}
+
+\subsection{Singular Value Decomposition and PCA (syllabus supplement)}\label{s:svd}
+The course syllabus slide lists SVD, but the supplied lecture set contains no dedicated SVD lecture. This short supplement states the link needed to compute PCA; it is not represented as a reconstruction of missing lecture slides. For a centered data matrix $X\in\R^{n\times d}$ of rank $r=\operatorname{rank}(X)\le\min(n,d)$, its thin singular value decomposition retains only the $r$ positive singular values:
+\[
+X=U_r S_r V_r^\top,
+\qquad U_r^\top U_r=I_r,\quad V_r^\top V_r=I_r,
+\]
+where $U_r\in\R^{n\times r}$ and $V_r\in\R^{d\times r}$ have orthonormal columns and $S_r=\operatorname{diag}(s_1,\ldots,s_r)$ with $s_1\ge\cdots\ge s_r>0$. The right singular vectors $\vect v_j$ are directions in feature space; left singular vectors describe the corresponding normalized patterns across observations.
+
+Under the $1/n$ empirical covariance convention used here,
+\[
+\Sigma=\frac1nX^\top X=V_r\operatorname{diag}(s_1^2/n,\ldots,s_r^2/n)V_r^\top.
+\]
+Thus the PCA directions are the columns of $V_r$ and the associated variances are $s_j^2/n$. Choose an integer $K$ with $0\le K\le r$; $K=0$ gives the zero reconstruction, while positive $K$ retains the leading directions. The observation scores are $XV_K=U_KS_K$, and the rank-$K$ reconstruction is $X_K=U_KS_KV_K^\top=XV_KV_K^\top$. By the Eckart--Young theorem, this is a minimum-Frobenius-error rank-$K$ approximation, with squared error $\|X-X_K\|_F^2=\sum_{j=K+1}^{r}s_j^2$. If $r<d$, the feature covariance has $d-r$ zero eigenvalues and is singular; its full matrix condition number is infinite. On the nonzero singular subspace, $\kappa_2(X)=s_1/s_r$; when $X$ has full column rank, forming $X^\top X$ squares this condition number, $\kappa_2(X^\top X)=\kappa_2(X)^2$. If the covariance uses $1/(n-1)$ instead, the eigenvalues rescale by $n/(n-1)$ but the directions remain the same. A direct SVD avoids explicitly forming the Gram matrix and is usually more numerically reliable, especially for ill-conditioned or rank-deficient data. The ordinary condition number is not finite when $X$ is rank deficient; a truncated/pseudoinverse calculation must state its tolerance for deciding numerical rank.
+
+\begin{examplebox}[title={Centered data: SVD, variance, and rank-one reconstruction}]
+Let $X$ have columns $x_1=(\sqrt2,-\sqrt2,0)^\top$ and $x_2=(1/\sqrt6,1/\sqrt6,-2/\sqrt6)^\top$. Both columns have mean zero, are orthogonal, and have squared norms 4 and 1. Therefore $V=I_2$, singular values are $(2,1)$, and $\Sigma=X^\top X/3=\operatorname{diag}(4/3,1/3)$. Retaining one component keeps $4/5=80\%$ of total variance. The discarded rank-one direction has squared reconstruction error $1$, equal to $s_2^2$; the retained score vector is $x_1$ and the reconstruction is $[x_1\;0]$.
+\end{examplebox}
+\lecturesource{Syllabus topic: \textit{00.pdf}, slide 14. The detailed SVD derivation above is a supplementary linear-algebra explanation; no supplied lecture deck develops it explicitly.}
+
+\section{Dimensionality Reduction and Unsupervised Representation Learning}
+\label{s:dimred}
+PCA is unsupervised: no target labels are required. It learns orthogonal directions that explain the strongest correlations and variability in the input distribution. Keeping only $K<d$ principal components maps the data into a lower-dimensional representation while retaining as much variance as possible within a linear subspace.
+
+The transformed coordinates are uncorrelated with respect to the empirical covariance model, and the representation can expose redundancy and dominant directions of variation. In downstream workflows, these coordinates can be used as engineered features or as a compressed representation of the original data.
+
+A common summary of retained information is the \concept{explained-variance ratio}. For the first $K$ principal directions,
+\begin{equation}
+ \operatorname{EVR}(K)
+ =\frac{\sum_{i=1}^{K}\lambda_i}{\sum_{i=1}^{d}\lambda_i},
+ \qquad
+ \operatorname{EVR}(1)=\frac{\lambda_1}{\sum_{i=1}^{d}\lambda_i}.
+ \label{eq:pca-evr}
+\end{equation}
+This ratio requires positive total variance. If all centered observations are zero, the ratio is undefined and there is no nonzero variance to retain.
+
+\subsection{A compact PCA exercise}
+\label{sec:pca-exercise}
+\begin{examplebox}[title=Exercise]
+Consider the two-dimensional samples
+\[
+ \vect x_1=\begin{bmatrix}2\\1\end{bmatrix},\qquad
+ \vect x_2=\begin{bmatrix}0\\0\end{bmatrix},\qquad
+ \vect x_3=\begin{bmatrix}1\\-1\end{bmatrix}.
+\]
+Let $\bar{\vect x}=\frac{1}{3}\sum_{i=1}^{3}\vect x_i$ and denote the centered samples by $\tilde{\vect x}_i=\vect x_i-\bar{\vect x}$. Compute, in order: the sample mean and the centered samples; the empirical covariance matrix $\Sigma=\frac{1}{3}\sum_{i=1}^{3}\tilde{\vect x}_i\tilde{\vect x}_i^\top$; the eigenvalues and eigenvectors of $\Sigma$; the first and second principal directions; the one-dimensional principal-component scores; the one-dimensional reconstructions and their mean-squared reconstruction error; the explained-variance ratio of the first component; and the interpretation of the sign of the off-diagonal covariance entry.
+\end{examplebox}
+
+\subsection{Worked solution: from raw samples to reconstruction}
+\textbf{1. Center the observations.} The sample mean and centered data matrix are
+\[
+ \bar{\vect x}=\begin{bmatrix}1\\0\end{bmatrix},\qquad
+ X_c=\begin{bmatrix}
+  (\vect x_1-\bar{\vect x})^\top\\
+  (\vect x_2-\bar{\vect x})^\top\\
+  (\vect x_3-\bar{\vect x})^\top
+ \end{bmatrix}
+ =\begin{bmatrix}1&1\\-1&0\\0&-1\end{bmatrix}.
+\]
+Each feature column sums to zero. Here the subscript $c$ explicitly distinguishes centered data from the raw observations in the exercise.
+
+\textbf{2. Compute covariance.} Under the $1/n=1/3$ convention,
+\[
+ \Sigma=\frac{1}{3}X_c^\top X_c
+ =\frac{1}{3}\begin{bmatrix}2&1\\1&2\end{bmatrix}.
+\]
+Both features have variance $2/3$. Their positive covariance $1/3$ means that deviations from their means tend to have the same sign.
+
+\textbf{3. Find the principal directions.} The characteristic equation is
+\[
+ \det(\Sigma-\lambda I_2)
+ =\left(\frac{2}{3}-\lambda\right)^2-\frac{1}{9}=0.
+\]
+Its ordered eigenpairs are
+\[
+ \lambda_1=1,\quad \vect v_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},
+ \qquad
+ \lambda_2=\frac13,\quad \vect v_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix}.
+\]
+The directions are orthonormal. Reversing either eigenvector's sign reverses its scores but leaves reconstructions unchanged.
+
+\textbf{4. Encode with one component.} Retain $C_1=\vect v_1$. The score matrix is a single column:
+\[
+ \vect z=X_c\vect v_1
+ =\begin{bmatrix}\sqrt2\\-1/\sqrt2\\-1/\sqrt2\end{bmatrix}.
+\]
+These are coordinates along the principal line, not predictions of a target label.
+
+\begin{examplebox}[title=5. Decode and restore the original mean]
+The centered reconstructions are
+\[
+ \widehat X_c=\vect z\vect v_1^\top
+ =\begin{bmatrix}1&1\\-1/2&-1/2\\-1/2&-1/2\end{bmatrix}.
+\]
+Adding the mean to every reconstructed row gives reconstructions in the original feature coordinates:
+\[
+ \hat{\vect x}_1=\begin{bmatrix}2\\1\end{bmatrix},\qquad
+ \hat{\vect x}_2=\begin{bmatrix}1/2\\-1/2\end{bmatrix},\qquad
+ \hat{\vect x}_3=\begin{bmatrix}1/2\\-1/2\end{bmatrix}.
+\]
+The first observation lies on the retained principal line, so it is reconstructed exactly. The other two project onto the same point because they have the same first-component score.
+\end{examplebox}
+
+\textbf{6. Check reconstruction error and retained variance.} The squared Euclidean errors per observation are $0$, $1/2$, and $1/2$. Hence
+\begin{resultbox}[title=PCA exercise: two consistency checks]
+\[
+ \frac{1}{3}\|X_c-\widehat X_c\|_F^2=\frac13=\lambda_2,
+ \qquad
+ \operatorname{EVR}(1)=\frac{1}{1+1/3}=\frac34=75\%.
+\]
+Average squared reconstruction error equals the discarded variance, and the retained component explains 75\% of total variance. If error is averaged over all six scalar entries instead of three observations, it is $1/6$; the normalization must be stated.
+\end{resultbox}
+
+\section{Linear Structure, Manifolds, and Charts}
+Linear dimensionality reduction works well when high-dimensional data lie close to a low-dimensional \emph{linear} subspace. More general datasets may instead lie near a curved low-dimensional structure.
+
+A $K$-dimensional \concept{manifold} is a Hausdorff, second-countable topological space that locally resembles $\R^K$. A \concept{chart} is a homeomorphism $\phi:U\to V\subset\R^K$, where $U$ is open in the manifold and $V$ is open in $\R^K$. Its inverse is a local parameterization. A smooth manifold has charts whose transition maps are smooth.
+
+For example, on the open upper semicircle
+\[
+ U=\{(x,y)\in\R^2:x^2+y^2=1,\ y>0\},
+\]
+the map $\phi(x,y)=x$ is one-to-one onto $(-1,1)$, with inverse parameterization
+\[
+ \phi^{-1}(t)=\bigl(t,\sqrt{1-t^2}\bigr),\qquad t\in(-1,1).
+\]
+The restriction to a local/open arc is essential: a single coordinate such as $x$ is not globally one-to-one on the entire circle.
+
+\begin{figure}[htbp]
+\centering
+\manifolddiagram
+\caption{Local chart on the upper semicircle: $\phi$ maps a curved one-dimensional region to the Euclidean interval $(-1,1)$, while $\phi^{-1}$ parameterizes the arc.}
+\end{figure}
+
+\begin{takeawaybox}
+\begin{itemize}
+  \item PCA learns orthonormal principal directions; the retained vectors form a basis of the selected principal subspace (and a full basis of the ambient space only when $K=d$).
+  \item For mean-centered data, reconstruction-error minimization is equivalent to variance maximization.
+  \item The covariance eigenvectors give principal directions and the eigenvalues quantify variance along those directions.
+  \item Retaining only the leading $K$ eigenvectors gives a $K$-dimensional linear representation and an orthogonal reconstruction $C_KC_K^\top\vect x$.
+  \item PCA is a linear method; curved low-dimensional structure motivates the broader language of manifolds and local charts.
+\end{itemize}
+\end{takeawaybox}
+
+
+% ============================================================
+% PART V -- LINEAR MODELS AND EVALUATION
+% ============================================================
+\partopening[Linear models and evaluation]{Linear Models, Generalization, and Evaluation}
+
+\section{Function Approximation and Risk Minimization}
+Supervised learning can be viewed as function approximation: from input--output examples, an algorithm chooses a predictor from a \concept{hypothesis space} $\mathcal F$. The unknown relationship need not belong to this family, and observations can contain noise. Two design choices are therefore central: which functions are allowed, and which loss measures the quality of their predictions. The aim is to predict accurately on new observations, rather than merely reproduce the training labels.
+
+\begin{formulabox}
+In this part, $Z=((\vect x_i,y_i))_{i=1}^n$ denotes $n$ i.i.d. observations, and $\vect x_i\in\R^d$ contains $d$ original input features. We add an intercept coordinate by defining $\tilde{\vect x}_i=(1,\vect x_i^\top)^\top\in\R^{d+1}$, with parameters $\vect\beta=(\beta_0,\ldots,\beta_d)^\top$. To preserve the convention $X\in\R^{n\times d}$ for original features, write $\widetilde X=[\vect 1\ X]\in\R^{n\times(d+1)}$ for the augmented design matrix; row $i$ is $\tilde{\vect x}_i^\top$.
+\end{formulabox}
+
+For a loss $\ell(f(\vect x),y)$, the \concept{population risk} and its sample approximation, the \concept{empirical risk}, are
+\begin{align*}
+ R(f)&=\E_{(\vect x,y)\sim P_{XY}}[\ell(f(\vect x),y)],\\
+ \widehat R_Z(f)&=\frac{1}{n}\sum_{i=1}^n\ell(f(\vect x_i),y_i).
+\end{align*}
+Since $P_{XY}$ is unknown, empirical risk minimization (ERM) chooses
+\[
+ \hat f\in\underset{f\in\mathcal F}{\operatorname{arg\,min}}\;\widehat R_Z(f).
+\]
+A low training risk is useful only when the fitted predictor also has low population risk. Model capacity, sample size, regularization, and the evaluation procedure all affect this generalization.
+
+\section{Ordinary Least-Squares Regression}
+\label{s:ols}
+\subsection{Model, residuals, and squared loss}
+An affine predictor is conventionally called a linear regression model:
+\begin{equation*}
+ f_{\vect\beta}(\vect x)=\beta_0+\sum_{j=1}^d\beta_jx_j
+ =\vect\beta^\top\tilde{\vect x}.
+\end{equation*}
+The intercept $\beta_0$ captures a constant offset. With targets $\vect y=(y_1,\ldots,y_n)^\top$, predictions are $\hat{\vect y}=\widetilde X\vect\beta$ and residuals are $r_i=y_i-\hat y_i$. The squared objective is unchanged by this sign convention. Ordinary least squares (OLS) minimizes the mean squared error:
+\begin{resultbox}[title=Least-squares objective]
+\begin{equation}
+ J(\vect\beta)=\frac{1}{n}\sum_{i=1}^n
+ (\vect\beta^\top\tilde{\vect x}_i-y_i)^2
+ =\frac{1}{n}\|\widetilde X\vect\beta-\vect y\|_2^2.
+ \label{eq:lm-mse}
+\end{equation}
+\end{resultbox}
+Squaring prevents positive and negative residuals from canceling and gives large errors more weight. It also makes the fit sensitive to extreme target values. Multiplying this objective by a positive constant, such as $1/2$, changes its gradient scale but not its minimizers.
+
+\subsection{Derivatives and gradient updates}
+Differentiating with respect to coefficient $\beta_j$, including $j=0$ with $\tilde x_{i0}=1$, gives
+\begin{align}
+ \frac{\partial J}{\partial\beta_j}
+ &=\frac{2}{n}\sum_{i=1}^n
+ (\vect\beta^\top\tilde{\vect x}_i-y_i)\tilde x_{ij}, \notag
+\\
+ \nabla J(\vect\beta)&=\frac{2}{n}\widetilde X^\top(\widetilde X\vect\beta-\vect y).
+ \label{eq:lm-gradient}
+\end{align}
+Thus a batch gradient-descent step is
+\begin{equation*}
+ \vect\beta^{(k+1)}=\vect\beta^{(k)}
+ -\alpha\frac{2}{n}\widetilde X^\top(\widetilde X\vect\beta^{(k)}-\vect y).
+\end{equation*}
+For one input feature, this adds a multiple of the mean residual to the intercept and a multiple of the mean residual times input to the slope. All coordinates are updated from the same current parameter vector.
+
+The Hessian is $\nabla^2J=2\widetilde X^\top \widetilde X/n$, a positive semidefinite matrix. Hence OLS is convex, and every stationary point is a global minimizer. For nonzero $\widetilde X$, a constant learning rate $0<\alpha<2/L$, where $L=2\lambda_{\max}(\widetilde X^\top \widetilde X)/n$, gives convergence of the parameter iterates to a minimizer. Poorly scaled features can make convergence slow; scaling should be learned from training data.
+
+\begin{table}[htbp]
+\centering
+\caption{Gradient estimators for squared-error regression.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}YY@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Method} & \textbf{Examples per update} & \textbf{Main tradeoff}\\
+\midrule
+Batch GD & All $n$ training examples & Exact empirical gradient; expensive per update on large datasets\\
+Stochastic GD & One randomly sampled example & Cheap updates with high gradient noise\\
+Mini-batch GD & A random subset $B$ & Efficient vectorization with less noise than single-example updates\\
+\bottomrule
+\end{tabularx}
+\end{table}
+For a uniformly sampled batch $B$, the estimator
+\[
+ \vect g_B(\vect\beta)=\frac{2}{|B|}\sum_{i\in B}
+ (\vect\beta^\top\tilde{\vect x}_i-y_i)\tilde{\vect x}_i
+\]
+is unbiased for the full gradient. With a fixed step size, noisy methods can fluctuate near a minimizer; reducing the step size can improve convergence. Noise may help in nonconvex problems, but OLS has no nonglobal local minima to escape.
+
+\subsection{Normal equations and the geometry of the solution}
+Setting \cref{eq:lm-gradient} to zero yields the \concept{normal equations}:
+\begin{equation}
+ \widetilde X^\top \widetilde X\hat{\vect\beta}=\widetilde X^\top\vect y.
+ \label{eq:lm-normal-equations}
+\end{equation}
+When $\widetilde X$ has full column rank, $\widetilde X^\top \widetilde X$ is invertible and the unique solution is
+\begin{equation}
+ \hat{\vect\beta}=(\widetilde X^\top \widetilde X)^{-1}\widetilde X^\top\vect y.
+ \label{eq:lm-ols-solution}
+\end{equation}
+The fitted vector $\widetilde X\hat{\vect\beta}$ is the orthogonal projection of $\vect y$ onto the column space of $\widetilde X$: the residual is orthogonal to every column because $\widetilde X^\top(\widetilde X\hat{\vect\beta}-\vect y)=\vect0$.
+
+Full column rank requires $n\ge d+1$ and no exact linear dependence among the columns. If rank is deficient, coefficient minimizers are nonunique, but the fitted vector is still unique. The Moore--Penrose pseudoinverse gives the minimum-norm minimizer $\hat{\vect\beta}=\widetilde X^+\vect y$.
+
+\begin{importantbox}[title={Closed form, convexity, and numerical computation}]
+The normal equations arise from the quadratic least-squares objective; convexity alone does not guarantee a closed-form solution. Forming $\widetilde X^\top \widetilde X$ costs approximately $O(n(d+1)^2)$ and a dense factorization costs $O((d+1)^3)$. In computation, solve a linear system or use QR/SVD rather than explicitly forming an inverse. Nearly dependent features make normal-equation calculations particularly sensitive to numerical error.
+\end{importantbox}
+
+\begin{examplebox}[title=A small regression fit]
+For $(x_i,y_i)=(0,1),(1,2),(2,2)$,
+\[
+ \widetilde X=\begin{bmatrix}1&0\\1&1\\1&2\end{bmatrix},\qquad
+ \widetilde X^\top \widetilde X=\begin{bmatrix}3&3\\3&5\end{bmatrix},\qquad
+ \widetilde X^\top\vect y=\begin{bmatrix}5\\6\end{bmatrix}.
+\]
+The normal equations give $\hat\beta_0=7/6$ and $\hat\beta_1=1/2$. Predictions are $7/6,5/3,13/6$, and the training MSE is $1/18$. The line balances residuals instead of passing through every observation.
+\end{examplebox}
+
+\subsection{Regression evaluation metrics}
+On an evaluation set of $m$ observations, let $e_i=\hat y_i-y_i$ and $\bar y=m^{-1}\sum_i y_i$.
+\begin{align*}
+ \operatorname{MSE}&=\frac{1}{m}\sum_i e_i^2,
+ &\operatorname{RMSE}&=\sqrt{\frac{1}{m}\sum_i e_i^2},\\
+ \operatorname{MAE}&=\frac{1}{m}\sum_i|e_i|,
+ &\operatorname{MRE}&=\frac{1}{m}\sum_i\frac{|e_i|}{|y_i|},\\
+ R^2&=1-\frac{\sum_i(y_i-\hat y_i)^2}{\sum_i(y_i-\bar y)^2}.
+\end{align*}
+RMSE and MAE have the target's units, while MSE has squared units. Here MRE means \emph{mean absolute relative error}; multiplying it by $100\%$ gives MAPE. It is undefined for zero targets and can be dominated by targets near zero. $R^2=1$ indicates perfect predictions; $R^2=0$ matches the evaluation-set mean baseline, and negative values are possible. $R^2$ is undefined when all evaluation targets are identical. For all four error measures, smaller is better; for $R^2$, larger is better.
+
+\section{Feature Maps and Model Capacity}
+\subsection{Linear parameters, nonlinear input relationships}
+A feature map $\vect\phi:\R^d\to\R^q$ changes the representation before applying a linear predictor. In this model, redefine the parameter vector as $\vect\beta\in\R^q$:
+\begin{equation*}
+ f_{\vect\beta}(\vect x)=\vect\beta^\top\vect\phi(\vect x).
+\end{equation*}
+For a scalar input, $\vect\phi(x)=(1,x,x^2)^\top$ gives quadratic regression. For two inputs, a quadratic expansion is
+\[
+ \vect\phi(\vect x)=(1,x_1,x_2,x_1^2,x_1x_2,x_2^2)^\top.
+\]
+The interaction $x_1x_2$ allows the effect of one input to depend on the other. The predictor can be nonlinear in its original inputs while remaining linear in its fitted coefficients, so the same least-squares machinery applies using the feature matrix $\Phi\in\R^{n\times q}$ with row $i$ equal to $\vect\phi(\vect x_i)^\top$.
+
+\subsection{Underfitting and overfitting}
+\concept{Capacity} describes the complexity of relationships a model family can represent. A low-capacity family may \concept{underfit}, producing large errors on both training and new data. A highly flexible family may \concept{overfit}, producing small training error but larger error on new data because it fits incidental noise.
+
+For nested polynomial families, the minimum training MSE cannot increase as degree grows, but held-out error need not decrease. Feature choice therefore encodes assumptions about the relationship and must be evaluated on data outside the fit. Increasing the number of features also increases data and computation requirements; there is no universal sample-count formula that guarantees generalization for every distribution and model family.
+
+\begin{figure}[htbp]
+\centering
+\capacitydiagram
+\caption{The same noisy observations fitted with polynomial degrees 1, 3, and 10. Points are observations, the dashed gray curve is the generating function, and the solid burgundy curve is the fitted model. The degree-1 fit misses the curved trend; degree 3 captures it; degree 10 interpolates all observations but oscillates between them. This illustrates capacity, rather than a universal rule that a particular degree is best.}
+\end{figure}
+
+\section{Maximum Likelihood and Probabilistic Prediction}
+\label{s:mle}
+\subsection{Likelihood and negative log-likelihood}
+Instead of specifying only a predictor, specify a conditional probability model $p_{\vect\beta}(y\mid\vect x)$. For independent observations, its conditional likelihood and negative log-likelihood (NLL) are
+\begin{align*}
+ \mathcal L(\vect\beta;Z)&=\prod_{i=1}^n p_{\vect\beta}(y_i\mid\vect x_i),\\
+ \operatorname{NLL}(\vect\beta;Z)&=-\sum_{i=1}^n\log p_{\vect\beta}(y_i\mid\vect x_i).
+\end{align*}
+Maximum likelihood estimation maximizes $\mathcal L$, equivalently minimizes NLL. Logs turn a product of small values into a sum and simplify differentiation. Dividing NLL by $n$ preserves the optimum; the scaling must be accounted for when adding regularization.
+
+\subsection{Gaussian noise recovers least squares}
+Conditioning on the observed inputs (or treating the design as fixed), assume the response is linear in the conditional mean and the residuals are independent of the inputs, independent across observations, zero-mean, Gaussian, and homoscedastic with a common fixed variance $\sigma^2>0$. Thus
+\[
+ y_i=\vect\beta^\top\tilde{\vect x}_i+\varepsilon_i,
+ \qquad \varepsilon_i\overset{\iid}{\sim}\mathcal N(0,\sigma^2),
+\]
+The conditional likelihood under these assumptions gives
+\begin{equation*}
+ \operatorname{NLL}(\vect\beta;Z)
+ =\frac{n}{2}\log(2\pi\sigma^2)
+ +\frac{1}{2\sigma^2}\sum_{i=1}^n
+ (y_i-\vect\beta^\top\tilde{\vect x}_i)^2.
+\end{equation*}
+The first term is constant in $\vect\beta$, so Gaussian maximum likelihood gives the OLS coefficients. The conditional Gaussian's mean and mode both equal $\vect\beta^\top\tilde{\vect x}$, recovering the regression prediction. Thus choosing a loss can be understood as choosing a probabilistic observation model: squared error corresponds to Gaussian noise, while classification requires a distribution over discrete labels.
+
+\section{Binary Logistic Regression}
+\label{s:logit}
+\subsection{Scores, probabilities, and the decision boundary}
+For $y\in\{0,1\}$, let $\vect w=(\beta_1,\ldots,\beta_d)^\top$ and define the score $s(\vect x)=\beta_0+\vect w^\top\vect x=\vect\beta^\top\tilde{\vect x}$. Normalizing the symmetric exponential weights gives
+\begin{equation*}
+ p_{\vect\beta}(Y=1\mid\vect x)
+ =\frac{e^{s/2}}{e^{-s/2}+e^{s/2}}
+ =\frac{1}{1+e^{-s}}=\sigma(s),
+ \qquad p_{\vect\beta}(Y=0\mid\vect x)=1-\sigma(s).
+\end{equation*}
+The sigmoid maps a real score to $(0,1)$, with $\sigma(0)=1/2$ and derivative $\sigma'(s)=\sigma(s)(1-\sigma(s))$. The score is the log-odds:
+\[
+ \log\frac{p_{\vect\beta}(Y=1\mid\vect x)}{p_{\vect\beta}(Y=0\mid\vect x)}=s(\vect x).
+\]
+With threshold $1/2$, the prediction is $\hat y=\mathbb{1}\{s(\vect x)\ge0\}$. For $\vect w\ne\vect0$, the boundary $\beta_0+\vect w^\top\vect x=0$ is an affine hyperplane with normal $\vect w$, and signed Euclidean distance is $s(\vect x)/\|\vect w\|_2$. It passes through the origin only when $\beta_0=0$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.76\textwidth,height=5.2cm,xmin=-6,xmax=6,ymin=0,ymax=1,
+ xlabel={Score $s=\vect\beta^\top\tilde{\vect x}$},ylabel={$\sigma(s)$},
+ axis lines=left,ytick={0,0.5,1},xtick={-6,-3,0,3,6},grid=major,
+ grid style={MidGray!15},tick label style={font=\small},label style={font=\small}]
+\addplot[draw=MidGray,dashed,domain=-6:6] {0.5};
+\addplot[draw=Sapienza,very thick,domain=-6:6,samples=101] {1/(1+exp(-x))};
+\end{axis}
+\end{tikzpicture}
+\caption{The sigmoid turns a linear score into a binary-class probability. A score of zero corresponds to the usual probability threshold of one half.}
+\end{figure}
+
+A threshold $\tau\in(0,1)$ instead predicts class 1 when $s\ge\log(\tau/(1-\tau))$. Changing the threshold changes the balance between false positives and false negatives. In an energy interpretation $p\propto e^{-E}$, the above weights correspond to $E_0=s/2$ and $E_1=-s/2$: increasing $s$ lowers the energy and increases the probability of class 1.
+
+\subsection{Bernoulli likelihood and binary cross-entropy}
+Writing $p_i=\sigma(\vect\beta^\top\tilde{\vect x}_i)$, the Bernoulli model is $p_{\vect\beta}(y_i\mid\vect x_i)=p_i^{y_i}(1-p_i)^{1-y_i}$. Its average NLL is the \concept{binary cross-entropy}:
+\begin{resultbox}[title=Binary cross-entropy]
+\begin{equation}
+ J_{\mathrm{log}}(\vect\beta)
+ =-\frac{1}{n}\sum_{i=1}^n\bigl[y_i\log p_i+(1-y_i)\log(1-p_i)\bigr].
+ \label{eq:lm-binary-ce}
+\end{equation}
+\end{resultbox}
+For $y_i=1$, the individual loss is $-\log p_i$; for $y_i=0$, it is $-\log(1-p_i)$. Confident wrong predictions receive arbitrarily large penalties. The loss tends to zero as the probability of the true class tends to one.
+
+\subsection{Gradient and optimization}
+For one observation, use $\partial p_i/\partial\vect\beta=p_i(1-p_i)\tilde{\vect x}_i$:
+\[
+ \nabla_{\vect\beta}\ell_i
+ =\left(-\frac{y_i}{p_i}+\frac{1-y_i}{1-p_i}\right)
+ p_i(1-p_i)\tilde{\vect x}_i
+ =(p_i-y_i)\tilde{\vect x}_i.
+\]
+Consequently,
+\begin{equation}
+ \nabla J_{\mathrm{log}}(\vect\beta)=\frac{1}{n}\widetilde X^\top(\vect p-\vect y),
+ \qquad
+ \vect\beta^{(k+1)}=\vect\beta^{(k)}-\alpha\nabla J_{\mathrm{log}}(\vect\beta^{(k)}).
+ \label{eq:lm-logistic-gradient}
+\end{equation}
+This resembles the OLS update, with probabilities replacing linear predictions. The Hessian $\widetilde X^\top W \widetilde X/n$, where $W_{ii}=p_i(1-p_i)$, is positive semidefinite, so the objective is convex, but there is generally no closed-form coefficient solution. For strictly separable data, unregularized maximum likelihood may have no finite maximizer: coefficients can grow without bound while loss approaches zero.
+
+For stable computation, express the individual loss as $\log(1+e^{s_i})-y_is_i$ and evaluate its first term as $\max(0,s_i)+\log(1+e^{-|s_i|})$.
+
+\section{Multiclass Logistic Regression and Softmax}
+\label{s:softmax}
+For $G$ classes, give class $g$ a coefficient vector $\vect\beta_g$ and score $s_g=\vect\beta_g^\top\tilde{\vect x}$. The \concept{softmax} model is
+\begin{equation}
+\begin{aligned}
+ p_g(\vect x)=p(Y=g\mid\vect x)
+ &=\frac{e^{s_g}}{\sum_{j=1}^G e^{s_j}},\\
+ \hat y&\in\underset{g\in\{1,\ldots,G\}}{\operatorname{arg\,max}}\;p_g(\vect x)
+ =\underset{g\in\{1,\ldots,G\}}{\operatorname{arg\,max}}\;s_g.
+\end{aligned}
+ \label{eq:lm-softmax}
+\end{equation}
+The probabilities are positive and sum to one. Ties in prediction can be resolved by a fixed rule. Adding the same scalar to every score leaves them unchanged, so the unconstrained parameterization is redundant. One can fix a reference class's coefficient vector to zero. With two classes, $p_1=\sigma(s_1-s_2)$, recovering binary logistic regression.
+
+Using one-hot targets $y_{ig}=\mathbb{1}\{y_i=g\}$, the average categorical NLL, or \concept{multiclass cross-entropy}, is
+\begin{align*}
+ J_{\mathrm{softmax}}&=-\frac{1}{n}\sum_{i=1}^n\sum_{g=1}^G y_{ig}\log p_g(\vect x_i)
+ =\frac{1}{n}\sum_{i=1}^n\left[\log\sum_{g=1}^G e^{s_{ig}}-s_{i,y_i}\right],
+ \\
+ \nabla_{\vect\beta_g}J_{\mathrm{softmax}}
+ &=\frac{1}{n}\sum_{i=1}^n\bigl(p_g(\vect x_i)-y_{ig}\bigr)\tilde{\vect x}_i.
+\end{align*}
+Only the true class contributes to each example's target-weighted log-probability. Each observation contributes the probability error $p_g(\vect x_i)-y_{ig}$ to its coefficient gradient; an update shared across observations need not improve every individual prediction. Numerically, compute softmax using $e^{s_g-a}/\sum_j e^{s_j-a}$ with $a=\max_j s_j$ to avoid overflow; compute cross-entropy through the corresponding log-sum-exp expression.
+
+\section{Bias, Variance, and Expected Prediction Error}
+\label{s:bv}
+\subsection{Repeated training sets}
+Imagine drawing many independent training sets $Z$ from the same distribution and fitting a predictor $\hat f_Z$ to each. At a fixed input $\vect x$, \concept{bias} measures the discrepancy between the average fitted prediction and the true conditional mean $f(\vect x)=\E[Y\mid\vect x]$. \concept{Variance} measures how much the fitted prediction changes across training sets.
+
+Consider $f(x)=x+2$ with noise uniform on $[-1,1]$ and repeated training sets of six observations. A constant model has limited ability to reproduce the trend, while a high-degree polynomial can change greatly with the sampled noise. A suitably chosen linear model can capture the relationship with less fluctuation. Here the noise variance is $1/3$.
+
+\subsection{Deriving the squared-error decomposition}
+Let a fresh test response satisfy $Y=f(\vect x)+\varepsilon$, with conditional mean-zero noise, variance $\sigma^2(\vect x)$, and noise independent of the training set. Define $\bar f(\vect x)=\E_Z[\hat f_Z(\vect x)]$. Then
+\[
+ Y-\hat f_Z(\vect x)
+ =\bigl(f(\vect x)-\bar f(\vect x)\bigr)
+ +\bigl(\bar f(\vect x)-\hat f_Z(\vect x)\bigr)+\varepsilon.
+\]
+Squaring and averaging gives
+\begin{resultbox}[title=Expected squared prediction error]
+\begin{equation}
+\begin{split}
+ \E_{Z,\varepsilon}\!\left[(Y-\hat f_Z(\vect x))^2\mid\vect x\right]
+ ={}&\underbrace{(\bar f(\vect x)-f(\vect x))^2}_{\text{squared bias}}\\
+ &+\underbrace{\E_Z[(\hat f_Z(\vect x)-\bar f(\vect x))^2]}_{\text{variance}}
+ +\underbrace{\sigma^2(\vect x)}_{\text{irreducible noise}}.
+\end{split}
+\label{eq:lm-bias-variance}
+\end{equation}
+\end{resultbox}
+The bias--variance cross term vanishes because $f-\bar f$ is fixed at this input and $\E_Z[\bar f-\hat f_Z]=0$. The noise cross terms vanish because fresh test noise has zero conditional mean and is independent of training. Averaging \cref{eq:lm-bias-variance} over test inputs gives the population squared-error decomposition.
+
+Increasing capacity often decreases bias and increases variance, while more training data often reduces variance. These are useful tendencies, not universal monotonic laws. The decomposition concerns expected squared error over repeated training sets; it is not a decomposition of a single observed training error, and its terms are squared bias, variance, and noise.
+
+\section{Regularization: Ridge and Lasso}
+\label{s:ridge}
+\subsection{Penalizing complexity}
+Regularization expresses a preference among predictors by adding a coefficient penalty:
+\begin{equation*}
+ J_\lambda(\vect\beta)=\widehat R_Z(f_{\vect\beta})+\lambda\mathcal R(\vect\beta),
+ \qquad \lambda\ge0.
+\end{equation*}
+The hyperparameter $\lambda$ is selected outside the coefficient-fitting procedure. Larger values emphasize the penalty, typically shrinking coefficients and reducing variance at the cost of increased bias. The intercept is usually excluded from this penalty. Feature scaling matters because penalties act on coefficient magnitudes; standardize using training-set statistics and reuse those statistics on held-out data.
+
+\subsection{Ridge regression and a Gaussian prior}
+With the mean-squared-error convention in \cref{eq:lm-mse}, ridge regression minimizes
+\begin{equation}
+ J_{\mathrm{ridge}}(\vect\beta)=\frac{1}{n}\|\widetilde X\vect\beta-\vect y\|_2^2
+ +\lambda\sum_{j=1}^d\beta_j^2.
+ \label{eq:lm-ridge}
+\end{equation}
+Let $D=\operatorname{diag}(0,1,\ldots,1)$ so that the intercept is unpenalized. Differentiation gives
+\begin{resultbox}[title=Ridge normal equations]
+\begin{equation}
+ (\widetilde X^\top \widetilde X+n\lambda D)\hat{\vect\beta}_\lambda=\widetilde X^\top\vect y.
+ \label{eq:lm-ridge-solution}
+\end{equation}
+\end{resultbox}
+For $\lambda>0$ and at least one observation, this system is positive definite with the intercept column of ones: every nonzero slope vector incurs a positive penalty, while a pure nonzero intercept gives nonzero fitted values. Ridge therefore gives unique coefficients even with dependent features. The factor $n\lambda$ follows from using \emph{mean} squared error; a sum-of-squares objective would use $\lambda$ instead.
+
+Ridge also has a probabilistic interpretation. Under Gaussian observation noise and independent Gaussian priors $\beta_j\sim\mathcal N(0,\tau^2)$ on the slopes, maximum a posteriori (MAP) estimation minimizes Gaussian NLL plus $\sum_{j=1}^d\beta_j^2/(2\tau^2)$. Rescaling to \cref{eq:lm-ridge} gives $\lambda=\sigma^2/(n\tau^2)$, with a flat prior on the intercept.
+
+\subsection{Lasso and sparsity}
+Lasso replaces the squared penalty by an absolute-value penalty:
+\begin{equation}
+ J_{\mathrm{lasso}}(\vect\beta)=\frac{1}{n}\|\widetilde X\vect\beta-\vect y\|_2^2
+ +\lambda\sum_{j=1}^d|\beta_j|.
+ \label{eq:lm-lasso}
+\end{equation}
+Its corner at zero allows some fitted coefficients to be exactly zero, yielding a sparse model and implicit feature selection. Ridge usually shrinks coefficients without setting them exactly to zero. The lasso objective is convex but nondifferentiable at zero, so optimization uses methods such as coordinate descent or proximal updates rather than an ordinary derivative everywhere. An independent Laplace prior on slopes gives the corresponding MAP interpretation.
+
+\begin{figure}[htbp]
+\centering
+\regularizationdiagram
+\caption{Constraint geometry for two slope coefficients. Pale regions represent an $L_2$ ball (ridge) and an $L_1$ ball (lasso); burgundy circles are contours of an illustrative squared-error loss centered at the unregularized optimum. The filled point is where the smallest attainable contour touches the constraint. The lasso diamond has corners on the coordinate axes, making an exactly zero coefficient possible. The correspondence between a constraint radius and a penalty strength depends on the problem.}
+\end{figure}
+
+\section{Model Selection and Honest Evaluation}
+\subsection{Training, validation, and test sets}
+A large gap between low training loss and higher held-out loss suggests overfitting. Compare \emph{average} losses when the sets have different sizes. Repeatedly choosing hyperparameters using test results adapts the procedure to that test set and makes its reported performance optimistic.
+
+\begin{enumerate}
+ \item \textbf{Split the data.} Use training data for fitting, validation data for selecting hyperparameters and feature maps, and test data for final evaluation. A 60/20/20 split is an illustration, not a requirement.
+ \item \textbf{Fit candidates on training data.} For each candidate, learn preprocessing and coefficients using only the training set.
+ \item \textbf{Select on validation data.} Compare a suitable metric and choose settings such as polynomial degree, $\lambda$, or a classification threshold.
+ \item \textbf{Fit the selected procedure.} Optionally refit on the combined training and validation data with the selected settings fixed, including refitting preprocessing on this combined set.
+ \item \textbf{Evaluate once on test data.} Report the selected metric on the untouched test set.
+\end{enumerate}
+Random shuffling is appropriate for ordinary i.i.d. data; class-stratified splits can preserve class proportions. Temporal observations need chronological splits, and grouped observations need group-aware splits to avoid leakage between related samples.
+
+\subsection{Early stopping (supplement)}
+For iterative training, monitor the validation loss after each epoch, keep the parameters with the lowest value seen, and stop when it has not improved for a chosen number of epochs (the \concept{patience}). The number of epochs is then a hyperparameter selected on validation data, so the test set must play no part in it.
+
+\subsection{k-fold cross-validation}
+Keep the final test set aside. Divide the remaining development data into $k$ folds. For each hyperparameter candidate, train on $k-1$ folds and validate on the remaining fold, rotating until each fold has been used for validation. Average the validation scores, select the candidate, and refit on all development data before the final test.
+
+\begin{importantbox}[title=Prevent data leakage]
+Fit scaling, imputation, feature selection, and PCA using only each fold's training portion. Apply the fitted transformations to that fold's validation portion. Learning preprocessing from all observations before cross-validation leaks information into validation and can inflate the score.
+\end{importantbox}
+Larger $k$ uses more observations in each fit but costs more computation; leave-one-out uses one held-out observation per fold. Increasing $k$ does not guarantee a uniformly more accurate model-selection estimate. Nested cross-validation separates inner hyperparameter tuning from outer performance estimation when a single held-out test set is impractical.
+
+\section{Classification Metrics and Decision Thresholds}
+\label{s:metrics}
+\subsection{The confusion matrix}
+For binary classification, identify the positive class explicitly. Rows below are actual labels and columns are predicted labels.
+\begin{table}[htbp]
+\centering
+\caption{Binary confusion matrix. False positives are false alarms; false negatives are missed positives.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\rowcolor{Sapienza!9}
+ & \textbf{Predicted negative} & \textbf{Predicted positive}\\
+\midrule
+\textbf{Actual negative} & True negative (TN) & False positive (FP)\\
+\textbf{Actual positive} & False negative (FN) & True positive (TP)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accuracy, precision, recall, specificity, and F1}
+\begin{align*}
+ \operatorname{Accuracy}&=\frac{\mathrm{TP}+\mathrm{TN}}{\mathrm{TP}+\mathrm{TN}+\mathrm{FP}+\mathrm{FN}},\\
+ \operatorname{Precision}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},
+ &\operatorname{Recall}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\\
+ \operatorname{Specificity}&=\frac{\mathrm{TN}}{\mathrm{TN}+\mathrm{FP}},
+ &\operatorname{FPR}&=\frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{TN}},\\
+ F_1&=\frac{2\,\operatorname{Precision}\,\operatorname{Recall}}
+ {\operatorname{Precision}+\operatorname{Recall}}
+ =\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
+\end{align*}
+Recall is also sensitivity or the true positive rate (TPR), and specificity is the true negative rate; $\operatorname{FPR}=1-\operatorname{Specificity}$. \concept{Precision} asks how many predicted positives are correct, while \concept{recall} asks how many actual positives are found. $F_1$ is their harmonic mean and does not count true negatives. Fractions with zero denominators require an explicitly stated reporting convention.
+
+\begin{examplebox}[title=Why accuracy can hide failure]
+If only one of 100 observations is positive, predicting every observation as negative gives $\mathrm{TN}=99$, $\mathrm{FN}=1$, and 99\% accuracy, but zero recall. Precision is undefined because no positive predictions were made. For a second example, $\mathrm{TP}=30$, $\mathrm{FP}=10$, $\mathrm{FN}=20$, and $\mathrm{TN}=40$ give accuracy $0.70$, precision $0.75$, recall $0.60$, specificity $0.80$, and $F_1=2/3$.
+\end{examplebox}
+Choose metrics according to the relative costs of missed positives and false alarms and the class balance. For multiclass tasks, report per-class metrics and specify averaging: macro averages give classes equal weight, while micro averages pool counts across classes.
+
+\subsection{ROC curves and area under the curve}
+A receiver operating characteristic (ROC) curve varies the score threshold and plots TPR vertically against FPR horizontally. Lowering the threshold generally identifies more positives and creates more false alarms. A perfect ranking permits the point $(0,1)$; a random ranking has expected AUC $0.5$.
+
+\concept{ROC AUC} summarizes ranking performance across thresholds. It equals the probability that a randomly chosen positive receives a higher score than a randomly chosen negative, counting ties as one half. AUC $1$ means perfect separation of the evaluated classes. AUC below $0.5$ can indicate reversed ranking; there is no universal AUC cutoff that makes a model useful for every task. AUC does not assess probability calibration or choose an operating threshold. With severe class imbalance, precision--recall curves also help reveal the precision achieved while recovering positives.
+
+\input{parts/analyst_cases.tex}
+\clearpage
+\begin{takeawaybox}
+\begin{itemize}
+ \item ERM fits a hypothesis family to observed loss; generalization concerns expected performance on new data.
+ \item OLS is a convex quadratic problem with normal equations; a unique coefficient solution requires full column rank.
+ \item Feature maps allow nonlinear input relationships while preserving linear dependence on coefficients.
+ \item Gaussian likelihood yields squared error; Bernoulli and categorical likelihoods yield logistic and softmax cross-entropy.
+ \item Expected squared prediction error separates into squared bias, variance, and irreducible noise under the stated assumptions.
+ \item Ridge shrinks coefficients and lasso can select a sparse set; validation or cross-validation selects their strength.
+ \item Keep the final test set independent of selection, and choose metrics that reflect class balance and error costs.
+\end{itemize}
+\end{takeawaybox}
+
+\begin{table}[htbp]
+\centering
+\caption{Losses and penalties at a glance. Average the observation losses over training examples, then add any coefficient penalty. Here $s_i=\vect\beta^\top\tilde{\vect x}_i$ and $r_i=y_i-s_i$ for linear regression; $s_{ig}$ is a multiclass score.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}p{0.40\textwidth}Y@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Model / method} & \textbf{Loss or penalty} & \textbf{What to remember}\\
+\midrule
+Least squares & $r_i^2$ & Squared residual; Gaussian likelihood interpretation\\
+Binary logistic & $\log(1+e^{s_i})-y_i s_i$ & Bernoulli negative log-likelihood\\
+Multiclass logistic & $\log\!\sum_g e^{s_{ig}}-s_{i,y_i}$ & Categorical negative log-likelihood\\
+Ridge penalty & $\lambda\sum_{j=1}^d\beta_j^2$ & Smooth shrinkage of slopes\\
+Lasso penalty & $\lambda\sum_{j=1}^d|\beta_j|$ & Can set slopes exactly to zero\\
+\bottomrule
+\end{tabularx}
+\end{table}
+The exponential expressions above state the mathematics; use the stable softplus and log-sum-exp evaluations described earlier when computing them. Choose the representation and regularization strength using validation data, then evaluate the selected procedure on the final test set.
+
+% ============================================================
+% PARTS VI–XI — MODULAR CONTINUATION
+% ============================================================
+\input{parts/part_vi.tex}
+\input{parts/part_vii.tex}
+\input{parts/part_viii.tex}
+\input{parts/part_ix.tex}
+\input{parts/part_x.tex}
+\input{parts/part_xi.tex}\input{parts/written.tex}
+
+\clearpage
+\Needspace{6\baselineskip}
+\section*{Quick Review and Terminology}
+\phantomsection
+\addcontentsline{toc}{part}{Review and Practice}\phantomsection
+\addcontentsline{toc}{section}{Quick Review and Terminology}
+\markboth{Quick review and terminology}{}
+\begin{table}[H]
+\centering
+\caption{Core concepts in machine learning, data representation, and linear algebra.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}Y@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Term} & \textbf{Meaning}\\
+\midrule
+Feature & Input property describing an observation\\
+Target / label & Output variable to be predicted; a label is an observed target entry\\
+One-hot encoding & $k$-dimensional binary representation with exactly one active coordinate\\
+i.i.d. & Independent and identically distributed sampling assumption\\
+Spanning set & Vectors whose linear combinations generate a space/subspace\\
+Basis & Linearly independent spanning set; minimal representation of a vector space\\
+Orthonormal basis & Basis vectors are mutually orthogonal and have unit norm\\
+Encoding & Coordinate vector $\vect w$ representing a point relative to chosen spanning vectors\\
+Decoding & Reconstruction $C\vect w$ in the original data space\\
+Projection & Closest representable point in a lower-dimensional subspace, illustrated by $CC^\top\vect x$ for an orthonormal subspace basis\\
+Supervised learning & Learning a mapping from labeled input/output examples\\
+Unsupervised learning & Learning structure from data without target labels\\
+Reinforcement learning & Learning a policy through state/action/reward interaction\\
+Gradient & Vector of partial derivatives; at nonzero gradient, its direction gives steepest local ascent under the Euclidean norm\\
+Automatic differentiation & Derivative evaluation by applying differentiation rules through a computation graph (exact up to floating-point arithmetic)\\
+Reverse mode / backpropagation & Backward accumulation of sensitivities from a scalar output toward many inputs\\
+Gradient descent & Iterative update $\vect w^{(k)}=\vect w^{(k-1)}-\alpha\nabla g(\vect w^{(k-1)})$\\
+Covariance matrix & Empirical matrix $\Sigma=\frac{1}{n}X^\top X$ describing variances and covariances of mean-centered data under the $1/n$ normalization\\
+Principal-component direction & Covariance eigenvector defining a direction of maximal remaining variance\\
+Principal-component score & Coordinate obtained by projecting a sample onto a principal direction, e.g.\ $z_j=\vect v_j^\top\vect x$\\
+PCA & Unsupervised linear dimensionality reduction using the leading covariance eigenvectors\\
+Explained variance & $\operatorname{EVR}(K)=\sum_{j=1}^K\lambda_j/\sum_{j=1}^d\lambda_j$, provided total variance is positive\\
+Local chart & Homeomorphism from an open manifold neighborhood to an open Euclidean set; its inverse parameterizes the neighborhood\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\begin{table}[H]
+\centering
+\caption{Core concepts in linear prediction, model selection, and evaluation.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}Y@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Term} & \textbf{Meaning}\\
+\midrule
+Hypothesis space & Family of candidate prediction functions\\
+Population / empirical risk & Expected loss under the data distribution / average observed loss\\
+Design matrix & Matrix with one observation per row and one input feature per column, including an intercept column when used\\
+OLS & Least-squares fitting of a model linear in its coefficients\\
+Feature map & Transformation of inputs before fitting, for example polynomial expansion\\
+Likelihood / NLL & Probability or density of observed targets as a function of parameters / its negative logarithm\\
+Logistic regression & Bernoulli model with a linear log-odds score\\
+Softmax & Normalized exponential scores defining multiclass probabilities\\
+Cross-entropy & Classification NLL written using binary or one-hot target indicators\\
+Bias / variance & Systematic error of the average fit / variation in predictions across training sets\\
+Ridge / lasso & Squared-coefficient / absolute-coefficient regularization\\
+Hyperparameter & Setting selected outside coefficient fitting, such as regularization strength\\
+Cross-validation & Repeated fitting and validation on complementary data folds\\
+Precision / recall & Fraction of predicted positives that are correct / fraction of actual positives found\\
+ROC AUC & Ranking performance summarized across binary classification thresholds\\
+Parametric / non-param. & Fixed-dimensional functional family / representation whose complexity can grow with data\\
+kNN & Predicts from labels or targets of the $k$ nearest stored examples\\
+Information gain & Parent impurity minus sample-weighted child impurity\\
+Bagging / boosting & Parallel fit to bootstrap samples / sequential fit that responds to the current ensemble\\
+Random Forest & Bagged trees with random feature candidates at each split\\
+Representation learning & Learning task-useful internal features from data\\
+Activation pattern & Set of hidden ReLU units active in a region of input space\\
+Mini-batch / epoch & Subset used for one parameter update / one pass through training observations\\
+AdamW & Adam-style adaptive update with separately applied parameter decay\\
+Receptive field & Input positions that can influence a particular output position\\
+Causal convolution & Convolution whose output at time $t$ uses no future input\\
+BPTT & Backpropagation through the unrolled recurrent computation over time\\
+Teacher forcing & Feeding the recorded previous token during autoregressive training\\
+Attention & Query-dependent weighted aggregation of value vectors using key scores\\
+KV cache & Stored past keys and values reused during autoregressive decoding\\
+Linear probe & Task-specific linear head fitted while the learned representation is frozen\\
+LoRA & Low-rank trainable update added to a frozen weight matrix\\
+Knowledge distillation & Training a student using a teacher's soft output distribution\\
+Domain shift & Difference between source and target input or label-generating distributions\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\input{parts/formula_reference.tex}
+\input{parts/exam_questions.tex}
+\input{parts/exam_answers.tex}
+
+
+\FloatBarrier
+\section*{References}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\markboth{References}{}
+\begin{enumerate}[label={[\arabic*]},itemsep=0.45em]
+  \item Deisenroth, Faisal, and Ong. \emph{Mathematics for Machine Learning}. Cambridge University Press, 2020.
+  \item Prince. \emph{Understanding Deep Learning}. MIT Press, 2023.
+  \item Watt, Borhani, and Katsaggelos. \emph{Machine Learning Refined}, Chapters 2, 3, and 8, and Appendix B.
+  \item Caron et al. \emph{Deep Clustering for Unsupervised Learning of Visual Features}. 2018.
+  \item 3Blue1Brown. \emph{Essence of Linear Algebra}, video series.
+  \item Indro Spinelli. \emph{Linear Models}. Foundations of Data Science, Sapienza University of Rome, 2026.
+  \item Goodfellow, Bengio, and Courville. \emph{Deep Learning}. MIT Press, 2016, Chapter 5.
+  \item Hastie, Tibshirani, and Friedman. \emph{The Elements of Statistical Learning}. 2nd ed., Springer, 2009, Chapters 3--4.
+  \item Bishop. \emph{Pattern Recognition and Machine Learning}. Springer, 2006, Chapters 3--4.
+  \item Spinelli. \emph{Trees and Ensembles}. Foundations of Data Science lecture slides, Sapienza University of Rome.
+  \item Spinelli. \emph{Shallow Neural Networks}. Foundations of Data Science lecture slides, Sapienza University of Rome.
+  \item Spinelli. \emph{Deep Neural Networks}. Foundations of Data Science lecture slides, Sapienza University of Rome.
+  \item Spinelli. \emph{Grid Architectures and Sequence Modeling}. Foundations of Data Science lecture slides, Sapienza University of Rome.
+  \item Spinelli. \emph{The Decoder-Only Transformer}. Foundations of Data Science lecture slides, Sapienza University of Rome.
+  \item Spinelli. \emph{Transfer Learning and Generalization}. Foundations of Data Science lecture slides, Sapienza University of Rome.
+  \item Isola, Phillip. \emph{Lecture 6: Transformers}. MIT 6.7960, Fall 2026. Cited in the supplied decoder-only Transformer lecture slides.
+  \item Karpathy, Andrej. \emph{MicroGPT source code}. Source attribution and execution instructions as cited in the supplied decoder-only Transformer lecture slides.
+  \item Serret, Michel Fabrice. \emph{Understanding Transformers and Attention Mechanisms}. Further reading cited in the supplied decoder-only Transformer lecture slides.
+  \item Jia et al. \emph{Visual Prompt Tuning}, Table 1. Citation as printed in the supplied Transfer Learning and Generalization lecture slides.
+  \item Isola. \emph{Generalization Theory}, pp. 5--7. Citation as printed in the supplied Transfer Learning and Generalization lecture slides.
+\end{enumerate}
+\end{document}
+
+
+
+

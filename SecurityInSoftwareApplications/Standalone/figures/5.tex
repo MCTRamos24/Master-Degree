@@ -1,0 +1,14 @@
+\node[tile=Term] (a) at (0,0) {Report title};
+\node[tile=Rule] (b0) at (4.4,1.1) {Text renderer};
+\node[tile=Work] (c0) at (9,1.1) {Encode as text};
+\draw[route] (a) -- (b0);
+\draw[route] (b0) -- (c0);
+\node[tile=Rule] (b1) at (4.4,0) {Query parameter};
+\node[tile=Work] (c1) at (9,0) {Bind the value};
+\draw[route] (a) -- (b1);
+\draw[route] (b1) -- (c1);
+\node[tile=Rule] (b2) at (4.4,-1.1) {Storage ID};
+\node[tile=Work] (c2) at (9,-1.1) {Authorize lookup};
+\draw[route] (a) -- (b2);
+\draw[route] (b2) -- (c2);
+

@@ -1,0 +1,158 @@
+\setcounter{secnumdepth}{0}
+\renewcommand{\openingquestion}{\label{read:\arabic{part}}%
+{\large\color{Work}\itshape\ifcase\value{part}\or
+Before choosing a model, ask what the prediction will change. A shop needs a forecast before it places an order. That deadline determines which facts are available, what the model should predict and how to judge its mistakes.
+\or
+A flower stays the same when we change the units used to describe it. Its coordinates change. This distinction between an object and its coordinates is the starting point for understanding a basis, a projection and eventually PCA.
+\or
+Imagine moving on a hillside in fog. You can feel the local slope but cannot see the whole valley. A gradient gives exactly that kind of information: it suggests a direction, but it does not tell you how far to go.
+\or
+Suppose two measurements of a flower tend to grow together. Recording both may tell us little more than recording a single measure of size. PCA asks which direction preserves the most variation when we shorten the description.
+\or
+A prediction, a probability and a decision answer different questions. Start with the quantity you want to estimate. The loss determines what a good prediction means; the cost of acting determines what to do with it.
+\or
+A straight line applies one rule everywhere. A tree asks a sequence of questions to find a local rule. A nearest-neighbor method lets the query itself decide which observations matter. Each approach makes different mistakes.
+\or
+Two classes may be impossible to separate with a line in the original coordinates. A hidden layer can change those coordinates. The key is to understand what a single nonlinear unit contributes before combining many of them.
+\or
+Depth lets a network build a representation in stages. It also lengthens the path along which a training signal must travel. Initialization, shortcuts and normalization all affect what survives that journey.
+\or
+An edge is still an edge when it moves across a photograph. A word, in contrast, can change meaning with its history. Grid and sequence models differ in which neighboring observations they allow to influence a prediction.
+\or
+To interpret a pronoun, a reader may look back to a noun several sentences away. Attention gives a model a way to look back selectively. The current token asks a question; earlier tokens supply possible evidence.
+\or
+Imagine a digit reader trained on dark ink and white paper. A new scanner reverses the contrast. Before retraining, ask what changed: the meaning of the digits, the way they were recorded, or both?\fi\par}\smallskip}
+\renewcommand{\lecturesource}[1]{}
+\newcommand{\readidea}[2]{\par\smallskip\noindent{\color{Work}\sffamily\bfseries #1.}\enspace #2\par\smallskip}
+\newcommand{\danger}[1]{\par\noindent{\color{Risk}\sffamily\bfseries Watch for this.}\enspace #1\par}
+\newcommand{\visual}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+{\sffamily\bfseries\color{Work}#1\par}\smallskip
+\centering\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small,
+ dot/.style={fill=Term,circle,inner sep=2pt},txt/.style={font=\small\sffamily,align=center},
+ cell/.style={txt,rounded corners=2pt,minimum height=8mm,fill=Term!9,text=Term,inner sep=5pt}]
+#2
+\end{tikzpicture}\par\smallskip
+\raggedright\small #3\par\end{minipage}\par\medskip}
+\newcommand{\bookmap}{\visual{\phantomsection\label{fig:map}What counts as feedback?}{
+\foreach \y/\a/\b/\c/\col in {2/Supervised/Example and label/Predict a target/Term,1/Unsupervised/Examples alone/Find structure/Rule,0/Reinforcement/Actions and rewards/Choose a policy/Work}{
+\node[txt,anchor=west,text=\col] at (0,\y){\textbf{\a}};
+\node[cell,minimum width=4cm,fill=\col!8,text=\col] at (5.6,\y){\b};
+\draw[->,thick,\col] (7.8,\y)--(9,\y);
+\node[txt,anchor=west] at (9.1,\y){\c};}
+}{The same image could teach a classifier its label, help a clustering method find similar images, or show an agent the state of a game. The learning signal changes.}}
+\newcommand{\bookmatrix}{\visual{\phantomsection\label{fig:matrix}From a flower to a row of data}{
+\foreach \j/\name in {0/Sepal length,1/Sepal width,2/Petal length,3/Petal width}{
+\node[txt,Term] at (2.2*\j,2.4){\name};
+\foreach \i in {0,1,2}{\node[minimum width=2.1cm,minimum height=6mm,fill=Term!6] at (2.2*\j,0.7*\i){};
+}}
+\fill[Work!17] (-1.05,.39) rectangle (7.65,1.01);
+\foreach \j/\v in {0/1,1/2,2/3,3/4}{\node[Work] at (2.2*\j,.7){$x_{i,\v}$};}
+\node[txt,anchor=east,Work] at (-1.2,.7){Flower $i$};
+\draw[->,Rule,thick] (7.85,.7)--(8.7,.7);
+\node[cell,fill=Rule!10,text=Rule] at (9.8,.7){Species $y_i$};
+\node[txt,Term] at (3.3,-.6){Feature matrix $X$};
+}{Read across for one observation and down for one measurement. The species is kept outside the feature matrix because it is the answer we want to predict.}}
+\newcommand{\bookslope}{\visual{\phantomsection\label{fig:slope}Why a downhill step can still increase the loss}{
+\foreach \x/\a/\name/\col in {0/-.8/Short step/Term,4.6/.25/Useful step/Work,9.2/1.65/Overshoot/Risk}{
+\begin{scope}[shift={(\x,0)}]
+\draw[MidGray!60,->] (-1.85,0)--(1.9,0);
+\draw[Rule,very thick,domain=-1.75:1.75,samples=42] plot (\x,{.68*\x*\x+.12});
+\fill[Term] (-1.25,1.1825) circle (2.4pt);
+\draw[->,\col,thick] (-1.25,1.1825)--(\a,{.68*\a*\a+.12});
+\fill[\col] (\a,{.68*\a*\a+.12}) circle (2.4pt);
+\node[txt,\col] at (0,-.4){\name};
+\end{scope}}
+}{Each move begins at the same blue point. The gradient tells us to move right. Only the step size determines whether the new point is lower.}}
+\newcommand{\bookpca}{\visual{\phantomsection\label{fig:pca}Keep the shadow, measure the gap}{
+\foreach \u/\title in {0/Along the cloud,7/Across the cloud}{
+\begin{scope}[shift={(\u,0)}]
+\begin{scope}[rotate=23]
+\ifnum\u=0 \draw[->,Work,very thick] (-2.8,0)--(2.8,0);
+\else \draw[->,Work,very thick] (0,-1.45)--(0,1.45);\fi
+\foreach \a/\b in {-2/.23,-1.6/-.34,-1/.42,-.5/-.2,.5/.2,1/-.42,1.6/.34,2/-.23}{
+\ifnum\u=0 \coordinate (f) at (\a,0);\else \coordinate (f) at (0,\b);\fi
+\draw[Risk,dashed] (\a,\b)--(f);\fill[Work] (f) circle (1.7pt);\fill[Term] (\a,\b) circle (2.4pt);}
+\end{scope}
+\node[txt,Work] at (0,-1.85){\title};
+\end{scope}}
+}{The blue observations are identical in both pictures. Green points are reconstructions on the chosen axis. The shorter dashed gaps on the left mean less squared reconstruction error.}}
+\newcommand{\bookfit}{\visual{\phantomsection\label{fig:fit}What least squares actually minimizes}{
+\draw[->] (0,0)--(10,0) node[right]{$x$};\draw[->] (0,0)--(0,3.8) node[above]{$y$};
+\draw[Work,very thick] (.25,.575)--(9.5,3.35) node[right]{$\hat y$};
+\foreach \x/\e in {1/.5,2/-.6,3/-.1,4/.2,6/.2,7/-.1,8/-.6,9/.5}{
+\draw[Risk,thick,dashed] (\x,{.5+.3*\x})--(\x,{.5+.3*\x+\e});
+\fill[Term] (\x,{.5+.3*\x+\e}) circle (2.5pt);}
+\draw[Risk,<-] (2.1,.8)--(3.2,.4) node[right,txt]{residual};
+}{Each vertical gap compares a measured target with the prediction at the same input. A perpendicular distance to the line would change the input too, which is a different fitting problem.}}
+\newcommand{\bookrisk}{\visual{\phantomsection\label{fig:risk}Where the decision changes}{
+\draw[->] (0,0)--(10.7,0) node[right]{$p$};
+\draw[->] (0,0)--(0,3.5) node[above,txt]{Expected cost};
+\draw[very thick,Work] (0,2)--(10,0) node[above right,txt]{Act};
+\draw[very thick,Rule] (0,0)--(10,3) node[right,txt]{Wait};
+\draw[dashed,Risk] (4,0)--(4,1.2);\fill[Risk] (4,1.2) circle (2.5pt);
+\node[below,Risk] at (4,0){$p^\star$};
+\node[txt,Rule] at (1.6,-.45){Wait};\node[txt,Work] at (7,-.45){Act};
+}{Choose the lower line. As the cost of missing a positive rises, the purple line gets steeper and the crossing moves left. Action becomes worthwhile at a lower probability.}}
+
+\newcommand{\bookforest}{\visual{\phantomsection\label{fig:forest}Why adding trees eventually stops helping}{
+\draw[->] (0,0)--(10,0) node[right,txt]{Trees};\draw[->] (0,0)--(0,3.55) node[above,txt]{Variance};
+\draw[Risk,dashed] (0,1.25)--(10,1.25) node[right]{$\rho\sigma^2$};
+\draw[very thick,Rule,domain=0:9.6,samples=60] plot (\x,{1.25+2/(1+\x)});
+\draw[very thick,Work,domain=0:9.6,samples=60] plot (\x,{3.25/(1+\x)});
+\node[txt,Rule] at (6,2.1){Correlated trees};\node[txt,Work] at (6,.85){Uncorrelated trees};
+}{Under equal variances and a fixed positive pairwise correlation, averaging removes only the independent component. The dashed line marks what remains.}}
+\newcommand{\bookgate}{\visual{\phantomsection\label{fig:gate}How a nonlinear feature separates XOR}{
+\foreach \u/\title in {0/Input space,7/Hidden features}{
+\begin{scope}[shift={(\u,0)}]
+\draw[->] (-.5,0)--(3.8,0);\draw[->] (0,-.4)--(0,2.8);
+\node[txt,Term] at (1.5,3.15){\title};
+\foreach \a/\b in {0/0,3/2.2}{\fill[Term] (\a,\b) circle(3pt);}
+\ifnum\u=0
+\foreach \a/\b in {0/2.2,3/0}{\node[fill=Risk,inner sep=2.5pt] at (\a,\b){};}
+\node[right] at (3.8,0){$x_1$};\node[left] at (0,2.7){$x_2$};
+\else
+\node[fill=Risk,inner sep=2.5pt] at (1.5,0){};
+\draw[Work,thick,dashed] (.45,-.22)--(3.7,2.16);
+\node[right] at (3.8,0){$h_1$};\node[left] at (0,2.7){$h_2$};
+\fi\end{scope}}
+}{Orange squares mark inputs with exactly one active bit. With $t=x_1+x_2$, choose $h_1=\max(0,t)$ and $h_2=\max(0,t-1)$. Both orange inputs now share a point. The line $h_1-2h_2=1/2$ separates them from the blue class.}}
+\newcommand{\booknorm}{\visual{\phantomsection\label{fig:norm}Which entries share a mean and variance?}{
+\foreach \u/\title in {0/Batch normalization,7/Layer normalization}{
+\begin{scope}[shift={(\u,0)}]
+\foreach \i in {0,...,4}{\foreach \j in {0,...,3}{
+\fill[Term!7] (.7*\i,.53*\j) rectangle ++(.64,.47);}}
+\ifnum\u=0
+\foreach \j in {0,...,3}{\fill[Rule!70] (1.4,.53*\j) rectangle ++(.64,.47);}
+\else
+\foreach \i in {0,...,4}{\fill[Work!75] (.7*\i,.53) rectangle ++(.64,.47);}\fi
+\node[txt] at (1.7,2.45){Features};\node[txt,rotate=90] at (-.42,1){Examples};
+\node[txt,Term] at (1.7,-.45){\title};
+\end{scope}}
+}{On a dense batch, follow a column for BatchNorm during training. For LayerNorm, follow one row across its features. Changing a different example can affect the first calculation but not the second.}}
+\newcommand{\bookwindow}{\visual{\phantomsection\label{fig:window}Stride moves the window; dilation spreads its taps}{
+\foreach \y/\title/\start/\step in {2/First window/0/1,1/Move by a stride/2/1,0/Spread the taps/0/2}{
+\node[txt,anchor=east] at (-.2,\y+.3){\title};
+\foreach \i in {0,...,8}{\fill[Term!10] (.9*\i,\y) rectangle ++(.82,.6);}
+\foreach \j in {0,1,2}{\fill[Work!70] ({.9*(\start+\j*\step)},\y) rectangle ++(.82,.6);}}
+}{Each green cell contributes one value. The middle row moves the filter without changing its span. The bottom row covers a wider interval without adding weights.}}
+\newcommand{\bookmask}{\visual{\phantomsection\label{fig:mask}Which tokens can influence the current prediction?}{
+\foreach \i/\word in {0/The,1/cat,2/sat,3/down}{
+\node[txt,anchor=east] at (-.95,-.68*\i){\word};
+\node[txt] at (1.35*\i,.77){\word};
+\foreach \j in {0,...,3}{
+\ifnum\j>\i \node[fill=Risk!9,minimum width=1.28cm,minimum height=.62cm,text=Risk] at (1.35*\j,-.68*\i){$\times$};
+\else \node[fill=Work!14,minimum width=1.28cm,minimum height=.62cm,text=Work] at (1.35*\j,-.68*\i){$\bullet$};\fi}}
+\draw[->,Term,thick] (7,-1.36)--(4.85,-1.36);
+\node[txt,anchor=west,Term] at (7,-1.36){Predict the next word\\from the prefix};
+}{Read a row from left to right. At \emph{sat}, the model may use the first three words. The crossed cell hides \emph{down}, even when the entire sentence is available during training.}}
+\newcommand{\bookshift}{\visual{\phantomsection\label{fig:shift}A new page or a new writer?}{
+\foreach \y/\title in {1/Random split,0/Writer split}{
+\node[txt,anchor=east] at (-.35,\y){\title};
+\foreach \a/\name in {0/A,1/B,2/C}{
+\foreach \b in {0,1,2}{
+\ifnum\y=1 \ifnum\b=2\def\shade{Rule}\else\def\shade{Term}\fi
+\else\ifnum\a=2\def\shade{Rule}\else\def\shade{Term}\fi\fi
+\node[fill=\shade!23,text=\shade,minimum width=.85cm,minimum height=.75cm] at (3.15*\a+\b,\y){\textbf{\name}};}}}
+\node[txt,Term] at (1.9,-.85){Blue: training pages};\node[txt,Rule] at (6.6,-.85){Violet: test pages};
+}{Letters identify writers. In the top row every writer appears in training. In the bottom row the test writer is entirely new. The two splits estimate different kinds of generalization.}}
+

@@ -1,0 +1,366 @@
+\paper{a0-1}{ANSWERS   /   1--8}{\hyperref[q0-1]{Return to questions}}{Learning paradigms}
+\pdfbookmark[0]{Key: Learning paradigms}{key0}
+\solution{q0-1}{1}{D}{The target and examples stay fixed. A new error cost changes how predictions are judged, even if it later changes the fitted rule.}
+\solution{q0-1}{2}{B}{Supervised examples pair inputs with desired targets. D describes unlabeled learning; A describes reward-based interaction; C is not a training dataset.}
+\solution{q0-1}{3}{D}{I.i.d. means independent and identically distributed draws. C means duplicates; B asserts dependence; A confuses a sampling assumption with class balance.}
+\solution{q0-1}{4}{D}{Scores/probabilities can be converted to decisions by a threshold or argmax. B confuses the decision step with data splitting; C is not implied; A is too broad because regression is also supervised.}
+\solution{q0-1}{5}{C}{One-hot encoding marks exactly one of $K$ categories. A imposes an artificial ordinal scale; D confuses encoding with estimation; B is an all-zero vector, not one-hot.}
+\solution{q0-6}{6}{B}{Whole-dataset preprocessing lets test-distribution statistics influence the fitted pipeline. C concerns label representation, which a feature scaler does not touch; D is unrelated to gradients; A is not what leakage means.}
+\solution{q0-6}{7}{B}{Generalization concerns expected behavior on deployment-like new cases. A is training fit; D is one estimate, not the definition; C is test leakage.}
+\solution{q0-6}{8}{A}{Generative models represent or sample data distributions, often conditionally. B describes discriminative decision rules; C is RL; D incorrectly prohibits conditional supervision.}
+\null
+\paper{a0-9}{ANSWERS   /   9--15}{\hyperref[q0-1]{Return to questions}}{Learning paradigms}
+\solution{q0-6}{9}{C}{Clustering organizes unlabeled observations using a chosen similarity/objective. A is supervised classification; B is evaluation; D is not required in ordinary unsupervised clustering.}
+\solution{q0-6}{10}{B}{RL evaluates policies through reward accumulated under environment interaction. C is a regression objective; D is a model-size statistic; A describes state diversity, not the policy objective.}
+\solution{q0-11}{11}{D}{Validation compares choices during selection. C repeatedly adapts to the test set; A is not the role of validation; B confuses selection with optimization batches.}
+\solution{q0-11}{12}{A}{The test set estimates final performance after decisions are fixed. D leaks test outcomes into selection; B uses training gradients; C leaks preprocessing information.}
+\solution{q0-11}{13}{C}{Predictive utility does not ensure a human-semantic interpretation. D overclaims causality; A is false because held-out behavior can be measured; B is not required.}
+\solution{q0-11}{14}{A}{Falling training error with rising validation error is a common overfitting pattern. B is unrelated; C is not implied by empirical loss curves; D (test leakage) would not by itself make validation error rise.}
+\solution{q0-11}{15}{C}{Captioning maps an image to a text sequence. B is an unjustified restriction; D describes classification rather than captioning; A is an RL mapping.}
+\null
+\paper{a1-1}{ANSWERS   /   1--8}{\hyperref[q1-1]{Return to questions}}{Vectors and bases}
+\pdfbookmark[0]{Key: Vectors and bases}{key1}
+\solution{q1-1}{1}{D}{The dot product sums the coordinate contributions. The first two operations return matrices; the third retains a separate contribution for every feature.}
+\solution{q1-1}{2}{D}{Spanning means every space vector can be formed by a linear combination. A describes orthonormality, which does not ensure spanning; C cannot span a general space; B is neither required nor sufficient.}
+\solution{q1-1}{3}{B}{A basis is both independent and spanning. D may be redundant; A can fail to span; C introduces a dependent zero vector.}
+\solution{q1-1}{4}{C}{Coordinates are coefficients in the selected basis that reconstruct the same vector. A confuses coordinate systems; D is false because coordinates change with basis; B is too restrictive.}
+\solution{q1-1}{5}{A}{Full-column-rank least squares gives the left pseudoinverse formula. C has incompatible general shape; D needs orthonormal columns; B assumes a square inverse.}
+\solution{q1-6}{6}{D}{Orthonormal columns give projection $CC^\top$. A ($C^\top Cx$, defined only for $x\in\R^K$) returns $x$ for any orthonormal columns and is not the projection; C assumes a square matrix; B is false.}
+\solution{q1-6}{7}{C}{The residual is orthogonal to the projection subspace by the defining closest-point property. B reverses the relation; D is false; A holds only for vectors already in the subspace.}
+\solution{q1-6}{8}{A}{Multiplication by an $m\times n$ matrix maps $n$ coordinates to $m$ outputs. D ignores the row dimension; C and B have wrong object shapes.}
+\null
+\paper{a1-9}{ANSWERS   /   9--15}{\hyperref[q1-1]{Return to questions}}{Vectors and bases}
+\solution{q1-6}{9}{A}{Rank is the dimension of the image/column space and equals row rank. C counts nonzeros; D is not a dimension; B is undefined for rectangular matrices.}
+\solution{q1-6}{10}{A}{Orthonormal columns satisfy $C^\top C=I$. C requires a square orthogonal matrix; B is not true for a rectangular basis matrix; D contradicts unit columns.}
+\solution{q1-11}{11}{B}{One-hot coordinate 3 contains one at index 3 and zeros elsewhere. D repeats an ordinal label; A is a probability model; C sums to zero rather than one.}
+\solution{q1-11}{12}{B}{Zero dot product is Euclidean orthogonality for nonzero vectors. C is unrelated; D is not generally true; A is unnecessary.}
+\solution{q1-11}{13}{C}{$N$ rows times $d\times1$ yields one score per observation. B is the coefficient shape; D is the input shape; A would require transposing.}
+\solution{q1-11}{14}{C}{Idempotence $P^2=P$ means a second projection changes nothing. D is not required; B is the wrong eigenvalue; A describes the zero map.}
+\solution{q1-11}{15}{D}{The Euclidean norm is the square root of the squared norm, changing scale and units. B is impossible; A holds only when the norm is 0 or 1; C is false.}
+\null
+\paper{a2-1}{ANSWERS   /   1--8}{\hyperref[q2-1]{Return to questions}}{Optimization}
+\pdfbookmark[0]{Key: Optimization}{key2}
+\solution{q2-1}{1}{A}{Cauchy--Schwarz bounds the directional derivative by the gradient norm. The negative direction minimizes it, tangents give zero, and curvature does not determine the first-order optimum.}
+\solution{q2-1}{2}{B}{A small negative-gradient step locally reduces a differentiable objective. D is ascent; A may be useful for other analyses but is not the general descent direction; C is stochastic search.}
+\solution{q2-1}{3}{B}{Fermat's necessary condition at an interior differentiable optimum is zero gradient. A need not hold; D is stronger than necessary; C is not a standard condition.}
+\solution{q2-1}{4}{D}{Zero gradient can occur at saddles and maxima as well as minima. A contradicts stationarity; B is not implied; C is false for a defined function.}
+\solution{q2-1}{5}{D}{$f'(3)=6$, so $3-0.6=2.4$. C moves uphill; B inverts the update; A confuses objective and parameter.}
+\solution{q2-6}{6}{A}{Differentiate the outer function at $g(x)$ and multiply by the inner derivative. D omits chain dependence; C is a product rule error; B is false for differentiable compositions.}
+\solution{q2-6}{7}{C}{Reverse mode computes a scalar-output gradient with a cost comparable to a small multiple of the graph evaluation. A is the forward-mode use case; B is false; D requests no derivative.}
+\solution{q2-6}{8}{D}{Forward mode propagates directional derivatives efficiently for few input directions and many outputs. B is typically reverse-mode-favorable; C is unrelated; A is not differentiation.}
+\null
+\paper{a2-9}{ANSWERS   /   9--15}{\hyperref[q2-1]{Return to questions}}{Optimization}
+\solution{q2-6}{9}{A}{Contributions from every downstream path accumulate at a shared node. D discards paths; B is not the chain rule; C confuses derivatives with values.}
+\solution{q2-6}{10}{A}{Large steps may cross the valley repeatedly or increase the objective. D is not guaranteed; C is unrelated; B is not an effect of step size.}
+\solution{q2-11}{11}{C}{A stopping tolerance depends on norm and scale; small gradient alone does not prove a global minimum. B fails for non-convex objectives; A ignores parameterization; D improperly uses test data.}
+\solution{q2-11}{12}{C}{Convexity makes every local minimum global, although algorithmic convergence still needs step-size and smoothness conditions (so A is false). B and D are not consequences of convexity.}
+\solution{q2-11}{13}{B}{The central difference uses symmetric evaluations and approximates the derivative with truncation/roundoff error. C is not a derivative formula; A fails generally; D overclaims exactness.}
+\solution{q2-11}{14}{D}{A finite gradient step can leave the orthonormal constraint, so project/re-orthonormalize. B/C do not restore orthogonality; A changes the problem.}
+\solution{q2-11}{15}{B}{Reverse mode needs dependency links and local derivatives from the forward evaluation. A is insufficient because one output value does not determine the derivatives; D is unrelated; C is not part of a computation graph.}
+\null
+\paper{a3-1}{ANSWERS   /   1--8}{\hyperref[q3-1]{Return to questions}}{Principal components}
+\pdfbookmark[0]{Key: Principal components}{key3}
+\solution{q3-1}{1}{C}{A fixed origin preserves the displacement. Re-estimating the origin absorbs it, class centering changes the comparison, and row centering acts across features rather than observations.}
+\solution{q3-1}{2}{C}{With observations as rows, $X^\top X/n$ is $d\times d$. A has the wrong dimension; D is not covariance; B omits the declared normalization.}
+\solution{q3-1}{3}{D}{The first component maximizes variance among unit directions. C is label information; B is what PCA minimizes, not maximizes; A is not the PCA objective.}
+\solution{q3-1}{4}{B}{A real symmetric matrix has orthogonal eigenvectors for distinct eigenvalues. A is false; C is false; D ignores the covariance eigendecomposition.}
+\solution{q3-1}{5}{B}{A repeated eigenvalue makes the basis within its eigenspace non-unique while the subspace remains valid. C is false because a covariance matrix is always symmetric; A/D are not implications of degeneracy.}
+\solution{q3-6}{6}{C}{$C_KC_K^\top$ is the orthogonal projector onto the retained directions. A equals the identity on $\R^K$ for orthonormal columns and is not the projection; B adds a matrix to a vector; D is the residual.}
+\solution{q3-6}{7}{C}{Orthogonal projection leaves a residual in the orthogonal complement. A/B are false; D only for zero residual.}
+\solution{q3-6}{8}{D}{The ratio compares retained eigenvalue sum with total positive variance. C is a single-eigenvalue ratio; B and A have no variance interpretation.}
+\null
+\paper{a3-9}{ANSWERS   /   9--15}{\hyperref[q3-1]{Return to questions}}{Principal components}
+\solution{q3-6}{9}{B}{Eigenvector sign does not change its span or quadratic variance. A is false because $(-v)^\top\Sigma(-v)=v^\top\Sigma v$ with $\Sigma$ unchanged; C/D confuse a direction with a score or probability.}
+\solution{q3-6}{10}{B}{PCA uses the empirical input covariance without target labels. D is supervised; A describes a different objective; C is false.}
+\solution{q3-11}{11}{A}{Right singular vectors lie in feature space and diagonalize $X^\top X$. D lies in observation space; B/C are not the PCA directions.}
+\solution{q3-11}{12}{A}{$X^\top X/n=V(S^2/n)V^\top$, so the variance is $s_j^2/n$. B ($s_j/\sqrt n$) is the standard deviation, not the variance; C/D invert the scaling.}
+\solution{q3-11}{13}{A}{A linear encoder/decoder with an orthogonal projection reconstructs via a low-rank subspace. B is a supervised classification objective; C/D are unrelated architectures.}
+\solution{q3-11}{14}{A}{The eigenvalues are $5\pm3$, i.e. $8$ and $2$, so the first component explains $8/(8+2)=0.80$. B ($0.50$) assumes both components explain equally, C ($0.625$) divides the diagonal entry $5$ by $8$, and D ($0.20$) is the share of the second component.}
+\solution{q3-11}{15}{D}{Forming $X^\top X$ squares the condition number in the usual spectral setting. A is false; B is not universal; C is a separate preprocessing requirement.}
+\null
+\paper{a4-1}{ANSWERS   /   1--8}{\hyperref[q4-1]{Return to questions}}{Linear models and evaluation}
+\pdfbookmark[0]{Key: Linear models and evaluation}{key4}
+\solution{q4-1}{1}{D}{Squared loss selects the mean. Absolute loss and error count select zero here, while minimizing the largest absolute error selects the midpoint, $4.5$.}
+\solution{q4-1}{2}{D}{Differentiating $\|X\beta-y\|_2^2$ gives $X^\top X\beta=X^\top y$. B has a shape/derivation problem; A ignores targets; C is not dimensionally valid generally.}
+\solution{q4-1}{3}{B}{Full column rank makes $X^\top X$ invertible and the coefficient minimizer unique. C is not sufficient; D is unnecessary; A is unrelated.}
+\solution{q4-1}{4}{D}{The sigmoid constrains a binary logit to $(0,1)$ for Bernoulli modeling. A ignores the link; C requires a threshold; B describes softmax.}
+\solution{q4-1}{5}{C}{Precision is $40/(40+10)=0.80$, recall is $40/(40+40)=0.50$, and $F_1=2(0.80)(0.50)/(0.80+0.50)\approx0.62$. A swaps precision and recall, B takes the arithmetic mean instead of the harmonic mean, and D uses $FP$ in place of $FN$ for recall.}
+\solution{q4-6}{6}{A}{Softmax cross-entropy score gradient is probability minus one-hot target. B reverses the sign; C omits competing classes; D ignores the target.}
+\solution{q4-6}{7}{D}{Ridge uses an $L_2$ squared coefficient penalty, often leaving the intercept unpenalized. A is the Lasso ($L_1$) penalty; B/C are not coefficient penalties.}
+\solution{q4-6}{8}{B}{The nonsmooth $L_1$ penalty can yield exact zeros. C is not guaranteed; D is false at zero; A still requires selection of $\lambda$.}
+\null
+\paper{a4-9}{ANSWERS   /   9--15}{\hyperref[q4-1]{Return to questions}}{Linear models and evaluation}
+\solution{q4-6}{9}{C}{Under standard squared-loss assumptions, prediction error decomposes into squared bias, variance, and noise. B is incomplete; D are classification metrics; A is unrelated.}
+\solution{q4-6}{10}{C}{Cross-validation estimates the selection criterion across folds. D leaks test feedback; B is not guaranteed; A overstates what finite samples identify.}
+\solution{q4-11}{11}{A}{Tuning on test labels adapts to the evaluation data and biases the estimate. C is the opposite: the threshold is part of the fitted procedure; D is incomplete; B is not calibration.}
+\solution{q4-11}{12}{B}{A majority-class prediction can have high accuracy but zero minority recall. C describes another metric; A is false; D is not guaranteed.}
+\solution{q4-11}{13}{B}{AUC measures ranking over thresholds and does not guarantee calibrated probabilities or select a threshold. C/D/A conflate distinct evaluation questions.}
+\solution{q4-11}{14}{A}{Calibration compares predicted probabilities with empirical frequencies among comparable cases. B is unnecessary; D is discrimination; C is not guaranteed by accuracy.}
+\solution{q4-11}{15}{C}{Fit preprocessing only on training data, then reuse it unchanged. D leaks labels; A uses test statistics; B uses target information in an unjustified way.}
+\null
+\paper{a5-1}{ANSWERS   /   1--8}{\hyperref[q5-1]{Return to questions}}{Trees and ensembles}
+\pdfbookmark[0]{Key: Trees and ensembles}{key5}
+\solution{q5-1}{1}{A}{A growing reference set can change the local rule even at fixed $k$. The fraction $k/n$ shrinks, and a non-parametric rule can approximate a linear function.}
+\solution{q5-1}{2}{C}{Unscaled Euclidean distance can be dominated by a feature with much larger numeric scale. Scaling must be fitted using training data.}
+\solution{q5-1}{3}{D}{$1-(0.6^2+0.4^2)=1-0.52=0.48$. Subtract the sum of squared proportions from one. Here 0.40 is the minority share, 0.24 counts just one ordering of an unlike pair, and 0.97 approximates entropy in bits.}
+\solution{q5-1}{4}{B}{Information gain subtracts the sample-weighted child impurity from the parent impurity. Reversing the subtraction or omitting child sizes changes the criterion. Accuracy and leaf count are not impurity reductions.}
+\solution{q5-1}{5}{C}{Each child has MSE $0.25$, so their equal-size weighted average is $0.25$. The parent error is not the child error. Summing deviations without averaging or measuring the total instead gives a different quantity.}
+\solution{q5-6}{6}{A}{Small $k$ makes the prediction sensitive to a few examples and can yield low bias but high variance. Smoothing comes from including more neighbors, not fewer. The stored observations still determine the boundary.}
+\solution{q5-6}{7}{D}{Bagged models are fitted independently on bootstrap samples; boosting builds learners sequentially to address the current fit. A swaps the usual bias/variance roles and mechanisms.}
+\solution{q5-6}{8}{B}{Random feature candidates reduce similarity between trees' splits, which can lower correlation in the averaged forest.}
+\null
+\paper{a5-9}{ANSWERS   /   9--15}{\hyperref[q5-1]{Return to questions}}{Trees and ensembles}
+\solution{q5-6}{9}{C}{$\frac12\ln((1-1/4)/(1/4))=\frac12\ln3$. Use half the log odds of correct versus incorrect mass, not the log of the error, its inverse alone or the error itself.}
+\solution{q5-6}{10}{D}{Gradient boosting fits a function to the negative loss gradient; for squared loss this is proportional to residuals. Validation predictions are not the training target.}
+\solution{q5-11}{11}{A}{Bootstrap samples can omit cases, which are out-of-bag for that fit; B (unbiased-error guarantee) overstates the estimate, C (duplicate) describes inclusion rather than omission, and D (test case used for tuning) misuses the test set.}
+\solution{q5-11}{12}{D}{$1-(0.5^2+0.5^2)=0.5$; A ($0.25$) is a single squared proportion, B ($0$) is the value for a pure node, and C ($1$) is the entropy in bits.}
+\solution{q5-11}{13}{C}{Validation can compare a subtree to its leaf replacement; A (remove every leaf) is not a pruning criterion, B (tuning on the test set) leaks test outcomes, and D (training error alone) ignores held-out performance.}
+\solution{q5-11}{14}{B}{Out-of-fold predictions avoid giving the meta-model unrealistically fitted base predictions; A (lower correlation by guarantee) is not guaranteed, C (no target labels) is false, and D is wrong because validation is still required.}
+\solution{q5-11}{15}{A}{XGBoost is a regularized, optimized gradient-boosting system; B (nearest neighbours) is a different method family, C (random forest) is a bagging method, and D (single tree) omits the boosted ensemble.}
+\null
+\paper{a6-1}{ANSWERS   /   1--8}{\hyperref[q6-1]{Return to questions}}{Shallow networks}
+\pdfbookmark[0]{Key: Shallow networks}{key6}
+\solution{q6-1}{1}{A}{The product factors through a one-dimensional space, so its rank is at most one. The second layer can expand the output width and add a bias, but it cannot create a kink.}
+\solution{q6-1}{2}{D}{The pre-activation $2x-1$ is nonpositive up to $x=1/2$ and has slope 2 after that. ReLU is nondifferentiable exactly at the threshold.}
+\solution{q6-1}{3}{C}{The first layer has $3(3+1)=12$ parameters and the output layer $2(3+1)=8$, totaling 20. Count one bias per destination unit, not one per incoming edge. Omitting either layer's biases undercounts the model.}
+\solution{q6-1}{4}{C}{An activation region is a set where each unit's pre-activation signs, and therefore active pattern, remain fixed. Not all binary patterns need be geometrically realizable.}
+\solution{q6-1}{5}{B}{The theorem is an approximation-capacity result under assumptions. It does not establish that an optimizer finds the parameters (A) or that they generalize.}
+\solution{q6-6}{6}{A}{Differentiation gives $\sigma(z)(1-\sigma(z))$, maximized at $\sigma(z)=1/2$ with value $1/4$. The sigmoid is smooth on the whole real line. Saturation at either extreme drives the derivative toward zero, not one.}
+\solution{q6-6}{7}{B}{For sigmoid plus binary cross-entropy, chain-rule simplification gives $\partial\ell/\partial z=p-y$. The sigmoid derivative alone omits the loss. Reversing the subtraction gives a descent direction, not the gradient.}
+\solution{q6-6}{8}{A}{Since the same bias affects every row, its gradient aggregates per-example contributions; the exact sum or mean follows the loss reduction.}
+\null
+\paper{a6-9}{ANSWERS   /   9--15}{\hyperref[q6-1]{Return to questions}}{Shallow networks}
+\solution{q6-6}{9}{A}{The chain rule adds all downstream paths that depend on the same shared parameter. Reusing a parameter does not average its values. Nonlinear paths contribute their own derivatives, not just the final use.}
+\solution{q6-6}{10}{B}{A linear probe tests linear accessibility of information in a frozen representation, not causal use or universal task sufficiency.}
+\solution{q6-11}{11}{D}{$4(3)+3(5)=27$; A ($20$) omits the biases, B ($9$) adds layer widths instead of counting weights, and C ($24$) multiplies the three widths and omits biases.}
+\solution{q6-11}{12}{C}{With a fixed active set, each ReLU is zero or affine; A (constant) ignores the slope of the active units, B (quadratic) cannot arise from this composition, and D (discontinuous) is false because ReLU is continuous.}
+\solution{q6-11}{13}{B}{The hyperplane-arrangement bound is $\sum_{j=0}^2\binom3j=7$; A ($8$) counts all sign patterns, not all of which are realizable; C (three regions) ignores the intersections; and D ($9$) exceeds the bound.}
+\solution{q6-11}{14}{D}{ReLU's derivative is zero on strictly negative pre-activations; A (undefined) confuses negative inputs with the kink at zero, B confuses the output weight with the unit derivative, and C (one) is the positive branch.}
+\solution{q6-11}{15}{D}{ELU is continuous at zero, but its left derivative is $\alpha=2$ while its right derivative is $1$, so it is not differentiable there. A uses only the right derivative, B wrongly claims a jump, and C uses only the left derivative.}
+\null
+\paper{a7-1}{ANSWERS   /   1--8}{\hyperref[q7-1]{Return to questions}}{Deep networks and training}
+\pdfbookmark[0]{Key: Deep networks and training}{key7}
+\solution{q7-1}{1}{A}{The velocity carries a weighted history of gradients and combines it with the current mini-batch gradient.}
+\solution{q7-1}{2}{B}{Nesterov first looks ahead by $\mu v_{t-1}$. The gradient is evaluated before adding the new gradient correction, not after it or at an averaged parameter.}
+\solution{q7-1}{3}{C}{Starting exponential moments at zero makes early estimates too small; dividing by $1-\beta^t$ corrects this initialization bias.}
+\solution{q7-1}{4}{A}{AdamW applies decay separately. Under adaptive preconditioning this is generally not equivalent to adding an $L_2$ gradient to the loss.}
+\solution{q7-1}{5}{C}{The common He variance for ReLU is $2/d_{\rm in}$ under the stated fan-in convention. Using fan-out swaps the relevant dimension. The fan-in plus fan-out denominator describes a different initialization, and variance should shrink with fan-in.}
+\solution{q7-6}{6}{D}{Differentiating $y=x+F(x)$ gives $J_y=I+J_F$. The shortcut contributes the identity with a positive sign. Dropping it or negating the branch changes the block.}
+\solution{q7-6}{7}{D}{BatchNorm typically aggregates batch/spatial axes per feature or channel; LayerNorm aggregates features within one example/token. A/B/C do not distinguish them.}
+\solution{q7-6}{8}{C}{Since $\mathbb E[m]=q$, $\mathbb E[m\odot x/q\mid x]=x$. Without the reciprocal factor the mean would be $qx$. One correction suffices; applying it twice overcompensates.}
+\null
+\paper{a7-9}{ANSWERS   /   9--15}{\hyperref[q7-1]{Return to questions}}{Deep networks and training}
+\solution{q7-6}{9}{C}{An epoch is one pass through the training observations, often split into many mini-batch updates. An update may involve just one batch. Neither evaluation nor network depth defines a traversal of training data.}
+\solution{q7-6}{10}{B}{The gradient exists but the update is not reaching the model. Check for stale parameter references, a zero rate or a skipped step before investigating generalization.}
+\solution{q7-11}{11}{A}{$2/100=0.02$ under the stated He fan-in rule; B ($100/2$) scales in the wrong direction, C ($1/100^2$) is not the convention, and D ($2/d_{\rm out}$) uses the fan-out instead of the fan-in.}
+\solution{q7-11}{12}{B}{Inverted dropout applies the expectation-preserving scale during training and uses the identity at evaluation; A (new mask per test example) resamples at test time, C (multiplying by $q$) double-scales, and D (all zeros) removes every feature.}
+\solution{q7-11}{13}{B}{LayerNorm normally reduces within each example/token over feature coordinates; A (other tokens) uses the wrong axis, C (class labels) uses targets, and D (training examples over time) describes dataset-level standardization.}
+\solution{q7-11}{14}{A}{Adam's second moment averages elementwise squared gradients; B (parameter values) is not what the second moment averages, C (signs) discards magnitude, and D (validation losses) is not an optimizer state.}
+\solution{q7-11}{15}{D}{Residual blocks add a transformed branch to a shortcut; U-Net skips commonly concatenate encoder and decoder features across a resolution. C incorrectly makes them identical; A/B confuse them with other mechanisms.}
+\null
+\paper{a8-1}{ANSWERS   /   1--8}{\hyperref[q8-1]{Return to questions}}{Grids and sequences}
+\pdfbookmark[0]{Key: Grids and sequences}{key8}
+\solution{q8-1}{1}{C}{The stored order gives $2-5=-3$, which is cross-correlation. Reversing the taps changes the sign, and averaging would give $3.5$.}
+\solution{q8-1}{2}{C}{$\lfloor(64+4-5)/2\rfloor+1=\lfloor31.5\rfloor+1=32$. Count the first placement, round down rather than up, and include padding on both sides.}
+\solution{q8-1}{3}{C}{$16(3\cdot25+1)=16\cdot76=1{,}216$. The kernels alone contribute 1,200. Add one bias per filter, not per channel or spatial location.}
+\solution{q8-1}{4}{D}{A filter combines all input-channel patches into one output map; its spatial weights are shared over output positions.}
+\solution{q8-1}{5}{A}{First layer gives $r_1=3,j_1=2$; second gives $r_2=3+(3-1)2=7$. The first stride doubles the spacing. Ignoring spacing gives five, while multiplying widths double-counts overlap.}
+\solution{q8-6}{6}{A}{Subsampling can make distinct high-frequency patterns yield the same retained values; anti-alias filtering reduces this problem.}
+\solution{q8-6}{7}{B}{A causal prediction at $t$ cannot use later observations. Past and current values can be visible according to the task convention.}
+\solution{q8-6}{8}{D}{$h_1=1$, $h_2=0.5+2=2.5$, and $h_3=0.5(2.5)+0=1.25$. The state is not the raw input or a scaled input alone. The final zero still halves the preceding state.}
+\null
+\paper{a8-9}{ANSWERS   /   9--15}{\hyperref[q8-1]{Return to questions}}{Grids and sequences}
+\solution{q8-6}{9}{B}{Each use creates a chain-rule contribution; the shared parameter gradient sums contributions from all uses.}
+\solution{q8-6}{10}{C}{Teacher forcing feeds the ground-truth preceding token. Generation instead feeds a sampled or selected model token.}
+\solution{q8-11}{11}{D}{At stride one on a translation-compatible domain, shared weights move the response with the input; A (pooling to one scalar) describes pooling, B (unchanged feature map) describes invariance, and C (position-dependent filter) contradicts weight sharing.}
+\solution{q8-11}{12}{A}{$K_{eff}=1+2(3-1)=5$ and $r_1=1+(5-1)1=5$; B ($2$) reports the dilation rate, C ($3$) ignores dilation, and D ($6$) multiplies the width by the dilation.}
+\solution{q8-11}{13}{A}{The formula gives $\lfloor9/2\rfloor+1=5$; B is non-integral and unrelated, C adds quantities incorrectly, and D omits padding/stride convention.}
+\solution{q8-11}{14}{B}{Concatenation requires spatial alignment and appends channel features; A (identical values) is unnecessary, C reverses the channel and spatial conditions, and D (causal mask) belongs to sequence modelling.}
+\solution{q8-11}{15}{D}{Clipping rescales the gradient $3.75$ to $2$, so $w=0.5-0.01(2)=0.48$. A ($0.4625$) applies the unclipped gradient, B ($0.52$) steps uphill, and C ($0.30$) uses a learning rate of $0.1$ instead of $0.01$.}
+\null
+\paper{a9-1}{ANSWERS   /   1--8}{\hyperref[q9-1]{Return to questions}}{Transformers}
+\pdfbookmark[0]{Key: Transformers}{key9}
+\solution{q9-1}{1}{D}{There is one row per target query and one column per source key. The shared width is contracted; interchanging query and key would transpose the score layout.}
+\solution{q9-1}{2}{B}{Under standard independent-coordinate assumptions, raw dot-product variance grows with $d_k$; scaling moderates the logits before softmax.}
+\solution{q9-1}{3}{D}{A causal mask removes future positions from each query's allowed sources; A/B/C are positions the receiver may still attend to.}
+\solution{q9-1}{4}{B}{Heads use separate learned projections, compute in parallel, and their outputs are joined and projected. Heads are not forced to agree. They combine learned context without replacing the token-wise MLP or simply pooling.}
+\solution{q9-1}{5}{C}{Without positions, attention's row operations preserve a permutation of the input rows; token order must be supplied separately.}
+\solution{q9-6}{6}{B}{Rotations of queries and keys make the dot product encode relative rotation/position offsets. The transformation acts on query and key coordinates, not on batch ordering, vocabulary size or value norms.}
+\solution{q9-6}{7}{A}{$2\cdot16\cdot4\cdot4\cdot2=1{,}024$ bytes for one layer, before metadata overhead. Count both arrays and every KV head. Storing only keys halves the correct result, and queries are not a second cache pair.}
+\solution{q9-6}{8}{A}{The five inputs are BOS, a, n, n, a; their next-token targets are a, n, n, a, BOS. Shift once, preserving both consecutive n characters. The unshifted sequence is the input, not the target.}
+\null
+\paper{a9-9}{ANSWERS   /   9--15}{\hyperref[q9-1]{Return to questions}}{Transformers}
+\solution{q9-6}{9}{B}{Reverse-mode accumulation adds each path's derivative at the shared node/parameter. A forward graph supplies the local derivatives. Discarding a branch or replacing backpropagation by finite differences is a different computation.}
+\solution{q9-6}{10}{A}{Dividing logits by a larger positive temperature reduces their differences before softmax, generally flattening probabilities.}
+\solution{q9-11}{11}{C}{A row is one receiver's distribution over allowed sources; A (columns are queries) swaps the query and key roles, B (equal weights) ignores score dependence, and D (vocabulary probabilities) confuses attention with the output softmax.}
+\solution{q9-11}{12}{D}{A fixed causal mask binds visibility to sequence order, so permuting rows alone changes the computation. A and C (both ``yes'') overstate permutation equivariance, and B wrongly claims that attention weights are constant.}
+\solution{q9-11}{13}{A}{GQA uses fewer shared KV heads than query heads, saving cache memory; B/C/D are not the defining mechanism.}
+\solution{q9-11}{14}{C}{Slide 70 returns \texttt{linear(x, lm\_head)} logits after the MLP residual; the other options add an absent normalization, reverse the order, or replace the hidden state with cache contents.}
+\solution{q9-11}{15}{D}{$1/\sqrt{d_k}=1/2$ for $d_k=4$; A ($16$) uses the wrong power, B (vocabulary size) is unrelated to score scaling, and C uses the sequence length.}
+\null
+\paper{a10-1}{ANSWERS   /   1--8}{\hyperref[q10-1]{Return to questions}}{Transfer learning}
+\pdfbookmark[0]{Key: Transfer learning}{key10}
+\solution{q10-1}{1}{D}{Updating even the last encoder block changes the representation. A head intercept, validation-selected penalty and fixed affine preprocessing still permit a linear readout of frozen features.}
+\solution{q10-1}{2}{B}{The observed sequence provides its own shifted next-token labels; the process still uses data and an optimization objective.}
+\solution{q10-1}{3}{C}{A linear probe shows a linear readout can access task-related information, not necessarily that the full model uses it causally (A). B overgeneralizes and D confuses probing with fine-tuning.}
+\solution{q10-1}{4}{A}{An intermediate-state logit lens is diagnostic; later blocks can change the final representation and prediction. B and C overclaim, and D is unrelated.}
+\solution{q10-1}{5}{D}{Decoding shows recoverability by a probe, not that the original model's computation depends on the information.}
+\solution{q10-6}{6}{B}{$B$ has $d_{\rm out}r$ and $A$ has $rd_{\rm in}$ parameters, totaling $r(d_{\rm out}+d_{\rm in})$. The full dense matrix is frozen. Count entries in each rectangular factor rather than a square core or a sum of side lengths.}
+\solution{q10-6}{7}{B}{Soft probabilities can express relative plausibility of incorrect classes, beyond a single one-hot target.}
+\solution{q10-6}{8}{C}{Prompting can condition a fixed model through its input without necessarily changing learned parameters; supervised adaptation updates parameters.}
+\null
+\paper{a10-9}{ANSWERS   /   9--15}{\hyperref[q10-1]{Return to questions}}{Transfer learning}
+\solution{q10-6}{9}{D}{The inverse acts before information can be lost in the frozen encoder. A new head cannot generally undo such loss. The strip identifies a transformation, not digit labels or writer invariance.}
+\solution{q10-6}{10}{C}{Holding out writers tests transfer to new writers; a random page split may leave the same writers in both sets.}
+\solution{q10-11}{11}{A}{Fine-tuning changes backbone weights, so it is more flexible but costlier and, with few labels, can overfit or overwrite useful source behavior. B reverses the cost, C confuses it with zero-shot use, and D is what freezing the backbone protects.}
+\solution{q10-11}{12}{A}{Prompt learning trains the prompt parameters (and optionally a head) while the backbone stays fixed. B describes full fine-tuning, C describes LoRA, and D treats the data itself as the parameters.}
+\solution{q10-11}{13}{B}{Mean pooling averages the five token vectors coordinate by coordinate, giving one 768-dimensional review vector. A is the input before pooling, C describes concatenation ($5\cdot768=3{,}840$), and D is produced only after a task head.}
+\solution{q10-11}{14}{A}{Zero-shot learning uses no labeled target examples and relies on prior training, descriptions, or prompts. B is one-shot learning, C is few-shot adaptation, and D is false because prior knowledge is exactly what is relied on.}
+\solution{q10-11}{15}{C}{Amazon product reviews and Yelp restaurant reviews differ in both site and topic, so the comparison cannot attribute the gap to one cause. A and B each assume what was not controlled, and D contradicts the higher score on fresh Amazon reviews.}
+\null
+\paper{a11-1}{ANSWERS   /   1--8}{\hyperref[q11-1]{Return to questions}}{Supplementary questions}
+\pdfbookmark[0]{Key: Supplementary questions}{key11}
+\solution{q11-1}{1}{B}{Exponentiation restores variance; taking the square root gives scale. Neither log quantity is a standard deviation.}
+\solution{q11-1}{2}{C}{The noise is a fixed multiplier. One is the derivative with respect to the mean; freezing noise does not freeze the scale.}
+\solution{q11-1}{3}{B}{Equal distributions have zero KL. Unit variance still generates random codes, and reconstruction depends on the decoder.}
+\solution{q11-1}{4}{A}{High quality within one mode does not imply diversity. Calibration concerns probabilities; the missing classes contradict representative sampling.}
+\solution{q11-1}{5}{A}{Use the absolute forward determinant. Its reciprocal belongs to the inverse; the mapping neither destroys volume completely nor preserves it.}
+\solution{q11-6}{6}{D}{The appropriate denoising rule depends on noise level. Class labels, a chosen basis and an adversary are not intrinsic requirements.}
+\solution{q11-6}{7}{B}{All descriptions of one photo must stay together. The other rules can expose the test image in training.}
+\solution{q11-6}{8}{B}{The norm product cancels positive scaling. Zero would mean orthogonality; raw length ratios are not cosine similarity.}
+\null
+\paper{a11-9}{ANSWERS   /   9--15}{\hyperref[q11-1]{Return to questions}}{Supplementary questions}
+\solution{q11-6}{9}{A}{Subtract frequency from forecast. The gap is neither ranking quality nor the fraction of misclassified cases.}
+\solution{q11-6}{10}{A}{The error doubles before squaring. A fixed hard decision does not imply fixed probability loss.}
+\solution{q11-11}{11}{D}{Division by a positive fraction enlarges magnitude and preserves signs. Ties are not introduced for finite nonzero gaps.}
+\solution{q11-11}{12}{C}{Move one column right without swapping coefficients. The alternatives select the first or third window or reverse the kernel.}
+\solution{q11-11}{13}{C}{A maximum retains the value, not its index. Threshold comparisons still use that retained value.}
+\solution{q11-11}{14}{D}{A coordinate distinguishes positions. Duplicating identical content or adding a common bias cannot distinguish identical local patches.}
+\solution{q11-11}{15}{D}{An intervention changes the original computation. Better readouts and projections only describe what information is accessible.}
+\null
+\paper{a12-1}{ANSWERS   /   1--10}{\hyperref[q12-1]{Return to questions}}{Mock exam 1}
+\pdfbookmark[0]{Key: Mock exam 1}{key12}
+\solution{q12-1}{1}{A}{Every prediction carries the same error. Independent averaging formulas do not apply and linear averaging preserves the mean.}
+\solution{q12-1}{2}{B}{The inclusive span is $8-2+1$. Three counts taps, six counts intervals, and nine multiplies width by dilation.}
+\solution{q12-1}{3}{A}{Survivors are divided by keep probability. Zero is a dropped outcome; multiplying by the probability scales in the wrong direction.}
+\solution{q12-1}{4}{D}{A different batch mean or variance changes the normalized value, not the input, dimension or stored parameters.}
+\solution{q12-1}{5}{B}{Centering makes the six rows sum to zero. The number of features cannot remove that dependence.}
+\solution{q12-6}{6}{D}{The derivative vanishes at the mean. One is the median, seven the maximum and nine the sum.}
+\solution{q12-6}{7}{A}{The inverse restores the original pixel convention. The other changes either require labels or alter unrelated factors.}
+\solution{q12-6}{8}{A}{The error multiplier is $1-6\eta$. Only the reciprocal curvature makes it zero; one third gives oscillation.}
+\solution{q12-6}{9}{D}{Solve $a>0$, reversing the inequality when dividing by a negative number. The kink is not an active interval.}
+\solution{q12-6}{10}{A}{The exponentiated scores are in ratio three to one. Normalize by their sum; a finite gap does not give certainty.}
+\null
+\paper{a12-11}{ANSWERS   /   11--20}{\hyperref[q12-1]{Return to questions}}{Mock exam 1}
+\solution{q12-11}{11}{B}{Exact recovery forces a deterministic encoder to distinguish the inputs and makes the composition the identity there. It imposes no linear geometry on the class labels.}
+\solution{q12-11}{12}{C}{A tie gives weights one half. Four is the sum, and neither token is selected exclusively.}
+\solution{q12-11}{13}{D}{Alert costs $2(0.7)$; waiting costs $8(0.3)$. The smaller cost belongs to alerting.}
+\solution{q12-11}{14}{C}{Both children inherit the same single label. All entropies are zero regardless of their weights.}
+\solution{q12-11}{15}{C}{Multiply $2u+1$ by $2x$. Three stops at the intermediate node, while four and two keep only one branch.}
+\solution{q12-16}{16}{D}{Subtract retained from total. One sixth is a fraction of variance, not a squared distance.}
+\solution{q12-16}{17}{B}{Slopes depend on pairs and group identity. Marginal summaries discard the pairing.}
+\solution{q12-16}{18}{C}{The vertical coordinate fixes $c_2=3$. Subtract that contribution from four; dot products alone do not extract oblique coordinates.}
+\solution{q12-16}{19}{C}{Optimizer memory spans updates. Token-dependent states, operations and losses belong to the previous pass.}
+\solution{q12-16}{20}{B}{Availability is about the version of the data, not just its date. The snapshot existed by 08:00. Later corrections, a future scaling statistic and a window including Friday's close all look ahead.}
+\null
+\paper{a13-1}{ANSWERS   /   1--10}{\hyperref[q13-1]{Return to questions}}{Mock exam 2}
+\pdfbookmark[0]{Key: Mock exam 2}{key13}
+\solution{q13-1}{1}{C}{Concatenation places four blocks of eight side by side. Neither averaging nor adding dimensions describes it.}
+\solution{q13-1}{2}{C}{Small negative and positive arguments give values on opposite sides of zero. The flat tangent is only local first-order information.}
+\solution{q13-1}{3}{A}{Nonzero contributions can cancel at a point. This does not constrain the function everywhere.}
+\solution{q13-1}{4}{D}{Multiply by the mixed child's share, nine tenths. Equal weighting, reversed shares and ignoring the pure child give the alternatives.}
+\solution{q13-1}{5}{A}{A histogram redistributes fixed observations across bins. Neither the number of underlying populations nor a preferred bin origin follows from these two displays. The sample variance has not changed.}
+\solution{q13-6}{6}{A}{Square the singular values before normalizing. Nine is the discarded energy; raw singular-value ratios are not variance shares.}
+\solution{q13-6}{7}{D}{A stacked recurrence moves up within the current step and forward from the previous one. Future states are unavailable.}
+\solution{q13-6}{8}{B}{The text supplies its own target. No external rating or interaction is needed, and loss measures the error afterward.}
+\solution{q13-6}{9}{A}{Squaring makes opposite signs indistinguishable; signed averages and displacements can cancel.}
+\solution{q13-6}{10}{D}{The last inclusive index is ten, so the final start is eight. Begin at zero and advance by stride, not kernel width.}
+\null
+\paper{a13-11}{ANSWERS   /   11--20}{\hyperref[q13-1]{Return to questions}}{Mock exam 2}
+\solution{q13-11}{11}{A}{Decoding can compose words in a new order. Both stochastic and deterministic selection from a list of whole captions return entries that already exist, even if a language model reranks them.}
+\solution{q13-11}{12}{B}{Rescaling one feature changes its relative variance and cross-covariances. It neither subtracts means nor equalizes eigenvalues.}
+\solution{q13-11}{13}{B}{The block adds zero to its input. There is no second copy, normalization or multiplication by zero.}
+\solution{q13-11}{14}{C}{The coefficient must compensate for both reversal and doubling so the product stays fixed.}
+\solution{q13-11}{15}{D}{Both gates are active. Their slopes subtract; adding them or retaining only one gate gives a different value.}
+\solution{q13-16}{16}{D}{Ranks survive, but the threshold selects a different set and probability errors can change.}
+\solution{q13-16}{17}{C}{One-hot labels still identify the class and vector size, but assign the same zero mass to every alternative.}
+\solution{q13-16}{18}{B}{Treat powers as design columns. The response can curve in the input even though the parameters enter affinely.}
+\solution{q13-16}{19}{C}{The ratio gains $e^{2\alpha}=(1-\epsilon)/\epsilon=3$. The final common normalization cancels in the ratio.}
+\solution{q13-16}{20}{B}{Adding a null vector leaves predictions fixed. The other conditions exclude that ambiguity.}
+\null
+\paper{a14-1}{ANSWERS   /   1--10}{\hyperref[q14-1]{Return to questions}}{Mock exam 3}
+\pdfbookmark[0]{Key: Mock exam 3}{key14}
+\solution{q14-1}{1}{B}{The finite numerator is zero. Equality at two points neither determines the intermediate slope exactly nor proves global symmetry.}
+\solution{q14-1}{2}{D}{The probability is one half. Subtract the label; using the raw logit instead of the probability gives the wrong derivative.}
+\solution{q14-1}{3}{D}{Several candidates achieve the same minimum distance. Regression penalties and tree or projection settings do not select a neighbor.}
+\solution{q14-1}{4}{C}{Exponentiation gives masses one, two and three. Normalize three by the total six, including the zero logit's unit mass.}
+\solution{q14-1}{5}{B}{The update passes through a two-dimensional space. The outer dimensions and their sum do not override the bottleneck.}
+\solution{q14-6}{6}{B}{A bijection preserves identities and counts, not numerical distances. A permutation can change nearest neighbors even without ties. A simple categorical mismatch distance would be invariant.}
+\solution{q14-6}{7}{D}{The ratio of true to false alerts grows with prevalence odds. Absolute sample size does not determine the population fraction.}
+\solution{q14-6}{8}{B}{Visits from one patient are dependent. Row splitting can expose the same patient; columns and codes are not the deployment unit.}
+\solution{q14-6}{9}{A}{Weights are shared over positions. Spatial work can quadruple without adding parameters.}
+\solution{q14-6}{10}{C}{Detaching stops derivatives, not forward values. It neither supplies future data nor changes depth.}
+\null
+\paper{a14-11}{ANSWERS   /   11--20}{\hyperref[q14-1]{Return to questions}}{Mock exam 3}
+\solution{q14-11}{11}{C}{The normal direction lies in the projection's nullspace. A nonzero in-plane displacement survives, and scaling or rotating a nonzero projected component changes the result.}
+\solution{q14-11}{12}{A}{Input-dependent weights can blend different model types. Neither identical outputs nor hard routing is required.}
+\solution{q14-11}{13}{D}{The update is step size times gradient. A tiny step needs neither stationarity nor a singular Hessian.}
+\solution{q14-11}{14}{A}{The standard deviation is two, so the sample is $3-2$. Using four confuses variance with scale; the sign comes from the draw.}
+\solution{q14-11}{15}{C}{The squared-error term is rescaled uniformly. The optimizing mean does not change just because its penalty is rescaled.}
+\solution{q14-16}{16}{A}{Absolute deviations are minimized at a median. The remaining objectives preserve the squared-error minimizer.}
+\solution{q14-16}{17}{C}{They compute equal activations and subtract exactly. Their presence does not guarantee a visible bend.}
+\solution{q14-16}{18}{A}{The output approaches one, so $p(1-p)$ approaches zero. The sigmoid remains defined.}
+\solution{q14-16}{19}{D}{Zero scores place the projection at the centered origin. Restoring the training mean translates back; discarded components may still exist.}
+\solution{q14-16}{20}{B}{The second axis carries more variance. A one-dimensional representation removes the lower-variance direction.}
+\null
+\paper{a15-1}{ANSWERS   /   1--10}{\hyperref[q15-1]{Return to questions}}{Mock exam 4}
+\pdfbookmark[0]{Key: Mock exam 4}{key15}
+\solution{q15-1}{1}{B}{Sum signed contributions and divide by three. Three is the sum, seven ignores signs and four retains only the last case.}
+\solution{q15-1}{2}{A}{The weighted average of unchanged impurities equals the parent. The children may still be mixed.}
+\solution{q15-1}{3}{B}{A changed viewpoint breaks a location shortcut. It does not remove parameters or mandate a particular output.}
+\solution{q15-1}{4}{B}{Constant values have zero standard deviation regardless of their mean. Other columns are unaffected.}
+\solution{q15-1}{5}{C}{Frozen matched probes isolate linear accessibility. Rank and reconstruction do not identify which information is accessible. Fine-tuning allows the representation itself to change.}
+\solution{q15-6}{6}{C}{The length and head-count factors cancel. Both keys and values scale by the same product.}
+\solution{q15-6}{7}{A}{The gap is a measurable output even without a rank reversal. A single patch cannot establish a unique mechanism.}
+\solution{q15-6}{8}{D}{Variability across fitted models is variance. It does not by itself reveal the target mean, noise or penalty.}
+\solution{q15-6}{9}{C}{There are no predicted positives, but actual positives and a nonempty population exist. Recall is zero and the miss rate is one.}
+\solution{q15-6}{10}{A}{Summed outer products ignore row order. Individual row positions change, and signs remain arbitrary.}
+\null
+\paper{a15-11}{ANSWERS   /   11--20}{\hyperref[q15-1]{Return to questions}}{Mock exam 4}
+\solution{q15-11}{11}{C}{The dot product pairs coordinates of the final vectors. The encoders may use different inputs, depths and token counts.}
+\solution{q15-11}{12}{B}{The directional derivative is the dot product, which vanishes. Curvature can still change the actual loss.}
+\solution{q15-11}{13}{D}{The sign flips, while magnitude is multiplied by less than one. Two steps multiply by $0.64$, not one.}
+\solution{q15-11}{14}{D}{Begin with one position and expand by two per layer. Adjacent windows overlap; neither addition of widths nor multiplication counts the union.}
+\solution{q15-11}{15}{A}{A policy cares about cumulative reward. A useful intermediate action can be unlabeled and lead to another nonterminal state.}
+\solution{q15-16}{16}{C}{The residual $y-F$ is negative. An upward move worsens the pointwise error; zero is appropriate only at an exact fit.}
+\solution{q15-16}{17}{B}{Proportional columns are dependent. Invertibility, unique coordinates and an orthonormal basis are impossible.}
+\solution{q15-16}{18}{D}{Its row space has rank one. Zero directions reconstruct only the mean, and extra directions are unnecessary.}
+\solution{q15-16}{19}{A}{Selecting a maximum rewards favorable noise even with fixed weights. A common split supports pairwise comparison but does not remove selection bias. Evaluate the chosen model on fresh data.}
+\solution{q15-16}{20}{D}{A counter and a gradient do not prove a specific weight moved. Rounded losses can hide movement. Take a copy, not a second reference to the same mutable tensor.}
+\null
+\paper{a16-1}{ANSWERS   /   1--10}{\hyperref[q16-1]{Return to questions}}{Mock exam 5}
+\pdfbookmark[0]{Key: Mock exam 5}{key16}
+\solution{q16-1}{1}{D}{Identical inputs answer every feature test identically. Depth, criterion and stopping rules do not supply a distinguishing feature.}
+\solution{q16-1}{2}{B}{A common exponential factor cancels between numerator and denominator. Every probability and the observed-label loss stay fixed.}
+\solution{q16-1}{3}{A}{Opposite linear trends can cancel. Zero correlation does not exclude nonlinear dependence or imply a constant variable.}
+\solution{q16-1}{4}{D}{The projector's image is the two-dimensional column space. Three is the discarded dimension; five is the ambient dimension.}
+\solution{q16-1}{5}{C}{Substitute to obtain $h_2=wx_1+x_2$. The current input is additive and the initial-state term is zero.}
+\solution{q16-6}{6}{A}{Match everything except initialization and evaluate on the same held-out cases. Freezing changes the trainable set, unequal tuning confounds the comparison, and a before-after test lacks a random baseline.}
+\solution{q16-6}{7}{C}{Vary only $x$. The product changes at rate $y$, and the sum at rate one. The function value and input seed are not the derivative.}
+\solution{q16-6}{8}{B}{The linear objective cannot decrease in a feasible direction. The other functions have zero derivative at zero.}
+\solution{q16-6}{9}{D}{Exponentiating zero gives unit variance. The Gaussian family remains Gaussian; zero log variance is not zero variance.}
+\solution{q16-6}{10}{B}{Adam carries prior moment estimates. The other rules are determined by the current gradient and the common step scale.}
+\null
+\paper{a16-11}{ANSWERS   /   11--20}{\hyperref[q16-1]{Return to questions}}{Mock exam 5}
+\solution{q16-11}{11}{C}{A new member can correct errors or introduce them. Neither a guaranteed improvement nor inevitable degradation follows from diversity alone.}
+\solution{q16-11}{12}{A}{All positive-negative pairs tie and receive half credit. Calibration on this sample provides no ranking discrimination.}
+\solution{q16-11}{13}{D}{The active gate has local slope one. The weight derivative contains the zero input; the input derivative is $w$.}
+\solution{q16-11}{14}{A}{Every zero score exponentiates to one. The forbidden entry participates in a uniform distribution unless explicitly excluded.}
+\solution{q16-11}{15}{C}{The spatial footprint is one location. It still spans the input channels but has no automatic spatial or temporal reach.}
+\solution{q16-16}{16}{D}{Evaluation uses stored statistics, so duplication does not alter the normalization of a fixed input.}
+\solution{q16-16}{17}{B}{The feature itself looks ahead within a row. A chronological split protects the boundary between rows, not their contents. Use a point-in-time snapshot or omit the field.}
+\solution{q16-16}{18}{B}{Multiplication by the retained directions reconstructs the centered projection. Offsets, lost coordinates and labels are not encoded.}
+\solution{q16-16}{19}{C}{Predicted positives form a growing set. Events can leave the missed group, while any of the other counts can rise.}
+\solution{q16-16}{20}{A}{The distinguishing feature is a sequence of noise levels with a learned reverse process. A Gaussian starting point by itself would not distinguish these families.}
+\null
+

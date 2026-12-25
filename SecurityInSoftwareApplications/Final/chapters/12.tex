@@ -1,0 +1,172 @@
+\Needspace{6\baselineskip}
+\section{Saltzer and Schroeder Design Principles}
+Eight principles turn the design choices in SSA-10 into questions about the architecture.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Foundational design principles and their engineering questions.}
+\label{tab:ssa12-design-principles}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{3.0cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Principle} & \coltitle{Design meaning} & \coltitle{Review question} \\
+\rowcolor{TableBand}Least privilege & Each user/component receives only the authority needed for its task & Which operation or data can this component access unnecessarily? \\
+Economy of mechanism / simplicity & Keep the protection mechanism small and understandable & Can the policy or implementation be simplified without losing a requirement? \\
+\rowcolor{TableBand}Open design & Do not rely on secrecy of the mechanism; protect a small set of secrets such as keys & Would the control still work if the design and source were public? \\
+Complete mediation & Check every security-sensitive access at a non-bypassable point & Can a client or alternate API bypass the check? \\
+\rowcolor{TableBand}Fail-safe defaults & Deny unless a policy explicitly permits access; install securely by default & What happens when configuration or authorization is missing? \\
+Separation of privilege & Require independent conditions for especially sensitive actions where appropriate & Does one compromised credential or control grant total authority? \\
+\rowcolor{TableBand}Least common mechanism & Minimize shared mechanisms and shared state across users/components & Could a shared resource create covert flow or cross-user interference? \\
+Psychological acceptability & Make protection usable so users follow it routinely & Does the secure workflow fit users' mental model and task? \\
+\tableend
+\end{tabularx}
+\end{table}
+
+\Needspace{5\baselineskip}
+\subsection{Least Privilege and Economy of Mechanism}
+Least privilege limits damage from an accident, error, or attack and reduces unintended interactions among privileged components. It applies internally as well as to accounts: only the smallest code region that needs a privilege should receive it. A more complex permission policy may be more precise but harder to implement and review, so simplicity is a security property when it makes the mechanism inspectable.
+
+\Needspace{5\baselineskip}
+\subsection{Open Design, Complete Mediation, and Defaults}
+Open design assumes an adversary can learn the mechanism. Passwords and private keys may remain secret; the algorithm and policy mechanism should withstand public scrutiny. Complete mediation requires checks at the enforcement point for every access. In a client-server design, the server must authorize requests because clients are controlled by users and can be modified. Fail-safe defaults begin from denial and grant only explicitly permitted operations.
+
+\Needspace{5\baselineskip}
+\subsection{Separation of Privilege, Least Common Mechanism, and Usability}
+Separation of privilege requires more than one condition for a sensitive operation when that reduces the chance that one failure grants full access. Least common mechanism reduces shared components and shared state, which can create unintended information flows or common failure points. Psychological acceptability recognizes that controls which frustrate users are likely to be bypassed or disabled; a usable design makes the secure action the ordinary action.
+
+These principles may conflict. A very fine-grained authorization system can support least privilege but violate economy of mechanism if it becomes too complicated to administer. Shared services can simplify operations while violating least common mechanism. Design review should document the trade-off and the assumptions that justify it.
+
+\Needspace{6\baselineskip}
+\section{NIST SP 800-160 Design Principles}
+The lecture reproduces a design-principle checklist from NIST SP 800-160 Volume 1, Appendix F. The breadth of the list reinforces that secure design concerns architecture, system behavior, lifecycle processes, usability, and performance—not only code-level access checks.
+
+\begingroup
+\tableformat
+\begin{longtable}{>{\rowkey\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{\dimexpr\linewidth-4.6cm-4\tabcolsep\relax}}
+\caption{NIST SP 800-160 Volume 1 Appendix F headings shown in SSA-12. The short explanations are pedagogical summaries, not official NIST wording.}\label{tab:ssa12-nist-principles}\\
+\rowcolor{TableHead}
+\coltitle{Principle} & \coltitle{Design consideration} \\
+\endfirsthead
+\rowcolor{TableHead}
+\coltitle{Principle} & \coltitle{Design consideration} \\
+\endhead
+\rowcolor{Work!12}\multicolumn{2}{l}{\textcolor{Work}{\sffamily\bfseries Security Architecture and Design}}\\*
+\rowcolor{TableBand}Clear Abstractions & Make interfaces and responsibilities explicit so security properties can be reasoned about at the right level. \\
+Least Common Mechanism & Reduce shared mechanisms that create unnecessary coupling or information flow. \\
+\rowcolor{TableBand}Modularity and Layering & Separate responsibilities and place security controls at well-defined boundaries. \\
+Partially Ordered Dependencies & Constrain dependency relationships to reduce cycles and uncontrolled trust. \\
+\rowcolor{TableBand}Efficiently Mediated Access & Enforce access policy effectively at the point where resources are used. \\
+Minimized Sharing & Share only what components need; isolate sensitive state where possible. \\
+\rowcolor{TableBand}Reduced Complexity & Keep security-relevant design and implementation understandable. \\
+Secure Evolvability & Allow change without silently invalidating security assumptions. \\
+\rowcolor{TableBand}Trusted Components & Identify and minimize components on which security depends. \\
+Hierarchical Trust & Make trust relationships and levels explicit. \\
+\rowcolor{TableBand}Inverse Modification Threshold & Require stronger authority for changes that weaken protections. \\
+Hierarchical Protection & Layer protection according to the sensitivity and authority of system elements. \\
+\rowcolor{TableBand}Minimized Security Elements & Keep the number of security-critical elements small and reviewable. \\
+Least Privilege & Minimize authority for users, processes, and components. \\
+\rowcolor{TableBand}Predicate Permission & Express access in terms of explicit, evaluable conditions. \\
+Self-Reliant Trustworthiness & Avoid unnecessary dependence on external mechanisms for core trustworthiness. \\
+\rowcolor{TableBand}Secure Distributed Composition & Preserve security properties when components are composed across boundaries. \\
+Trusted Communication Channels & Protect the identity, integrity, and confidentiality properties required by communication. \\
+\rowcolor{Work!12}\multicolumn{2}{l}{\textcolor{Work}{\sffamily\bfseries Security Capability and Intrinsic Behaviors}}\\*
+\rowcolor{TableBand}Continuous Protection & Maintain protections across states and lifecycle phases. \\
+Secure Metadata Management & Protect metadata that controls access, interpretation, or system behavior. \\
+\rowcolor{TableBand}Self-Analysis & Support monitoring and evaluation of the system's own security-relevant state. \\
+Accountability and Traceability & Preserve trustworthy records that support attribution and investigation. \\
+\rowcolor{TableBand}Secure Defaults & Start from a protective configuration. \\
+Secure Failure and Recovery & Handle faults and recovery without relaxing protection. \\
+\rowcolor{TableBand}Economic Security & Consider incentives and costs that affect security decisions and operation. \\
+Performance Security & Ensure performance constraints do not silently undermine security. \\
+\rowcolor{TableBand}Human-Factored Security & Account for user capability, workflow, and likely mistakes. \\
+Acceptable Security & Balance controls with system mission and operating constraints. \\
+\rowcolor{Work!12}\multicolumn{2}{l}{\textcolor{Work}{\sffamily\bfseries Life Cycle Security}}\\*
+\rowcolor{TableBand}Repeatable and Documented Procedures & Make security work reproducible and reviewable. \\
+Secure System Modification & Preserve security when the system or configuration changes. \\
+\rowcolor{TableBand}Procedural Rigor & Apply disciplined review and execution to security-critical work. \\
+Sufficient Documentation & Record assumptions, interfaces, and controls needed for safe operation. \\
+\tableend
+\end{longtable}
+\endgroup
+
+The checklist is a prompt for design work, not a proof that a system is secure. A project should select the principles relevant to its mission and demonstrate how they shape the architecture and verification plan.
+
+\Needspace{6\baselineskip}
+\section{Threat-Modeling Approaches}
+Distinguish three starting perspectives:
+\begin{description}
+  \item[Attacker-centric] Begin with an adversary's goals, capabilities, and entry points; ask how the goal could be achieved.
+  \item[Design-centric] Walk through the architecture and analyze threats to each component, interface, and trust boundary.
+  \item[Asset-centric] Begin with the information or functionality entrusted to the system and trace the ways it could be exposed, modified, or made unavailable.
+\end{description}
+
+These perspectives complement one another. Attacker-centric analysis can miss assets outside a chosen scenario; design-centric analysis can become a checklist disconnected from impact; asset-centric analysis needs a clear system model and threat set. Combining them improves coverage.
+
+\Needspace{6\baselineskip}
+\section{STRIDE and Data-Flow Threat Modeling}
+The Microsoft STRIDE approach decomposes a system into components using a simple data-flow diagram, identifies trust boundaries, analyzes each component for threat classes, and then selects mitigations. The lecture associates each category with a security property:
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{STRIDE categories and properties listed in SSA-12.}
+\label{tab:ssa12-stride}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{3.3cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Threat} & \coltitle{Security property challenged} & \coltitle{Design question} \\
+\rowcolor{TableBand}Spoofing & Authentication & Can a principal or component impersonate another? \\
+Tampering & Integrity & Can data or code be altered without authorization? \\
+\rowcolor{TableBand}Repudiation & Non-repudiation/accountability & Can an actor deny an action without trustworthy evidence? \\
+Information disclosure & Confidentiality & Can a protected value reach an unauthorized observer? \\
+\rowcolor{TableBand}Denial of service & Availability & Can an actor prevent legitimate work or exhaust resources? \\
+Elevation of privilege & Authorization & Can a principal gain authority beyond its assigned role? \\
+\tableend
+\end{tabularx}
+\end{table}
+
+STRIDE is a brainstorming aid, not an automatic threat generator. For each component, record the asset, trust boundary, attacker capability, plausible impact, current controls, and residual risk. The Microsoft Threat Modeling Tool is named in the lecture as a supporting tool; the method remains valid independently of any particular product.
+
+\Needspace{6\baselineskip}
+\section{CERT Attack Modeling and Attack Trees}
+CERT attack modeling begins with a simple design overview, decomposes an attacker's objective into conditions that must hold, and identifies countermeasures based on attack patterns. An attack tree uses AND and OR relationships: an OR node means an attacker can choose among alternatives; an AND node means all child conditions are required for that route.
+
+A pattern describes a goal, the assumptions it depends on and the resulting change to the system. For example, an invalid memory access depends on an unmet range or lifetime obligation. The design review should assign responsibility for enforcing that obligation at a specific boundary.
+
+Consider a tree for the goal “read confidential data.” One route combines obtaining a valid password (for example, through phishing or credential reuse) with passing MFA; another route combines locating an exposed backup with finding it unencrypted. This illustrates alternative paths and defense opportunities: MFA reduces one route, while backup access controls and encryption reduce another.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[masternode,minimum width=3.0cm,minimum height=0.8cm] at (6.0,5.0) (goal) {Read confidential data};
+  \node[draw=SapienzaRed,fill=SoftRed,rounded corners,minimum width=0.8cm] at (6.0,4.0) (or) {OR};
+  \node[clientnode,minimum width=4.2cm,minimum height=0.8cm] at (3.0,3.0) (account) {Access data using an account};
+  \node[clientnode,minimum width=4.2cm,minimum height=0.8cm] at (9.0,3.0) (backup) {Read an exposed backup};
+  \node[draw=DeepGreen,fill=SoftGreen,rounded corners,minimum width=0.8cm] at (3.0,2.1) (and1) {AND};
+  \node[draw=DeepGreen,fill=SoftGreen,rounded corners,minimum width=0.8cm] at (9.0,2.1) (and2) {AND};
+  \node[storagenode,minimum width=3.0cm] at (1.2,1.0) (password) {Valid credentials};
+  \node[storagenode,minimum width=2.6cm] at (4.45,1.0) (mfa) {MFA met};
+  \node[storagenode,minimum width=3.2cm] at (8.05,1.0) (locate) {Exposed copy};
+  \node[storagenode,minimum width=3.2cm] at (11.8,1.0) (plain) {Readable data};
+  \draw[control] (goal) -- (or);
+  \draw[control] (or) -- (account);
+  \draw[control] (or) -- (backup);
+  \draw[control] (account) -- (and1);
+  \draw[control] (backup) -- (and2);
+  \draw[control] (and1) -- (password);
+  \draw[control] (and1) -- (mfa);
+  \draw[control] (and2) -- (locate);
+  \draw[control] (and2) -- (plain);
+\end{tikzpicture}
+\caption{Simplified read-confidential-data attack tree. OR denotes alternative routes; AND denotes conditions required together.}
+\label{fig:ssa12-attack-tree}
+\end{figure}
+
+\begin{examplebox}{Which controls cover the entire tree?}
+Read an OR as a choice of routes and an AND as a list of prerequisites. Let $P$ and $M$ stand for the two account conditions, and $E$ and $R$ for an exposed copy and readable data. The unwanted outcome is
+\[
+  G=(P\land M)\lor(E\land R).
+\]
+To rule it out, negate the goal: $\neg G=(\neg P\lor\neg M)\land(\neg E\lor\neg R)$. Break at least one prerequisite on \emph{each} route. Even perfect account controls leave the second route open if a readable copy is exposed. The conclusion covers only the routes in the model.
+\end{examplebox}

@@ -1,0 +1,43 @@
+\lesson{adam}{What an optimizer remembers}{Training dynamics}
+\why{A gradient tells us what the loss is doing now. Optimizers differ in how they let previous gradients influence the next move.}
+\visual{Three histories with the same final gradient}{
+\foreach \y/\title/\seq in {2/Consistent/{1,1,1,1},1/Alternating/{-1,1,-1,1},0/One large spike/{3,1,1,1}}{
+\node[txt,anchor=east] at (-.6,\y){\title};
+\foreach \g [count=\i] in \seq{
+\ifnum\g<0\def\c{Trap}\else\def\c{Term}\fi
+\draw[->,very thick,\c] (2.1*\i-2,\y)--++({.49*\g},0);}
+}
+\node[txt,Work] at (6.6,-.65){Now};}
+{Arrows represent signed gradients, not descent steps. Opposite signs can cancel in a running mean. Squaring removes that cancellation and emphasizes the spike.}
+\field{Compare the updates}{SGD uses the current mini-batch gradient. Momentum carries a signed running direction. Nesterov momentum evaluates the gradient at a look-ahead point in a common formulation. AdaGrad accumulates squared gradients; an exponential average, as in RMSProp, lets older spikes fade.}
+\begin{resultbox}[title=Adam combines direction and scale]
+\[
+ m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\quad
+ v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2 .
+\]
+With zero initial moments, divide by $1-\beta_1^t$ and $1-\beta_2^t$ respectively to form $\hat m_t,\hat v_t$. The update subtracts $\eta\hat m_t/(\sqrt{\hat v_t}+\epsilon)$ coordinatewise.
+\end{resultbox}
+\field{Read the first step}{At the first step the corrected moments are $g$ and $g^2$. If $|g|\gg\epsilon$, the step is approximately the learning rate times the sign, not the raw gradient magnitude.}
+\trap{AdamW applies decay separately. Adding a penalty gradient inside Adam also changes its moment estimates, so the two operations generally differ.}
+\recall{Does a large second moment imply a consistent direction?}{No. A rapidly alternating gradient can have a large second moment and a small signed mean.}
+
+\lesson{diagnose}{Read a training run before changing it}{Training diagnostics}
+\why{The same disappointing validation score can mean a model is too flexible, too restricted or simply not updating. The next experiment should distinguish these explanations.}
+\visual{Read the gap and the direction together}{
+\foreach \u/\title in {0/Not learning,4.8/Overfitting,9.6/Still improving}{
+\begin{scope}[shift={(\u,0)}]
+\draw[->] (0,0)--(3.8,0);\draw[->] (0,0)--(0,3);
+\ifdim\u pt=0pt
+\draw[Term,very thick] (.1,2.2)--(3.5,2.15);\draw[Trap,very thick] (.1,2.5)--(3.5,2.45);
+\else
+\draw[Term,very thick] (.1,2.4) ..controls (1,.45) and (2,.5).. (3.5,.27);
+\ifdim\u pt<6pt
+\draw[Trap,very thick] (.1,2.6) ..controls (1,.2) and (2,1).. (3.5,2.1);
+\else \draw[Trap,very thick] (.1,2.6) ..controls (1.1,1.3) and (2,.88).. (3.5,.64);\fi\fi
+\node[txt] at (1.8,-.4){\title};\end{scope}}
+}{Horizontal axis: training progress. Vertical axis: loss. Blue is training, red is validation. These are diagnostic sketches, not measured curves.}
+\field{Both curves are flat}{Try to fit a tiny fixed batch with stochastic regularization disabled. Check target encoding, gradient norms and whether an optimizer step changes a parameter. Success establishes that fitting is possible, not that the model generalizes.}
+\field{Training improves while validation worsens}{Compare checkpoints using the chosen validation metric. Earlier stopping, augmentation or stronger regularization may help. Do not select among them by repeatedly examining test scores.}
+\field{Predictions change at evaluation}{Check whether dropout is disabled and BatchNorm is using appropriate running statistics. A small or shifted batch may give poor statistics even with correct code. LayerNorm uses features within the current example instead.}
+\trap{Training loss can exceed validation loss when training uses dropout or harder augmentation. Compare the same objective under the same evaluation settings before diagnosing leakage.}
+\recall{Which curve should determine an early-stopping checkpoint?}{The validation curve for the chosen criterion. Reserve the test set for the final estimate.}

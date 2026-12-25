@@ -1,0 +1,33 @@
+\lesson{probe}{Can the model use what we can read?}{Transfer lecture, slides 19--22}
+\why{A hidden vector may contain the name of a country even if the model ignores it when predicting the capital. Reading information and testing its influence are different experiments.}
+\visual{Three questions for one hidden state}{
+\node[cell] (h) at (0,0){State $h_\ell$};
+\foreach \y/\method/\out in {1.4/Train a linear probe/Is the label decodable?,0/Apply vocabulary head/Which token scores high?,-1.4/Replace the state/Does the output change?}{
+\node[cell,fill=Rule!10,text=Rule,minimum width=4cm] (m) at (4,\y){\method};
+\node[txt,anchor=west] (n) at (7,\y){\out};
+\draw[->,Term] (h)--(m);\draw[->,Rule] (m)--(n);}
+}{The probe adds a learned readout. A logit lens reuses a vocabulary readout. An intervention changes the computation that supplies the final prediction.}
+\field{Design a controlled intervention}{Compare prompts asking for the capitals of France and Italy. At a matched position, replace one representation with the other, then run the remaining layers again. Compare the relative scores of Paris and Rome with those from the unchanged prompt.}
+\begin{resultbox}[title=Measure the difference rather than a single winner]
+For logits $s$, set $D=s_{\rm Paris}-s_{\rm Rome}$. Report $D_{\rm patched}-D_{\rm original}$. A change can be informative even if the top token stays the same.
+\end{resultbox}
+\assume{Match positions and prompt structure. Include a same-state replacement as a control and repeat across several prompt pairs. An unusual patched state can disrupt the model for unrelated reasons.}
+\trap{High attention weight alone does not establish causal importance. Value vectors, output projections and residual paths also affect the prediction.}
+\recall{What does a successful intervention support?}{The replaced state influences the measured output under the tested conditions. It does not prove that the state is the only place where the fact is stored.}
+
+\lesson{shiftlab}{Which adaptation fixes the right problem?}{Transfer lecture, slides 30--38}
+\why{The scanner changes the pixels, not the writer's intended digit. If the transformation is known, undoing it may be easier than teaching the classifier a new rule.}
+\visual{Accuracy on the same reversed-contrast scans}{
+\foreach \y/\name/\n/\lab/\c in {2/No adaptation/.049/4.9/Trap,1/Refit the head/.889/88.9/Term,0/Correct contrast/.953/95.3/Work}{
+\node[txt,anchor=east] at (-.2,\y){\name};
+\fill[MidGray!10] (0,\y-.27) rectangle ++(8,.54);
+\fill[\c!80] (0,\y-.27) rectangle ++({8*\n},.54);
+\node[txt,anchor=west] at (8.15,\y){\lab\%};}}
+{Lecture results on 946 test digits per condition. The input correction uses a reference strip; the new head uses 100 labeled transformed training scans. The methods have different information budgets.}
+\field{What the comparison establishes}{For this known inversion, correcting the input gives the highest measured accuracy. The reference strip supplies physical information about paper and ink. A head fitted on examples instead estimates a new boundary from the transformed representation.}
+\field{What it does not establish}{The experiment does not rank these strategies for every scanner. A blur or a crop can destroy information that contrast inversion preserves. A different writer population may require a new representation rather than an input correction.}
+\begin{resultbox}[title=Choose the holdout before choosing the method]
+For new handwriting, keep writers disjoint. For new scanners, hold out devices. For a future deployment period, split chronologically. Report the unit of independence alongside the number of examples.
+\end{resultbox}
+\trap{A sentiment model tested on another website and another product category changes two factors at once. The gap cannot be attributed to the site alone.}
+\recall{How could you separate site and topic?}{Collect the same topics on both sites. Compare sites within each topic and topics within each site, using a fixed scoring procedure.}

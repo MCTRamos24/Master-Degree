@@ -1,0 +1,6 @@
+\node[tile=Term] (a) at (0,0) {Define policy};
+\node[tile=Rule] (b) at (4.6,0) {Review and test};
+\node[tile=Work] (c) at (9.2,0) {Operate};
+\draw[route] (a) -- (b);
+\draw[route] (b) -- (c);
+\draw[route,draw=Work] (c.south) -- ++(0,-.65) -| (a.south);\node[below,text=Work] at (4.6,-1.07){incident evidence changes requirements};

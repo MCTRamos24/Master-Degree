@@ -1,0 +1,168 @@
+\chapter{Fuzz Testing and Automated Test Generation}
+\label{ch:ssa25}
+
+\section{Oracles, coverage, and negative cases}
+A test suite is a collection of inputs; an oracle decides whether an execution passes or reveals an error. Oracles range from detailed specifications to the weak condition “the program did not crash.” Security testing must look beyond sensible inputs and wanted behavior: attackers deliberately supply malformed, extreme, or adversarial inputs. Negative tests assert that an operation which should fail is rejected safely.
+
+The lecture uses Apple's historical “goto fail” SSL bug to motivate negative tests. A duplicated unconditional jump skipped verification logic. Broken-certificate suites such as FrankenCert test whether implementations reject invalid chains. Dead-code warnings and branch coverage might have helped reveal the defect, but neither measure alone proves correct certificate validation.
+
+\subsection{Coverage is a measurement, not an oracle}
+Statement coverage asks what fraction of statements have executed at least once; branch coverage asks whether each possible branch outcome has executed. In the lecture's example, one test with \(x>0\) can execute every statement, but two tests are needed to exercise both outcomes of the condition. Neither metric asks whether the result was correct or whether a security property was violated.
+
+High coverage targets can have a perverse effect: defensive code for rare failure conditions may be hard to trigger, encouraging teams to remove checks merely to improve a metric. The security objective is to exercise and verify defensive behavior—not to delete valuable protections to make coverage easier.
+
+Annotations can provide stronger oracles. Runtime checks generated from contracts/invariants (the slides cite SAL, JML, and OpenJML/ESC) can report when an execution violates a stated property. The lecture names Echidna as a smart-contract fuzzer that uses properties/assertions as a test oracle. Dynamic taint policies can also act as an oracle, but tracking the origin of data requires instrumentation and only covers executions actually run. An annotation is useful only if it expresses the property the security goal actually requires.
+
+\section{Black-box fuzzing}
+Fuzzing was proposed by Barton Miller in 1988. Early fuzzers fed random or very long input to utilities and correlated crashes with their inputs; this exposed unchecked returns and indexing errors. Empty, long, malformed, and boundary inputs are simple starting points. Fuzzing is effective at finding failures that have an observable oracle, but input format, state, and execution reachability limit its effectiveness.
+
+Generation-based fuzzers create inputs from a grammar or structured model. They can reach deep parser states but require effort to describe the format. Mutation-based fuzzers perturb existing seeds and are easy to start, but blind changes may rarely reach valid, interesting paths. Grammar-aware generation can improve validity; mutations can retain real-world structure.
+
+For a web application, the oracle may be application-specific rather than “process crashed”: the source suggests monitoring database errors for SQL injection and checking whether hostile markup is reflected in an HTML response for cross-site scripting. Such checks are still approximations; a response echo is evidence of a possible vulnerability, while context, browser interpretation, sanitization and execution determine exploitability.
+
+\section{Guided and white-box fuzzing}
+White-box fuzzing uses program knowledge to find inputs satisfying branch conditions. Symbolic execution executes with symbolic variables and accumulates path constraints. For the lecture's \texttt{foo} example, \texttt{y=x+3} and the error condition \texttt{y==13} imply \(x+3=13\), hence \(x=10\). If \(x\) is a uniformly random 32-bit integer, a single draw hits that one value with probability \(1/2^{32}\). A solver does not guess repeatedly: it solves the path condition directly.
+
+\subsection{Worked symbolic execution: assignments become constraints}
+The source exercise uses:
+\begin{lstlisting}[language=C,style=sparkcode,caption={SSA-25 symbolic-execution example (source p.21).},label={lst:ssa25-symbolic-program}]
+void m(int x, int y) {
+    x = x + y;
+    y = y - x;
+    if (2 * y > 8) {
+        /* branch A */
+    } else if (3 * x < 10) {
+        /* branch B */
+    }
+}
+\end{lstlisting}
+
+Let the initial values be symbolic: \(x=N\), \(y=M\). Symbolic execution substitutes expressions for program variables instead of choosing numbers:
+\begin{enumerate}
+\item Initially: \((x,y)=(N,M)\).
+\item After \texttt{x=x+y}: \(x=N+M\), \(y=M\).
+\item After \texttt{y=y-x}: \(y=M-(N+M)=-N\), so \((x,y)=(N+M,-N)\).
+\item The first guard becomes \(2y>8\), i.e. \(-2N>8\). For mathematical integers this is \(N<-4\). Any \(M\) satisfies this path condition.
+\item The second guard is reached only if the first is false: \(-2N\le8\), or \(N\ge-4\). Its own constraint is \(3x<10\), i.e. \(3(N+M)<10\). For integer \(N,M\), this is equivalent to \(N+M\le3\).
+\end{enumerate}
+
+Concrete satisfying assignments illustrate solver output. For branch A choose \(N=-5,M=0\): after the assignments \(x=-5,y=5\), so \(2y=10>8\). For branch B choose \(N=0,M=3\): \(x=3,y=0\), the first guard is false and \(3x=9<10\). To take neither branch choose \(N=0,M=4\), giving \(3x=12\). The solver returns such concrete inputs from the symbolic constraints; it does not prove that the branch's behavior is a security bug unless the test oracle identifies a violated property.
+
+The derivation assumes mathematical integer arithmetic as in the slide exercise. A real C or machine-level binary may have fixed-width arithmetic, overflow, signedness rules, and undefined behavior; then the symbolic encoding must model those semantics. This is one reason the lecture discusses SAGE on binaries rather than assuming source-level integer algebra always matches execution.
+
+The slides describe Microsoft's SAGE as using symbolic execution on x86 binaries. An initial concrete run gathers constraints; selected constraints are negated and solved to create new inputs that take alternate branches. The \texttt{bad!} example illustrates that systematic branch exploration can find an input even when random guessing is unlikely. Historical SAGE success stories include ANI/GDI and Office parsing defects; they demonstrate the technique, not a guarantee of complete path coverage.
+
+\subsection{SAGE worked example: four input characters}
+The source program receives four characters and increments a counter for each matching position: \texttt{b}, \texttt{a}, \texttt{d}, and \texttt{!}. It calls \texttt{crash()} when at least three positions match. Starting from the concrete input \texttt{good}, execution follows the path \(i_0\ne\texttt{'b'}\), \(i_1\ne\texttt{'a'}\), \(i_2\ne\texttt{'d'}\), \(i_3\ne\texttt{'!'}\), and the crash condition is false. Symbolic execution records these path constraints.
+
+To explore alternatives, the engine changes the truth value of selected character tests and solves for inputs satisfying the resulting constraints. Each of four equality tests has two outcomes, giving \(2^4=16\) possible equality/inequality combinations in the simplified model. For example, the combination \((i_0=\texttt{'b'}, i_1=\texttt{'a'}, i_2=\texttt{'d'}, i_3\ne\texttt{'!'})\) yields \texttt{bad?}, which matches three positions and reaches \texttt{crash()}. The initial input \texttt{good} itself does not; the newly solved input is interesting because it satisfies a deeper crash path.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.8cm,>=Latex]
+  \node[metadata,minimum width=3.0cm] (seed) {Concrete seed\\\texttt{good}};
+  \node[clientnode,right=of seed,minimum width=3.5cm] (path) {Symbolic run\\four \texttt{not equal} constraints};
+  \node[masternode,right=of path,minimum width=3.7cm] (solve) {Negate/select constraints\\solve for new bytes};
+  \node[datanode,below=of solve,minimum width=3.7cm] (test) {Replay candidate\\evaluate oracle / coverage};
+  \node[storagenode,below=of path,minimum width=3.5cm] (keep) {Keep interesting inputs\\e.g. new path / crash};
+  \draw[dataflow] (seed) -- (path);
+  \draw[dataflow] (path) -- (solve);
+  \draw[dataflow] (solve) -- (test);
+  \draw[control] (test) -- (keep);
+  \draw[control] (keep.west) -| (seed.south);
+\end{tikzpicture}
+\caption{The source's SAGE workflow: one concrete execution supplies path constraints; solving altered constraints produces candidates that are replayed and retained when interesting. Based on SSA-25, physical pages 24--26.}
+\label{fig:ssa25-sage-workflow}
+\end{figure}
+
+The lecture states that combining four binary character constraints yields 16 cases. In a real symbolic executor, the explored path set also depends on the initial seed, program control flow, constraint solver, environment modeling, and search strategy. Exhaustively enumerating all paths is generally infeasible: loops, complex state, system calls and path explosion limit the technique.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.2cm] at (0,3.8) (root) {Test \(i_0=\texttt{'b'}\)?};
+  \node[clientnode,minimum width=2.2cm] at (-3,2.4) (no0) {Test \(i_1=\texttt{'a'}\)?};
+  \node[clientnode,minimum width=2.2cm] at (3,2.4) (yes0) {Test \(i_1=\texttt{'a'}\)?};
+  \node[datanode,minimum width=2.5cm] at (-4.6,0.8) (n0n1) {0 matches so far};
+  \node[datanode,minimum width=2.5cm] at (-1.5,0.8) (n0y1) {1 match so far};
+  \node[datanode,minimum width=2.5cm] at (1.5,0.8) (y0n1) {1 match so far};
+  \node[datanode,minimum width=2.5cm] at (4.6,0.8) (y0y1) {2 matches so far};
+  \draw[dataflow] (root) -- node[left,font=\scriptsize]{no} (no0);
+  \draw[dataflow] (root) -- node[right,font=\scriptsize]{yes} (yes0);
+  \draw[control] (no0) -- node[left,font=\scriptsize]{no} (n0n1);
+  \draw[control] (no0) -- node[right,font=\scriptsize]{yes} (n0y1);
+  \draw[control] (yes0) -- node[left,font=\scriptsize]{no} (y0n1);
+  \draw[dataflow] (yes0) -- node[right,font=\scriptsize]{yes} (y0y1);
+  \node[storagenode,text width=2.7cm,align=center] at (-3.05,-0.65) {4 suffix combinations\\(i\(_2\)=d?, i\(_3\)=!?)};
+  \node[storagenode,text width=2.7cm,align=center] at (3.05,-0.65) {4 suffix combinations\\(i\(_2\)=d?, i\(_3\)=!?)};
+  \draw[control] (n0n1) -- (-3.05,0.0);
+  \draw[control] (n0y1) -- (-3.05,0.0);
+  \draw[control] (y0n1) -- (3.05,0.0);
+  \draw[control] (y0y1) -- (3.05,0.0);
+  \node[masternode,minimum width=9.0cm,minimum height=0.65cm] at (0,-1.75) (oracle) {Crash iff total matching positions \(\ge3\)};
+  \draw[shufflearrow] (-3.05,-1.15) -- (oracle.west);
+  \draw[shufflearrow] (3.05,-1.15) -- (oracle.east);
+\end{tikzpicture}
+\caption{Compressed decision tree for the four equality tests in SSA-25. The first two tests form four prefixes; each has four suffix combinations for positions 2 and 3, giving 16 candidate patterns. The crash oracle selects the leaves with at least three matches.}
+\label{fig:ssa25-sage-decision-tree}
+\end{figure}
+
+This compressed tree does not list all 16 strings; it groups the last two predicates. If the first two positions both match, three of the four suffix patterns reach the threshold. If exactly one matches, only the suffix where both remaining positions match reaches it. If neither matches, two positions cannot reach a threshold of three. `bad!` is the all-four-match path; `bad?` is a three-match path. The source's initial `good` execution reaches a non-crashing path, while a solver can generate one of these more informative inputs.
+
+\section{Coverage-guided evolutionary fuzzing}
+American Fuzzy Lop (afl) is presented as an evolutionary, coverage-guided approach. The source lists C/C++/Objective-C support and a 64-KB bitmap that records instrumented control-flow transitions. A mutation that reaches new coverage is retained as a promising seed; other mutations can be discarded. Mutations include bit flips, arithmetic changes, interesting values such as zero or minus one, and deleting or combining blocks. The bitmap is a compact proxy for paths: distinct executions can collide to the same bitmap, so “no new bitmap edge” does not prove equivalent behavior. The approach reduces the need to specify a complete input grammar, although instrumentation collisions and coverage blind spots remain possible.
+
+The lecture also shows a historical GIF parser vulnerability where a zero image width triggered a heap overflow in a native library called by a memory-safe-language application. This is a key boundary lesson: a safe host language cannot guarantee safety of native dependencies or foreign-function interfaces.
+
+\section{Practical fuzzing workflow}
+\begin{enumerate}
+\item Identify the attack surface and choose a reproducible harness.
+\item Define an oracle: crash, assertion failure, invariant violation, differential mismatch, or explicit security property.
+\item Seed with representative valid inputs; preserve the failing input and environment.
+\item Add sanitizers, coverage instrumentation, and time/resource limits where appropriate.
+\item Minimize and replay each failure; convert confirmed defects into regression tests.
+\item Combine mutation, grammar-aware generation, symbolic execution, and negative cases according to the bottleneck.
+\end{enumerate}
+
+\section{Chapter summary and essential terms}
+Fuzzing automates adversarial input exploration; an oracle determines whether a run reveals a violation. Black-box fuzzing can be cheap but often struggles to reach structured or deep behavior. Mutation reuses seeds; generation models an input grammar; coverage-guided mutation retains inputs that reach new paths; symbolic execution derives constraints and asks a solver for concrete values. Every approach has blind spots, cost, environmental assumptions and incomplete path coverage. Minimize and reproduce failures, turn confirmed defects into regression tests, and treat fuzzing results as evidence rather than a proof that no bug exists.
+
+\textbf{Essential terms:} test suite; test oracle; statement coverage; branch coverage; negative test; mutation-based fuzzing; grammar-based generation; symbolic execution; path constraint; SMT solver; coverage-guided fuzzing; seed corpus.
+
+\section{Exam practice}
+The questions below are newly authored practice. Historical incidents and tool names are source-derived; these are not claimed past-exam questions.
+
+\subsection*{Multiple choice}
+\begin{enumerate}
+\item Which statement best describes an oracle?\\
+(A) A count of executed lines. (B) A rule or mechanism that decides whether an execution reveals an error. (C) A random-input generator. (D) A source-code compiler.
+\item The lecture's \texttt{if (x>0) { y++; } y--;} example can achieve statement coverage with one positive test. Why is branch coverage still not complete?\\
+(A) \texttt{y--} is never executed. (B) The false outcome of the \texttt{if} has not been exercised. (C) The program has no input. (D) Statement coverage is a proof.
+\item Why can coverage targets discourage defensive programming?\\
+(A) Defensive code cannot be compiled. (B) Rare failure paths may be hard to execute, tempting teams to remove protections. (C) Coverage checks all possible inputs. (D) Branch coverage is an oracle.
+\item In symbolic execution of \texttt{y=x+3; if (y==13) abort()}, which path constraint reaches \texttt{abort}?\\
+(A) \(x=13\). (B) \(x+3=13\), so \(x=10\). (C) \(x>13\). (D) No constraint is needed.
+\item What does a coverage-guided fuzzer generally do with an input that reaches a new execution path?\\
+(A) It proves the path safe. (B) It retains the input as a potentially useful seed. (C) It deletes the input. (D) It establishes full branch coverage.
+\end{enumerate}
+
+\subsection*{Open-ended and execution exercises}
+\begin{enumerate}
+\item For \texttt{m(int x,int y)}, trace symbolically \texttt{x=x+y; y=y-x}. Starting with \(x=N,y=M\), derive the two branch constraints from \texttt{if (2*y>8) ... else if (3*x<10)} and give one concrete satisfying input for each branch.
+\item In the four-character SAGE example, explain the path constraints from the initial seed \texttt{good}, then give an input that matches at least three of \texttt{b}, \texttt{a}, \texttt{d}, \texttt{!} and reaches the crash.
+\item Design an oracle for a parser that should reject malformed input without crashing, corrupting persistent state, or leaking sensitive output. Explain what instrumentation and reset behavior the harness needs.
+\item Compare mutation-based fuzzing with grammar-based generation for a structured protocol parser. Discuss validity, setup cost, reachability and a useful hybrid strategy.
+\end{enumerate}
+
+\section*{Source and revision notes}
+\addcontentsline{toc}{section}{Source and revision notes}
+Primary source: SSA-25, physical pages 1--30. Symbolic execution and SAGE exercises follow pages 20--26; AFL follows pages 28--29. Historical vulnerabilities and tool examples are presented as course evidence, not current product guidance. Newly authored questions are identified as practice.
+
+\begin{quickreview}
+\begin{enumerate}
+\item What is an oracle, and why is “no crash” weak?
+\item How does symbolic execution generate inputs for a branch?
+\item Compare generation-based, mutation-based, and coverage-guided fuzzing.
+\item Why can a memory-safe program still contain a buffer overflow?
+\end{enumerate}
+\end{quickreview}

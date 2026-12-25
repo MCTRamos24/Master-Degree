@@ -1,0 +1,107 @@
+\Needspace{6\baselineskip}
+\section{Why Integrate Security into the Lifecycle?}
+A conventional lifecycle includes requirements, design, implementation, testing, deployment, and maintenance. If security is omitted from early phases, flaws may first appear during penetration testing or after release. Late fixes can require redesign, compatibility work, retesting, operational changes, and customer communication.
+
+The course therefore emphasizes three components of secure software engineering:
+\begin{itemize}
+  \item \strong{Repeatable process:} security tasks occur reliably at defined lifecycle points.
+  \item \strong{Engineer education:} developers know common weaknesses and how to use tools and APIs safely.
+  \item \strong{Metrics and accountability:} teams track evidence, risk, remediation, and responsibility rather than relying on informal assurance.
+\end{itemize}
+
+The objective is measurable reduction of design, implementation, and documentation vulnerabilities—not a claim that software can be declared perfectly secure once and for all.
+
+\Needspace{6\baselineskip}
+\section{Security Development Lifecycle Activities}
+A Secure Development Lifecycle (SDL) supplements, rather than replaces, normal engineering. Each phase has security questions, deliverables, and review criteria. The feedback from verification, deployment, and incidents loops back to requirements and design; the Microsoft SDL diagram in the lecture is explicitly described as a spiral rather than a strict waterfall.
+Figure~\ref{fig:ssa13-sdl} presents the iterative relationship between these phases.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.2cm,minimum height=0.85cm] at (1.5,3.2) (req) {Requirements};
+  \node[clientnode,minimum width=2.0cm,minimum height=0.85cm] at (4.3,3.2) (design) {Design};
+  \node[clientnode,minimum width=2.0cm,minimum height=0.85cm] at (7.0,3.2) (impl) {Implementation};
+  \node[masternode,minimum width=2.0cm,minimum height=0.85cm] at (9.7,3.2) (verify) {Verification};
+  \node[datanode,minimum width=1.8cm,minimum height=0.85cm] at (12.2,3.2) (release) {Release};
+  \node[storagenode,minimum width=1.8cm,minimum height=0.85cm] at (14.4,3.2) (response) {Response};
+  \draw[dataflow] (req) -- (design);
+  \draw[dataflow] (design) -- (impl);
+  \draw[dataflow] (impl) -- (verify);
+  \draw[dataflow] (verify) -- (release);
+  \draw[dataflow] (release) -- (response);
+  \draw[controlbi] (response.south) .. controls +(0,-1.7) and +(0,-1.7) .. (req.south);
+  \node[font=\scriptsize,align=center] at (7.8,0.65) {Threats, architecture, code, tests, and operational feedback are revisited as the system changes.};
+\end{tikzpicture}
+\caption{Security activities integrated into a lifecycle with feedback and 19--25.}
+\label{fig:ssa13-sdl}
+\end{figure}
+
+\Needspace{5\baselineskip}
+\subsection{Requirements}
+Gather system and user context, then verify that functional, legal, operational, and security requirements are complete and consistent. Security requirements should be developed alongside other requirements, not appended after implementation. Identify assets and threats, define security policies and measurable criteria, and document assumptions. Planning at this stage is often the most efficient opportunity to choose a secure architecture.
+
+\Needspace{5\baselineskip}
+\subsection{Design}
+Architecture decisions determine components, languages, frameworks, databases, interfaces, and trust boundaries. Design activities include threat modeling, security use cases, input-data types, identification of the trusted computing base (TCB), attack-surface documentation, defense in layers, and least privilege. UMLsec and SecureUML are examples named in the course for expressing security properties in design models.
+
+\Needspace{5\baselineskip}
+\subsection{Implementation}
+Use secure coding standards, centralized security modules, secure builds and configurations, and code review. Developers need to recognize vulnerabilities such as race conditions, buffer overflows, format-string mistakes, and malicious logic. Documentation must remain aligned with implementation and interfaces.
+
+\Needspace{5\baselineskip}
+\subsection{Verification}
+Test both expected and forbidden behavior, clear security tests, track vulnerabilities, review code, and maintain verification documentation. Security testing may include fuzzing and analysis tools; findings should be prioritized and fixed at their root cause, not only suppressed or patched at one call site.
+
+\Needspace{5\baselineskip}
+\subsection{Release and Response}
+Release work includes secure management procedures, monitoring requirements, and security-upgrade procedures. Response work evaluates customer feedback, incident details, and vulnerability reports, then develops patches or updates. A secure lifecycle plans for vulnerabilities to be found after delivery; post-release response is part of the engineering process, not proof the lifecycle failed.
+
+\Needspace{6\baselineskip}
+\section{Microsoft SDL and SD3+C}
+The lecture presents Microsoft’s SDL as a structured implementation of lifecycle practices. A security advisor or “security buddy” helps product teams identify requirements, review plans, and access expertise. Design work documents guidelines, threat models, and security architecture. Implementation applies coding/testing standards, static analysis, code review, and fuzz testing. A later security push reviews high-priority and legacy code, and a Final Security Review (FSR) examines remaining risks before release. The lecture stresses that FSR is not a simple pass/fail gate; unresolved vulnerabilities may require returning to earlier phases and fixing root causes.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{SDL milestones and work products summarized from the SSA-13 Microsoft case study.}
+\label{tab:ssa13-microsoft-sdl}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.8cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Milestone & Activities emphasized in lecture & Evidence/work product \\
+\midrule
+Inception/\allowbreak requirements & Assign security advisor; identify objectives and security requirements & Milestones, requirements, responsibilities \\
+Design/\allowbreak threat modeling & Document design guidelines, architecture, attack surface, and threat model & Reviewed threat model and design decisions \\
+Implementation/\allowbreak security push & Apply coding and test standards, tools, code review, fuzzing; re-review legacy and changed code & Review records, tests, fixed and residual defect lists \\
+Release/\allowbreak FSR & Review threats, unresolved/new bugs, penetration test, documentation and ship criteria & Final security review and documented risk decision \\
+Response/\allowbreak post-ship & Evaluate field reports, tools, and processes; communicate fixes responsibly & Patches, postmortems, and process improvements \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:ssa13-microsoft-sdl} presents an SDL process gate as evidence and feedback, not merely a checklist item. A review that finds unresolved risk should return the work to the phase where the design or implementation defect can be corrected.
+
+The SD3+C paradigm summarizes product expectations:
+\begin{itemize}
+  \item \strong{Secure by Design:} architecture and implementation protect the software and its information.
+  \item \strong{Secure by Default:} assume vulnerabilities may remain and minimize harm through least-necessary privileges and protective defaults.
+  \item \strong{Secure in Deployment:} provide tools and guidance for secure configuration and operation.
+  \item \strong{Communications:} prepare to report discoveries responsibly and deliver patches or workarounds.
+\end{itemize}
+
+The lecture also reports mandatory SDL education and application, metrics for product teams, and a central security team. Such requirements make security work visible and accountable but still require technical verification on each product.
+
+\Needspace{5\baselineskip}
+\subsection{Historical SDL Outcome Illustration}
+The historical comparison of first-year security bulletins is a useful lesson in causal inference. A lower count could reflect better development practices, different exposure or different reporting. To evaluate the process, compare similar releases and examine both what was measured and what was missed.
+
+\Needspace{6\baselineskip}
+\section{Metrics, Cost, and Continuous Improvement}
+Metrics can track requirements coverage, threat-model review, code-review completion, findings by severity, remediation time, test evidence, and residual risk. A single count (such as vulnerabilities found or warnings closed) is not sufficient: teams can improve a metric while leaving real risks unaddressed. Metrics need context, sound definitions, and clear ownership.
+
+The lecture states that flaws overlooked in an early phase tend to reappear later with greater cost and time. The exact cost curve varies; the defensible engineering lesson is that late remediation often includes coordination, redesign, regression testing, release, and customer-response work that early correction can avoid.
+
+\begin{keyconcept}
+Secure software engineering is repeatable and evidence-driven: identify requirements and risks early, apply controls where the design makes them enforceable, verify the implementation, and learn from operation and incidents.
+\end{keyconcept}

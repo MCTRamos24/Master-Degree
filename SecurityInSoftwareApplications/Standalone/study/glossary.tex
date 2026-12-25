@@ -1,0 +1,138 @@
+\newcommand{\entryterm}[3]{\par\Needspace{3\baselineskip}\noindent\term{#1}\hfill{\footnotesize\sffamily\studyref{#2}}\par\nobreak\noindent #3\par\smallskip}
+\spread{glossary}{Glossary}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Abstraction}{7}{A description that keeps facts needed for a question and deliberately forgets other details.}
+\entryterm{Abstract transformer}{7}{An operation on descriptions. Its result must cover every possible concrete result for the represented inputs.}
+\entryterm{Acceptance test}{24}{A check of an end-to-end outcome against a stakeholder's stated criterion.}
+\entryterm{Access control}{10}{Enforcement of which principal may perform a given action on an object under current conditions.}
+\entryterm{Accuracy}{6}{Fraction of all classified cases labelled correctly. A large majority class can make it misleading.}
+\entryterm{AFL}{25}{the example of evolutionary testing with lightweight execution feedback, distinct from a symbolic path model.}
+\entryterm{Alias}{22}{A second reference to the same object. Mutation through either reference can affect what the other observes.}
+\entryterm{Allowlist}{5}{A definition of permitted values or operations. It must apply to the representation actually used.}
+\entryterm{Asset}{1}{Something of value to protect, such as a record, a service or the integrity of a decision.}
+\entryterm{Assurance}{2}{Justified confidence that a specified property holds under stated assumptions.}
+\entryterm{Atomicity}{11}{An operation appears indivisible at the relevant observation boundary. Its scope must cover all relevant participants.}
+\entryterm{Authentication}{1}{Establishing evidence of an identity claim, not granting permission to every resource.}
+\entryterm{Authorization}{1}{Deciding whether a particular subject may perform an action on a particular resource.}
+\entryterm{Availability}{1}{Authorized users can obtain the required service when needed.}
+}
+\shorthead{gloss14}{Black-box testing to Concolic execution}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Black-box testing}{25}{Testing based on observable behavior without depending on the internal implementation.}
+\entryterm{Bounds check}{3}{A check that an access falls within the permitted extent of a particular object. It does not establish lifetime.}
+\entryterm{Branch coverage}{24}{The fraction of defined decision outcomes exercised by the tests.}
+\entryterm{Buffer}{3}{A region of storage with a capacity in specified units. Its capacity and the length of its content need not agree.}
+\entryterm{Bytecode}{19}{An intermediate instruction representation interpreted or compiled by a runtime.}
+\entryterm{Canary}{8}{A guard value checked for changes that may signal some forms of stack corruption.}
+\entryterm{Canonicalization}{5}{Conversion to a specified common representation before an identity or policy comparison.}
+\entryterm{Capability maturity}{14}{The extent to which relevant processes are systematically performed, managed and improved.}
+\entryterm{CIA triad}{1}{Confidentiality, integrity and availability. Authentication supports these goals but is not the final A.}
+\entryterm{CMMI}{14}{Capability Maturity Model Integration, a framework for process improvement and appraisal.}
+\entryterm{Compartmentalization}{10}{Separating components and their authority so one failure need not affect the whole system.}
+\entryterm{Complete mediation}{12}{Checking every relevant access against the applicable policy, including less visible entry points.}
+\entryterm{Completeness}{20}{For a security checker, accepting every program that satisfies the selected property within the model.}
+\entryterm{Concolic execution}{25}{Concrete execution accompanied by symbolic reasoning about the conditions of that execution.}
+}
+\shorthead{gloss28}{Concrete state to Ethereum Virtual Machine}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Concrete state}{7}{A particular program configuration, such as an actual assignment of values to variables.}
+\entryterm{Concretization}{7}{The map from an abstract description to all concrete states it represents.}
+\entryterm{Confidentiality}{1}{Information is not disclosed to unauthorized observers, including through modeled indirect channels.}
+\entryterm{Control dependence}{20}{Whether an action occurs depends on a decision, even if its expression contains only public values.}
+\entryterm{Coverage}{24}{How much of a specified set of elements a test suite exercises. A coverage value does not decide correctness.}
+\entryterm{Data-flow diagram}{12}{A map of processes, stores, external entities and flows, with trust boundaries marked where assumptions change.}
+\entryterm{Data race}{11}{Conflicting accesses to the same location without the ordering required by the concurrency model, with at least one write.}
+\entryterm{DDL and DML}{9}{Data definition language describes database structures; data manipulation language concerns operations on data.}
+\entryterm{Declassification}{20}{A deliberate, limited exception to a confidentiality policy permitting a particular release.}
+\entryterm{Defence in depth}{10}{Overlapping safeguards with distinct responsibilities, evaluated for common causes of failure.}
+\entryterm{Defensive copy}{22}{A copy made at a boundary to prevent outside mutation of state on which an invariant depends.}
+\entryterm{Dynamic analysis}{6}{Reasoning from executions that actually occurred. Results depend on inputs, environment and observations.}
+\entryterm{Encoding}{5}{Representing a value according to the grammar of its destination so it retains the intended role.}
+\entryterm{Ethereum Virtual Machine}{18}{The execution model in which Ethereum contract instructions operate on state under resource constraints.}
+}
+\shorthead{gloss42}{Event to Hoare triple}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Event}{18}{A log produced by contract execution for observers. It is not a substitute for updating storage.}
+\entryterm{Explicit flow}{20}{A dependence created directly by the value used in an expression or assignment.}
+\entryterm{Fail-safe default}{10}{A default decision that withholds an operation requiring authority when the necessary evidence is absent.}
+\entryterm{False negative}{6}{A real positive case that the method fails to flag.}
+\entryterm{False positive}{6}{A clean case incorrectly flagged. The false-positive rate is conditioned on clean cases.}
+\entryterm{Fixed point}{7}{A state unchanged by the specified transformation. A stable analysis does not imply a terminating program.}
+\entryterm{Format string}{4}{A template whose directives determine how the formatter consumes and renders arguments.}
+\entryterm{Frame condition}{26}{A specification of what may change, allowing the caller to retain facts about other locations.}
+\entryterm{Fuzz testing}{25}{Automated exploration using varied inputs, with an oracle needed to interpret outcomes.}
+\entryterm{Gas}{18}{A unit of metered work in contract execution. A gas limit bounds work, not correctness.}
+\entryterm{Generation}{25}{Constructing examples from a description, such as a grammar, rather than modifying an existing example.}
+\entryterm{Grey-box testing}{25}{Testing guided by limited internal observations such as branch or edge coverage.}
+\entryterm{Heap}{3}{Storage associated with dynamically allocated objects whose lifetimes depend on allocation and reclamation.}
+\entryterm{Hoare triple}{26}{A precondition, command and postcondition. Partial correctness constrains terminating executions.}
+}
+\shorthead{gloss56}{Hybrid analysis to Mutation}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Hybrid analysis}{6}{Combining sources of evidence, such as a static model and observations from execution.}
+\entryterm{IDS}{9}{An intrusion detection system reports observations that match detection criteria. It need not prevent an operation.}
+\entryterm{Immutability}{22}{A value cannot change after construction through any relevant reference or externally observable operation.}
+\entryterm{Implicit flow}{20}{Information carried by the choice of whether or how to execute a command.}
+\entryterm{Integrity}{1}{Protection from unauthorized or improper modification of state, values or decisions.}
+\entryterm{Invariant}{26}{A predicate required to hold at specified boundaries, such as every visit to a loop head.}
+\entryterm{JML}{26}{Java Modeling Language, used to express contracts and assertions about Java programs.}
+\entryterm{Join}{7}{The least upper bound in an ordered domain. At a merge it covers both predecessor descriptions.}
+\entryterm{Lattice}{7}{A partially ordered set in which every pair has a least upper bound and a greatest lower bound.}
+\entryterm{Least privilege}{10}{Grant only the authority needed for a particular activity, for no longer than needed.}
+\entryterm{Lifetime}{3}{The period during which an object exists according to the language model.}
+\entryterm{Low equivalence}{20}{Two states agree on all data visible to the designated low-level observer.}
+\entryterm{Memory safety}{19}{A guarantee restricting memory access to valid objects and operations, within a specified language and runtime.}
+\entryterm{Mutation}{25}{Producing examples by varying existing ones. This choice is independent of the kind of execution feedback.}
+}
+\shorthead{gloss70}{Noninterference to Recall}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Noninterference}{20}{Varying secret inputs while holding public inputs fixed cannot change the observations forbidden by policy.}
+\entryterm{Oracle}{24}{A rule deciding whether observed behavior satisfies the intended property.}
+\entryterm{Ownership}{22}{A discipline specifying which component controls representation, mutation or lifetime.}
+\entryterm{Parameter binding}{9}{Supplying data separately from a statement's grammar. Ordinary value parameters do not select column names.}
+\entryterm{Partial correctness}{26}{Whenever a program started under its precondition terminates, the final state satisfies its postcondition.}
+\entryterm{Path condition}{25}{A logical description of the input constraints associated with a modeled path.}
+\entryterm{Postcondition}{26}{A property required after an operation, possibly relating the final state to its earlier state.}
+\entryterm{Precision}{6}{Among reported positives, the proportion that are true positives.}
+\entryterm{Precondition}{26}{A property the caller must establish before relying on an operation's guarantees.}
+\entryterm{Preservation}{19b}{A well-typed configuration remains well typed after each permitted execution step.}
+\entryterm{Program-counter label}{20}{The information level of the decisions controlling the current statement.}
+\entryterm{Progress}{19b}{A well-typed configuration is final or has an allowed next step in the modeled semantics.}
+\entryterm{Race condition}{11}{An outcome depends on timing or ordering in a way that can violate the intended property.}
+\entryterm{Recall}{6}{The fraction of actual positive cases correctly reported. Also called sensitivity or true-positive rate.}
+}
+\shorthead{gloss84}{Re-entrancy to Symbolic execution}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Re-entrancy}{17}{Control returns to a component before its earlier invocation has completed.}
+\entryterm{Representation exposure}{22}{Clients obtain access to internal state that should be governed by the abstraction.}
+\entryterm{Residual risk}{15}{Risk remaining after existing controls and their limitations have been considered.}
+\entryterm{SAGE}{25}{the white-box example combining execution observations with symbolic path reasoning.}
+\entryterm{SDL}{13}{Security Development Lifecycle: security requirements, design, implementation, verification, release and response activities.}
+\entryterm{Smart contract}{16}{A program that implements state transitions under a ledger's execution rules.}
+\entryterm{Soundness}{7}{A claim that conclusions hold under a model. A sound over-approximation contains all represented concrete behavior.}
+\entryterm{Spatial safety}{3}{An access respects the boundaries of the intended object.}
+\entryterm{SSE-CMM}{14}{Systems Security Engineering Capability Maturity Model, separating practices from the capability to carry them out.}
+\entryterm{Stack frame}{3}{The state associated with an active function call, often including automatic local storage.}
+\entryterm{Static analysis}{6}{Reasoning about a program without executing it on the inputs being studied.}
+\entryterm{Store}{19b}{A mapping from program variables or locations to current values.}
+\entryterm{STRIDE}{12}{Spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege.}
+\entryterm{Symbolic execution}{25}{Representing input values by symbols and reasoning about expressions and decisions along paths.}
+}
+\shorthead{gloss98}{Taint analysis to Widening}
+{\small\setlength{\parskip}{2pt}
+\entryterm{Taint analysis}{6}{Tracking data of a specified origin to operations with a policy on permissible inputs.}
+\entryterm{Temporal safety}{3}{An object is accessed only while its lifetime permits that access.}
+\entryterm{Threat model}{12}{A description of assets, relevant capabilities, assumptions, unwanted outcomes and controls.}
+\entryterm{TOCTOU}{11}{A time-of-check to time-of-use gap: a fact checked earlier may no longer hold when relied upon.}
+\entryterm{Total correctness}{26}{Partial correctness together with termination under the specified precondition.}
+\entryterm{Trust boundary}{12}{A point where assumptions about a principal, data or the execution environment change.}
+\entryterm{Trusted computing base}{2}{The components that must behave correctly for a particular security claim to hold.}
+\entryterm{TSP-Secure}{14}{A team-oriented process that incorporates security planning, defect management and review into development.}
+\entryterm{Type safety}{19b}{Well-typed programs avoid specified kinds of stuck states or invalid operations under the language semantics.}
+\entryterm{Validation}{5}{Checking that a value belongs to the intended domain, with explicit units and representation.}
+\entryterm{Variant}{26}{A measure in a well-founded order that strictly decreases on every loop iteration.}
+\entryterm{Verification condition}{26}{A logical obligation whose validity supports a specified claim about a program.}
+\entryterm{Weakest precondition}{26}{The least restrictive initial condition sufficient for the required outcome under the stated semantics.}
+\entryterm{White-box testing}{25}{Testing informed by implementation structure or semantics, such as a symbolic model.}
+\entryterm{Widening}{7}{An extrapolation that guarantees stabilization under its stated conditions, sometimes losing precision.}
+}

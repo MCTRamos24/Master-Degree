@@ -1,0 +1,414 @@
+\paper{q0-1}{TOPIC PRACTICE   /   CHAPTER I}{Questions 1--5 of 15}{Learning paradigms}
+\pdfbookmark[0]{Learning paradigms}{quiz0}
+\question{1}{In Mitchell's definition, a well-posed learning problem specifies:}{A training set and an arbitrary stopping rule.}{The target labels but not the task.}{Only the model architecture and optimizer.}{Task, performance measure, and experience.}
+\question{2}{A supervised-learning dataset differs from an unlabeled dataset because it contains:}{A reward observed only after a sequence of actions.}{A prescribed input-output target for each training example.}{No examples until inference time.}{Only the input distribution and no target information.}
+\question{3}{The i.i.d. assumption says training examples are modeled as:}{Samples whose labels are always balanced.}{Dependent samples with a fixed chronological order.}{Identical copies of the first observation.}{Independent draws from a common distribution.}
+\question{4}{A model that outputs a probability for each class before choosing one label separates:}{Classification from all forms of supervised learning.}{Training data from validation data, according to which split produced the probability.}{The class prior from every feature.}{Probability estimation from the later decision rule (threshold or argmax).}
+\question{5}{One-hot encoding a nominal class with $K$ categories creates:}{A scalar whose magnitude encodes category order.}{A length-$K$ vector of all zeros.}{A length-$K$ vector with one active coordinate.}{A probability distribution learned without data.}
+\null
+\paper{q0-6}{TOPIC PRACTICE   /   CHAPTER I}{Questions 6--10 of 15}{Learning paradigms}
+\question{6}{A feature scaler is fitted before a train/test split and uses all observations. The main risk is:}{Test examples are removed from the dataset.}{Information from the test distribution leaks into training preprocessing.}{The target labels are silently converted into one-hot vectors, which changes the learning task.}{The model can no longer optimize gradients.}
+\question{7}{Generalization performance concerns expected behavior on:}{The training observations after memorization.}{New examples from the deployment distribution.}{Any distribution selected after seeing test labels.}{The validation set alone, regardless of deployment.}
+\question{8}{A generative model is distinguished by modeling or producing:}{New data samples or a data distribution, possibly conditionally.}{Only the decision boundary that separates the classes, without modeling how inputs arise.}{Only a scalar reward sequence.}{A deterministic mapping that cannot use labels.}
+\question{9}{In clustering without class labels, the learner primarily receives:}{Correct class labels for every observation.}{A known test-set confusion matrix.}{Observations and a criterion for organizing their structure.}{A reward for every possible cluster assignment.}
+\question{10}{In reinforcement learning, a policy is evaluated through:}{The entropy of the state observations collected by the policy, regardless of reward.}{Expected cumulative reward under interaction with an environment.}{The average squared error on fixed regression labels only.}{The number of parameters in its neural network.}
+\null
+\paper{q0-11}{TOPIC PRACTICE   /   CHAPTER I}{Questions 11--15 of 15}{Learning paradigms}
+\question{11}{The validation set is most appropriately used to:}{Fit parameters when labels are unavailable.}{Replace training examples in every optimization step.}{Keep tuning the model after each look at the final test result until the score improves.}{Compare model choices and select hyperparameters before final testing.}
+\question{12}{A held-out test set should be consulted primarily:}{Once all choices are fixed, for the final evaluation.}{To estimate training gradients.}{Before preprocessing is fitted, so that scaling statistics also reflect the test inputs.}{At every epoch to select whichever model looks best.}
+\question{13}{A useful learned representation is not automatically interpretable because:}{Representations cannot be evaluated on held-out data.}{The input features must be discarded during training.}{Predictive usefulness and human-readable meaning are different properties.}{Every hidden coordinate is a causal concept.}
+\question{14}{If training error falls while validation error rises, a plausible diagnosis is:}{The selected model is beginning to overfit the training sample.}{The training labels became independent of the inputs.}{The optimizer has necessarily converged to a global optimum.}{The test observations have leaked into the objective that is being minimized.}
+\question{15}{For image captioning, a common input-output modality mapping is:}{An action sequence to an environment reward.}{Text input to scalar-only output in all settings.}{Image input to text-sequence output.}{A label sequence to a fixed image classifier only.}
+\null
+\paper{q1-1}{TOPIC PRACTICE   /   CHAPTER II}{Questions 1--5 of 15}{Vectors and bases}
+\pdfbookmark[0]{Vectors and bases}{quiz1}
+\question{1}{If $x\in\R^d$ is a column vector, a linear score with coefficient vector $w\in\R^d$ is:}{$w+x$ as a scalar.}{$wx^\top\in\R^d$ in every convention.}{$x^\top w^\top$ without a compatible product.}{$w^\top x\in\R$.}
+\question{2}{A set of vectors spans a space when:}{Its vectors are mutually orthogonal and every one of them has unit length.}{Its members are pairwise identical.}{It contains exactly one vector.}{Every vector in the space is a linear combination of that set.}
+\question{3}{A basis of a finite-dimensional vector space must be:}{Any orthogonal set, even if it does not span.}{A spanning linearly independent set.}{A set containing the zero vector.}{Any spanning set, including redundant vectors.}
+\question{4}{Coordinates relative to a non-standard basis are coefficients that:}{Must equal the standard Cartesian coordinates.}{Exist only when the vector is a basis element.}{Reconstruct the same geometric vector from the chosen basis vectors.}{Stay the same when the basis is changed, because the vector itself does not move.}
+\question{5}{If $B$ has linearly independent columns and $x=Bc$, the least-squares encoding is:}{$c=(B^\top B)^{-1}B^\top x$.}{$c=B^{-1}x$ even when $B$ is rectangular.}{$c=BB^\top x$ for every $B$.}{$c=B^\top x$ regardless of column norms and correlations.}
+\null
+\paper{q1-6}{TOPIC PRACTICE   /   CHAPTER II}{Questions 6--10 of 15}{Vectors and bases}
+\question{6}{For an orthonormal basis matrix $C$, the orthogonal projection of $x$ onto its columns is:}{$C^\top Cx$.}{$C+C^\top+x$.}{$C^{-1}x$ for every rectangular $C$.}{$CC^\top x$.}
+\question{7}{If $x=\hat x+r$ is an orthogonal projection decomposition, then:}{$r$ is always the zero vector.}{$r$ must lie inside the projected subspace.}{$r$ is orthogonal to the projected subspace.}{$\hat x$ and $r$ must always have exactly the same Euclidean norm.}
+\question{8}{A matrix $A\in\R^{m\times n}$ maps a vector $x\in\R^n$ to:}{A vector $Ax\in\R^m$.}{An $n\times m$ matrix.}{A scalar regardless of shape.}{A vector in $\R^n$ for every $m$.}
+\question{9}{The rank of a matrix equals:}{The dimension of its column space (and row space).}{Its determinant, even when it is rectangular.}{The number of nonzero entries in every matrix.}{The number of rows plus the number of columns.}
+\question{10}{If columns of $C$ are orthonormal, then:}{$C^\top C=I$.}{$C^{-1}=C$ for every rectangular $C$.}{$CC^\top=I$ for every rectangular $C$.}{$C^\top C=0$.}
+\null
+\paper{q1-11}{TOPIC PRACTICE   /   CHAPTER II}{Questions 11--15 of 15}{Vectors and bases}
+\question{11}{A one-hot vector for category 3 among five categories has:}{A normalized Gaussian distribution.}{One at coordinate 3 and zeros at the other four coordinates.}{A vector whose entries sum to zero.}{The integer 3 repeated in all five coordinates.}
+\question{12}{The dot product $x^\top y$ is zero for nonzero vectors precisely when they are:}{Both standard basis vectors.}{Orthogonal under the Euclidean inner product.}{Equal in length.}{Linearly dependent in every case.}
+\question{13}{If $X\in\R^{N\times d}$ stores observations by row and $w\in\R^d$, then $Xw$ has shape:}{$1\times N$ without transposition.}{$d\times1$.}{$N\times1$.}{$N\times d$.}
+\question{14}{A projection matrix onto a subspace is idempotent because:}{It maps every vector to zero.}{Every eigenvalue equals two.}{Projecting an already projected vector again does not change it: $P^2=P$.}{It must have determinant one.}
+\question{15}{Reconstruction error $\|x-\hat x\|_2$ differs from squared reconstruction error because:}{They are identical for any nonzero residual.}{The squared error is always negative.}{The norm includes labels but the square omits features.}{One is the square root of the other.}
+\null
+\paper{q2-1}{TOPIC PRACTICE   /   CHAPTER III}{Questions 1--5 of 15}{Optimization}
+\pdfbookmark[0]{Optimization}{quiz2}
+\question{1}{For differentiable $f$, the local direction of steepest ascent under the Euclidean norm is:}{$\nabla f/\|\nabla f\|_2$, assuming $\nabla f\ne0$.}{The Hessian times the parameter vector.}{The normalized negative gradient $-\nabla f/\|\nabla f\|_2$.}{Any vector orthogonal to the gradient.}
+\question{2}{Gradient descent on $f(\theta)$ takes a small step in the direction:}{The largest eigenvector of the Hessian only.}{$-\nabla f(\theta)$.}{A random direction independent of the objective.}{$+\nabla f(\theta)$ to minimize every function.}
+\question{3}{At an unconstrained differentiable local minimum in the interior, a necessary first-order condition is:}{$f(\theta)=0$.}{$\nabla f(\theta)=0$.}{The gradient norm equals the function value.}{Every second derivative is strictly positive.}
+\question{4}{A stationary point is not necessarily a local minimum because it may be:}{A point where the gradient is nonzero.}{A point outside the domain by definition.}{A point with no function value.}{A saddle point or local maximum.}
+\question{5}{For $f(x)=x^2$ at $x=3$, one gradient-descent step with learning rate $0.1$ gives:}{$x'=3^2-0.1$.}{$x'=0.1/6$.}{$x'=3+0.1(6)=3.6$.}{$x'=3-0.1(6)=2.4$.}
+\null
+\paper{q2-6}{TOPIC PRACTICE   /   CHAPTER III}{Questions 6--10 of 15}{Optimization}
+\question{6}{The chain rule for $y=f(g(x))$ is:}{$dy/dx=(df/dg)(dg/dx)$.}{$dy/dx$ is undefined for every composition.}{$dy/dx=f(x)g(x)$.}{$dy/dx=df/dg+dg/dx$ in general.}
+\question{7}{Reverse-mode automatic differentiation is efficient for:}{Many outputs but only one input direction in all cases.}{Functions without a forward computation graph.}{A scalar output depending on many parameters.}{Computing function values without derivatives.}
+\question{8}{Forward-mode differentiation is often attractive when:}{No derivative information is required.}{There is one scalar output and millions of inputs.}{The function is discontinuous everywhere.}{There are few input directions and many outputs.}
+\question{9}{In reverse mode, a shared intermediate used along two paths receives:}{The sum of both chain-rule contributions.}{The product of its two values.}{No gradient until the paths are identical.}{Only the contribution from its first use.}
+\question{10}{If the learning rate is too large on a narrow quadratic valley, gradient descent may:}{Oscillate across the valley or diverge.}{Remove the gradient from the computation graph.}{Make the objective convex.}{Converge faster under every objective.}
+\null
+\paper{q2-11}{TOPIC PRACTICE   /   CHAPTER III}{Questions 11--15 of 15}{Optimization}
+\question{11}{A gradient-norm stopping rule should be interpreted with:}{No dependence on parameter scaling.}{The assumption that every stationary point is globally optimal.}{A stated norm and tolerance; a small gradient does not imply global optimality.}{A mandatory test-set threshold.}
+\question{12}{Convexity of a differentiable objective guarantees that:}{Gradient descent converges to the minimum for every positive learning rate.}{Every point is a minimum.}{Every local minimum is global.}{The Hessian is negative definite everywhere.}
+\question{13}{A numerical central difference for derivative $f'(x)$ is:}{$f(x)/h$ for all functions.}{$[f(x+h)-f(x-h)]/(2h)$ for small nonzero $h$.}{$[f(x+h)+f(x-h)]/(2h)$.}{The exact derivative with no approximation error for any $h$.}
+\question{14}{Under an orthonormality constraint on columns of $C$, a gradient step generally requires:}{Replacing the objective with a classification loss.}{Adding the same constant to every column so that their lengths stay balanced.}{Making all columns equal.}{Re-orthonormalizing the updated matrix, e.g. by QR.}
+\question{15}{A computational graph makes reverse-mode AD possible by storing:}{Only the final scalar output, since derivatives can be rebuilt from that value alone.}{Operation dependencies and local derivative information from the forward pass.}{The labels of every possible input.}{A list of random parameter guesses.}
+\null
+\paper{q3-1}{TOPIC PRACTICE   /   CHAPTER IV}{Questions 1--5 of 15}{Principal components}
+\pdfbookmark[0]{Principal components}{quiz3}
+\question{1}{Before computing a covariance matrix for PCA, features are usually:}{Sorted by their class labels.}{Divided by the number of principal components.}{Centered by subtracting their training-sample means.}{Replaced by predicted labels.}
+\question{2}{For centered row-wise data $X\in\R^{n\times d}$, the $1/n$ empirical covariance is:}{$XX^\top/d$ as a $d\times d$ matrix.}{$X^\top X$ with no normalization under every convention.}{$X^\top X/n$.}{$X+X^\top$.}
+\question{3}{The first principal direction maximizes:}{The smallest eigenvalue of covariance.}{Squared reconstruction error over all unit directions.}{The number of training labels.}{Projected empirical variance over unit directions.}
+\question{4}{For symmetric covariance $\Sigma$, eigenvectors associated with distinct eigenvalues are:}{Necessarily identical.}{Orthogonal.}{Non-real.}{Unrelated to variance directions.}
+\question{5}{If two covariance eigenvalues are equal, then:}{PCA has no optimal subspace.}{Any orthonormal basis of their shared eigenspace is equally valid.}{The covariance matrix cannot be symmetric, so its eigenvectors need not be orthogonal.}{Both eigenvectors must be zero.}
+\null
+\paper{q3-6}{TOPIC PRACTICE   /   CHAPTER IV}{Questions 6--10 of 15}{Principal components}
+\question{6}{Retaining top $K$ orthonormal components reconstructs a centered point as:}{$C_K^\top C_Kx$ with arbitrary dimensions.}{$C_K+x$.}{$C_KC_K^\top x$.}{$x-C_KC_K^\top x$ only.}
+\question{7}{The residual of an orthogonal PCA projection is:}{Always parallel to the first component.}{Independent of the input point.}{Orthogonal to the retained principal subspace.}{Equal to the retained score vector.}
+\question{8}{Explained-variance ratio for the top $K$ components is:}{The squared norm of the mean vector.}{The number of retained dimensions divided by sample size.}{$\lambda_K/\lambda_1$ for every $K$.}{$\sum_{j=1}^K\lambda_j/\sum_{j=1}^d\lambda_j$, when total variance is positive.}
+\question{9}{The sign of an eigenvector can be reversed because:}{The covariance matrix changes sign whenever a coordinate axis is reversed.}{$v$ and $-v$ span the same line and give the same variance.}{Scores must always be nonnegative.}{Eigenvectors are probabilities.}
+\question{10}{PCA is unsupervised because it:}{Optimizes the accuracy of a downstream classifier directly.}{Uses input variation without requiring target labels.}{Cannot be applied to a dataset.}{Requires one label per principal component.}
+\null
+\paper{q3-11}{TOPIC PRACTICE   /   CHAPTER IV}{Questions 11--15 of 15}{Principal components}
+\question{11}{For a centered matrix with thin SVD $X=USV^\top$, the principal directions are:}{Columns of $V$.}{Diagonal entries of $S$ treated as vectors.}{Rows of $X$ sorted by norm.}{Columns of $U$ in feature coordinates.}
+\question{12}{Under covariance $X^\top X/n$, the variance associated with singular value $s_j$ is:}{$s_j^2/n$.}{$s_j/\sqrt{n}$.}{$s_j/n^2$.}{$n/s_j^2$.}
+\question{13}{The linear autoencoder view of PCA uses:}{A linear encoder and decoder forming an orthogonal projection.}{A categorical likelihood over class labels with no reconstruction term.}{A recurrent state with a causal mask over the feature order.}{A tree split at each feature.}
+\question{14}{A covariance matrix is $\begin{pmatrix}5&3\\3&5\end{pmatrix}$. What fraction of the total variance does the first principal component explain?}{0.80}{0.50}{0.625}{0.20}
+\question{15}{Directly computing an SVD of centered $X$ can be numerically preferable to eigendecomposing $X^\top X$ because:}{SVD requires labels but covariance does not.}{The covariance matrix is always singular.}{SVD removes the need to center data.}{Forming $X^\top X$ squares the spectral condition number.}
+\null
+\paper{q4-1}{TOPIC PRACTICE   /   CHAPTER V}{Questions 1--5 of 15}{Linear models and evaluation}
+\pdfbookmark[0]{Linear models and evaluation}{quiz4}
+\question{1}{Ordinary least squares minimizes:}{The determinant of the design matrix.}{The maximum predicted value.}{The number of training points whose residual is not zero.}{The sum (or mean) of the squared residuals.}
+\question{2}{The normal equations for least squares are:}{$X\beta=0$ regardless of targets.}{$XX^\top\beta=y$ for every shape.}{$\beta=Xy$ without compatible dimensions.}{$X^\top X\beta=X^\top y$.}
+\question{3}{A unique least-squares coefficient vector is guaranteed when:}{The loss is non-convex.}{The design matrix has full column rank.}{There are more features than observations in every case.}{The residuals are all zero.}
+\question{4}{In logistic regression, the sigmoid maps a real-valued logit to:}{A real number on the same scale as the logit, with no probability interpretation.}{A vector whose entries sum to one for any number of classes.}{A class label without a threshold.}{A value strictly between zero and one, interpreted as a Bernoulli probability.}
+\question{5}{A binary classifier has $TP=40$, $FP=10$, and $FN=40$. Its precision, recall, and $F_1$ score are:}{Precision $0.50$, recall $0.80$, $F_1\approx0.62$}{Precision $0.80$, recall $0.50$, $F_1=0.65$}{Precision $0.80$, recall $0.50$, $F_1\approx0.62$}{Precision $0.80$, recall $0.80$, $F_1=0.80$}
+\null
+\paper{q4-6}{TOPIC PRACTICE   /   CHAPTER V}{Questions 6--10 of 15}{Linear models and evaluation}
+\question{6}{For softmax probabilities $p$ and one-hot target $y$, cross-entropy's score gradient is:}{$p-y$.}{$y-p$ for the standard negative log-likelihood.}{$p\odot y$ only.}{The all-ones vector for every class.}
+\question{7}{Ridge regularization adds a penalty proportional to:}{The absolute sum of the coefficients.}{The number of training examples.}{The validation accuracy.}{The squared $L_2$ norm of the coefficients.}
+\question{8}{Lasso differs from ridge in that its $L_1$ penalty can:}{Eliminate the need to select a penalty strength.}{Set some fitted coefficients exactly to zero.}{Guarantee a unique solution for every design matrix.}{Make the objective differentiable at zero.}
+\question{9}{Under a standard squared-error decomposition, expected prediction error contains:}{Covariance eigenvalues alone.}{Only training error and model size.}{Squared bias, variance, and irreducible noise under the stated assumptions.}{Precision, recall, and specificity.}
+\question{10}{Cross-validation is primarily used to:}{Compute the exact population risk of the final model without any sampling assumptions.}{Guarantee i.i.d. samples.}{Estimate a selection criterion across data splits for model/hyperparameter choice.}{Replace a final untouched test set after repeated tuning.}
+\null
+\paper{q4-11}{TOPIC PRACTICE   /   CHAPTER V}{Questions 11--15 of 15}{Linear models and evaluation}
+\question{11}{Selecting a threshold after inspecting final test labels causes:}{Test-set leakage and optimistic reported performance.}{Calibration by definition.}{A valid independent test estimate, since the model weights were not changed.}{A change in the model's training distribution only.}
+\question{12}{With class imbalance, accuracy can be misleading because:}{Accuracy is always undefined for binary data.}{Predicting the majority class can score highly while missing nearly every positive.}{Accuracy excludes all true negatives.}{Precision must equal recall.}
+\question{13}{ROC AUC primarily summarizes:}{The selected threshold's confusion matrix only.}{Ranking across thresholds, not probability calibration or one operating threshold.}{Calibration at every probability value.}{The fraction of predictions exactly equal to labels.}
+\question{14}{A calibrated binary predictor ideally satisfies:}{Among cases given probability $p$, about a fraction $p$ are positive.}{Every predicted probability is either zero or one, matching the observed label exactly.}{Accuracy equals the training prevalence on every subgroup.}{AUC equals one.}
+\question{15}{Standardizing features before a split can leak information; the safe procedure is:}{Use the full dataset's test mean only.}{Normalize each feature by its target correlation.}{Fit scaling statistics on training data and reuse them on validation/test data.}{Fit separate scalers to each test fold using labels.}
+\null
+\paper{q5-1}{TOPIC PRACTICE   /   CHAPTER VI}{Questions 1--5 of 15}{Trees and ensembles}
+\pdfbookmark[0]{Trees and ensembles}{quiz5}
+\question{1}{Which statement best distinguishes a non-parametric method from a parametric one?}{Its effective complexity can grow with the sample size.}{It always stores every training example and compares each new input against all of them.}{It has no hyperparameters.}{It cannot be used for regression.}
+\question{2}{A distance-based kNN model performs poorly after one feature is measured in thousands and another between zero and one. The most direct concern is:}{kNN requires gradient descent.}{Majority voting is undefined for continuous features.}{Euclidean distance can be dominated by the large-scale feature.}{The response variable has become non-parametric.}
+\question{3}{A node has class proportions $(0.6,0.4)$. Its Gini impurity is:}{$0.97$}{$0.40$}{$0.24$}{$0.48$}
+\question{4}{A split's information gain is computed as:}{The unweighted sum of child entropies minus parent entropy.}{Parent impurity minus sample-count-weighted child impurity.}{The training accuracy of the parent node.}{The number of leaves created by the split.}
+\question{5}{Regression targets are $1,2,6,7$. Splitting into $\{1,2\}$ and $\{6,7\}$ changes the sample-count-weighted within-child MSE to:}{$6.50$}{$13.00$}{$0.25$}{$1.00$}
+\null
+\paper{q5-6}{TOPIC PRACTICE   /   CHAPTER VI}{Questions 6--10 of 15}{Trees and ensembles}
+\question{6}{Holding the metric fixed, a very small $k$ in kNN typically gives:}{A flexible boundary that can have high variance.}{Lower variance by averaging more cases.}{No dependence on the training observations.}{A smoother boundary and higher bias.}
+\question{7}{Which is the defining training difference between bagging and boosting?}{Bagging mainly reduces bias by reweighting errors; boosting mainly reduces variance by resampling.}{Bagging uses trees; boosting cannot use trees.}{Bagging keeps only the single best bootstrap model; boosting takes an equal-weight average of all of its models.}{Bagging fits learners independently on bootstrap samples; boosting fits them sequentially.}
+\question{8}{Random Forests add random feature selection primarily to:}{Make all the trees choose the same splits so their votes agree.}{Reduce tree correlation while maintaining useful individual trees.}{Guarantee zero bias.}{Eliminate the need for bootstrap sampling.}
+\question{9}{AdaBoost assigns a weak learner weighted error $\epsilon=1/4$. Its coefficient is:}{$\ln 4$}{$\tfrac12\ln(1/4)$}{$\tfrac12\ln 3$}{$1/4$}
+\question{10}{Under squared-error gradient boosting, a new weak learner is commonly fit to approximate:}{The validation-set predictions.}{The predictions of the current ensemble, so that the new learner reinforces them.}{A bootstrap sample of labels only.}{The negative loss gradient, proportional here to the residual.}
+\null
+\paper{q5-11}{TOPIC PRACTICE   /   CHAPTER VI}{Questions 11--15 of 15}{Trees and ensembles}
+\question{11}{If a bootstrap sample omits an original case, that case can serve as:}{An out-of-bag case for that fitted learner.}{A guarantee of unbiased forest error.}{A duplicate within the bootstrap sample.}{A test case that must be used for tuning.}
+\question{12}{For class proportions $(0.5,0.5)$, the Gini impurity is:}{$0.25$.}{$0$.}{$1$.}{$0.5$.}
+\question{13}{Validation-based post-pruning should:}{Remove every leaf unconditionally.}{Repeatedly tune on the final test set.}{Compare each subtree with a single leaf on validation data.}{Choose the subtree purely by training error, keeping whichever tree fits the sample best.}
+\question{14}{Out-of-fold predictions in stacking help reduce:}{Correlation among all base learners by guarantee.}{Leakage from fitting a meta-model on in-sample base predictions.}{The number of target labels to zero.}{The need for a validation procedure.}
+\question{15}{XGBoost is best described as:}{A regularized, optimized gradient-boosting system.}{A nearest-neighbor method.}{Another name for a random forest trained on bootstrap samples.}{A single tree with no objective.}
+\null
+\paper{q6-1}{TOPIC PRACTICE   /   CHAPTER VII}{Questions 1--5 of 15}{Shallow networks}
+\pdfbookmark[0]{Shallow networks}{quiz6}
+\question{1}{Why does inserting a nonlinear activation between affine layers matter?}{Without it, stacked affine layers collapse to a single affine map.}{It guarantees zero training error.}{It removes all parameters.}{It forces every decision boundary of the network to remain a single hyperplane.}
+\question{2}{For $h(x)=\max(0,2x-1)$, which statement is correct?}{It is differentiable at every point, including the threshold at $x=0.5$.}{The unit activates for $x<0.5$.}{The unit has slope 1 for every $x$.}{It is zero for $x\le0.5$ and has slope 2 for $x>0.5$.}
+\question{3}{A dense network has $d_i=3$ inputs, $D=3$ hidden units, and $d_o=2$ outputs, with biases at both layers. How many parameters?}{24}{18}{20}{17}
+\question{4}{The activation-pattern regions of ReLU units correspond to:}{A guarantee that all $2^D$ patterns are realizable.}{The number of training samples.}{Regions where each hidden unit's pre-activation sign is fixed.}{Different output classes only.}
+\question{5}{The universal approximation theorem establishes, under suitable assumptions, that:}{Gradient descent, run for long enough, always finds parameters that represent the target function exactly.}{A sufficiently wide shallow network can approximate continuous functions on a compact domain.}{A shallow network uses fewer parameters than every deep network.}{Every fitted network generalizes to all distributions.}
+\null
+\paper{q6-6}{TOPIC PRACTICE   /   CHAPTER VII}{Questions 6--10 of 15}{Shallow networks}
+\question{6}{The sigmoid derivative satisfies:}{$\sigma'(z)=\sigma(z)(1-\sigma(z))\le1/4$.}{$\sigma'(z)=1$ for every $z$.}{It is largest as $|z|\to\infty$.}{It is undefined for all negative $z$.}
+\question{7}{For sigmoid probability $p$ and binary cross-entropy target $y$, the derivative with respect to the logit $z$ is:}{$p+y$}{$p-y$}{$p(1-p)$}{$y-p$}
+\question{8}{A bias is broadcast to $N$ rows in $z=HW_2+\mathbf1 b$. The gradient for $b$:}{Sums the per-example logit gradients (scaled by the loss reduction).}{Is the product of all per-example gradients.}{Is a matrix holding one independently updated bias value for every training row.}{Is always zero.}
+\question{9}{In backpropagation, a shared parameter used at several graph locations receives:}{The sum of gradient contributions through all uses.}{The average of the parameter values taken over every location where it is used.}{No gradient through nonlinearities.}{Only the gradient from its last use.}
+\question{10}{A frozen pretrained representation with a learned linear head is useful for testing:}{Whether the pretrained model's parameters can change.}{Whether target information is linearly accessible in the representation.}{Whether the representation is causally sufficient.}{Whether all target shifts are solved.}
+\null
+\paper{q6-11}{TOPIC PRACTICE   /   CHAPTER VII}{Questions 11--15 of 15}{Shallow networks}
+\question{11}{With $d_i=2$, $D=4$, and $d_o=3$, a dense one-hidden-layer network with biases has how many parameters?}{$4(2)+3(4)=20$ only.}{$2+4+3=9$.}{$2\cdot4\cdot3=24$ and no biases.}{$4(2+1)+3(4+1)=27$.}
+\question{12}{On an interval with a fixed ReLU active set, a scalar-input shallow network is:}{Constant for every active unit.}{Necessarily quadratic.}{Affine on that interval.}{Discontinuous at every threshold.}
+\question{13}{Three lines in general position in the plane divide it into at most:}{$2^3=8$ regions in every arrangement.}{$1+3+3=7$ regions.}{Exactly three regions.}{$3^2=9$ regions.}
+\question{14}{For a strictly negative ReLU pre-activation, the local derivative is:}{Undefined at every negative input.}{Equal to the output weight.}{One, as for every activation.}{Zero, so that path passes no gradient through the unit.}
+\question{15}{An ELU activation equals $z$ for $z\ge0$ and $\alpha(e^z-1)$ for $z<0$. With $\alpha=2$, what happens at $z=0$?}{It is differentiable at zero, with derivative $1$.}{It jumps at zero, so no derivative exists.}{It is differentiable at zero, with derivative $2$.}{It is continuous but not differentiable there.}
+\null
+\paper{q7-1}{TOPIC PRACTICE   /   CHAPTER VIII}{Questions 1--5 of 15}{Deep networks and training}
+\pdfbookmark[0]{Deep networks and training}{quiz7}
+\question{1}{In the stated momentum convention, $v_t=\mu v_{t-1}-\alpha g_t$ and $\theta_t=\theta_{t-1}+v_t$. Momentum primarily:}{Accumulates a direction from past gradients.}{Removes all local curvature.}{Replaces the loss with validation accuracy.}{Makes the objective convex.}
+\question{2}{Nesterov momentum differs from ordinary momentum in that it:}{Is identical to plain batch gradient descent.}{Evaluates the gradient at a look-ahead parameter point.}{Requires no learning rate.}{Uses no gradient.}
+\question{3}{Adam's bias correction is needed because:}{It clips every gradient to unit norm.}{The network has no bias parameters, so Adam must add a correction for them.}{Its moment estimates start at zero and are biased toward zero early in training.}{Its gradients are always unbiased only after validation.}
+\question{4}{Which statement about AdamW is most accurate?}{It applies parameter decay separately from the adaptive loss-gradient update.}{It removes first- and second-moment estimates.}{It is exactly equivalent to adding $\lambda\|\theta\|^2$ to every Adam objective in all settings.}{It uses only one scalar learning rate for all model steps and no decay.}
+\question{5}{The He initialization variance commonly used for ReLU dense layers is:}{$1/d_{\rm out}$}{$d_{\rm in}/2$}{$2/d_{\rm in}$}{$2/(d_{\rm in}+d_{\rm out})$}
+\null
+\paper{q7-6}{TOPIC PRACTICE   /   CHAPTER VIII}{Questions 6--10 of 15}{Deep networks and training}
+\question{6}{In a residual block $y=x+F(x)$, the Jacobian is:}{The zero matrix.}{$J_F(x)$ only.}{$I-J_F(x)$ always.}{$I+J_F(x)$.}
+\question{7}{BatchNorm and LayerNorm differ mainly in:}{Whether gradients can propagate through them.}{Whether their output is a probability.}{Whether they have any trainable scale and shift.}{The axes over which statistics are computed.}
+\question{8}{Inverted dropout with keep probability $q$ uses $\tilde x=(m\odot x)/q$. Conditional on $x$, its expectation is:}{$0$}{$qx$}{$x$}{$x/q^2$}
+\question{9}{One epoch is:}{One parameter update.}{One evaluation on the test set.}{One pass through the training observations.}{A fixed number of hidden layers.}
+\question{10}{A model that cannot overfit a single tiny training batch should first trigger checks of:}{Plot styling and logging settings, since these determine the reported loss.}{Forward computation, labels, gradients, optimizer updates, and train/eval mode.}{The score on the final test set, to see whether generalization is the problem.}{The number of classes in the literature.}
+\null
+\paper{q7-11}{TOPIC PRACTICE   /   CHAPTER VIII}{Questions 11--15 of 15}{Deep networks and training}
+\question{11}{For a ReLU layer with $d_{\rm in}=100$, He initialization commonly uses weight variance:}{$2/100=0.02$ under the fan-in convention.}{$100/2=50$, growing with fan-in.}{$1/100^2$ in all architectures.}{$2/d_{\rm out}$, whatever the fan-in is.}
+\question{12}{With inverted dropout and keep probability $q$, evaluation usually:}{Samples a fresh dropout mask for each test example and divides by $q$ again.}{Uses the unmasked activation because scaling occurred during training.}{Multiplies activations by $q$ again.}{Sets every activation to zero.}
+\question{13}{LayerNorm for one token typically computes statistics across:}{Other tokens in the evaluation batch only.}{That token's feature coordinates.}{The class labels.}{The training-set examples over time.}
+\question{14}{Adam's second-moment estimate is based on an exponential average of:}{Elementwise squared gradients.}{The parameter values only.}{Signs of gradients only.}{Validation losses only.}
+\question{15}{A residual block and a U-Net skip differ because:}{Residual blocks need a target label at each hidden unit; U-Net skips do not.}{U-Net skips are optimizer states.}{Both concatenate identical tensors and differ only in where they sit.}{Residual blocks add a shortcut; U-Net skips join resolutions.}
+\null
+\paper{q8-1}{TOPIC PRACTICE   /   CHAPTER IX}{Questions 1--5 of 15}{Grids and sequences}
+\pdfbookmark[0]{Grids and sequences}{quiz8}
+\question{1}{In common deep-learning libraries, the operation called convolution usually:}{Reverses the stored kernel before applying it.}{Has no bias term in any implementation.}{Applies cross-correlation with the stored kernel order.}{Uses a separate filter at every image location.}
+\question{2}{For input length 64, kernel 5, padding 2 on each side, stride 2, and dilation 1, the output length is:}{30}{33}{32}{31}
+\question{3}{A convolution with 3 input channels, 16 output filters, and kernel size $5\times5$, including one bias per filter, has:}{1,200 parameters}{3,600 parameters}{1,216 parameters}{12,288 parameters}
+\question{4}{One convolutional output filter:}{Has a separate set of weights at every output position.}{Reads only one input channel and produces one map for each channel.}{Always uses a 1-by-1 patch.}{Spans all input channels and yields one output map.}
+\question{5}{With initial receptive-field span $r_0=1$, jump $j_0=1$, and two width-three layers with strides 2 then 1 and unit dilation, the final span is:}{7}{6}{5}{9}
+\null
+\paper{q8-6}{TOPIC PRACTICE   /   CHAPTER IX}{Questions 6--10 of 15}{Grids and sequences}
+\question{6}{Downsampling an alternating signal without low-pass filtering can cause:}{Aliasing: distinct inputs can give the same samples.}{Exact recovery of the discarded frequencies from the remaining samples.}{A larger number of input pixels.}{A guaranteed increase in spatial resolution.}
+\question{7}{A causal convolution at time $t$ must not depend on:}{Any input at or before $t$.}{Inputs after $t$.}{Its learned kernel.}{Padding values before the start of the sequence.}
+\question{8}{For $h_t=0.5h_{t-1}+x_t$, $h_0=0$, and inputs $(1,2,0)$, the states are:}{$(1,2,0)$}{$(0.5,1,0)$}{$(1,2.5,2.5)$}{$(1,2.5,1.25)$}
+\question{9}{In BPTT, a shared recurrent weight's gradient is:}{Always zero at the first time step.}{The sum of its contributions across time steps.}{The product of its forward activations.}{Its value at the final time only.}
+\question{10}{Teacher forcing during training uses:}{No target sequence.}{Future target tokens as causal-attention keys.}{The recorded previous token as the next input.}{Only model-sampled tokens at every step.}
+\null
+\paper{q8-11}{TOPIC PRACTICE   /   CHAPTER IX}{Questions 11--15 of 15}{Grids and sequences}
+\question{11}{For stride-one convolution on an infinite grid with shared weights, translation equivariance means:}{Output locations are pooled into one scalar.}{The feature map is unchanged for every input shift.}{The filter changes at each spatial position.}{Shifting the input shifts the feature map by the same amount.}
+\question{12}{With a width-three kernel, dilation two, initial span $r_0=1$, and jump $j_0=1$, the effective kernel size and span are:}{$K_{\rm eff}=5$ and $r_1=5$.}{$K_{\rm eff}=2$ and $r_1=2$.}{$K_{\rm eff}=3$ and $r_1=3$.}{$K_{\rm eff}=6$ and $r_1=6$.}
+\question{13}{For length $N=10$, effective kernel 3, padding 1 each side, stride 2, the output length is:}{$\lfloor(10+2-3)/2\rfloor+1=5$.}{$10/3$.}{$10+3+2=15$.}{$4$ because padding is ignored.}
+\question{14}{Concatenating encoder and decoder features at a U-Net skip requires:}{Identical feature values.}{Matching spatial dimensions; channel dimensions are combined.}{Equal channel counts but arbitrary spatial sizes.}{A causal mask.}
+\question{15}{A scalar weight $w=0.5$ has gradient $3.75$. The gradient is clipped to magnitude $2$ and the learning rate is $0.01$. The updated weight is:}{$0.4625$}{$0.52$}{$0.30$}{$0.48$}
+\null
+\paper{q9-1}{TOPIC PRACTICE   /   CHAPTER X}{Questions 1--5 of 15}{Transformers}
+\pdfbookmark[0]{Transformers}{quiz9}
+\question{1}{With $N$ tokens, one attention head forms a query-key score matrix of shape:}{$N\times d_k$ only}{$d_k\times d_v$}{$d_v\times N$}{$N\times N$}
+\question{2}{The $1/\sqrt{d_k}$ factor in scaled dot-product attention is used mainly to:}{Make values unit norm.}{Limit dot-product growth with $d_k$.}{Make every attention weight equal.}{Encode token positions.}
+\question{3}{A causal mask prevents a receiver at position $i$ from assigning probability to:}{All source tokens.}{Earlier visible tokens.}{Its own position, even where it is allowed.}{Future positions.}
+\question{4}{Multi-head attention:}{Uses a single shared set of attention weights for every token position and every feature dimension.}{Uses separate learned projections for parallel attention lookups, then combines their outputs.}{Removes all token-wise MLPs.}{Is the same operation as pooling.}
+\question{5}{Without positional information, self-attention is generally:}{Invariant to changing token content.}{A recurrent model with a hidden state loop.}{Permutation-equivariant over token rows, so order is not explicitly supplied.}{Guaranteed to infer word order from token IDs.}
+\null
+\paper{q9-6}{TOPIC PRACTICE   /   CHAPTER X}{Questions 6--10 of 15}{Transformers}
+\question{6}{RoPE rotates query and key coordinate pairs so their dot product can depend on:}{Training batch order only.}{Relative position offsets.}{The value vector norm only.}{The vocabulary size only.}
+\question{7}{For one layer, 16 positions, 4 KV heads, head width 4, and 2-byte values, the basic key-plus-value cache size is:}{1,024 bytes}{256 bytes}{512 bytes}{2,048 bytes}
+\question{8}{In the MicroGPT example, training on “anna” predicts the next token after the input prefix. With BOS at the beginning, the five targets are:}{$[a,n,n,a,BOS]$}{$[n,n,a,BOS,BOS]$}{$[a,n,a,n,BOS]$}{$[BOS,a,n,n,a]$}
+\question{9}{If a scalar graph output depends on parameter $a$ through two paths, reverse-mode autodiff:}{Discards the forward graph.}{Adds both local gradient contributions at $a$.}{Recomputes the function by finite differences.}{Keeps only the first path.}
+\question{10}{Raising the sampling temperature while holding logits fixed generally:}{Flattens the softmax distribution.}{Changes the learned weights.}{Sharpens the distribution to a point mass for all positive temperatures.}{Makes every token impossible.}
+\null
+\paper{q9-11}{TOPIC PRACTICE   /   CHAPTER X}{Questions 11--15 of 15}{Transformers}
+\question{11}{In an attention matrix $A_{ij}$, a row-wise softmax over source positions means:}{The columns represent query vectors.}{Every source position receives equal weight by definition.}{Receiver $i$ distributes unit mass across the keys it can attend to.}{The rows represent vocabulary probabilities.}
+\question{12}{A fixed causal mask preserves ordinary permutation-equivariance under arbitrary row permutations:}{Yes, because a causal mask removes all information about where a token sits.}{No, because the attention weights are always constant.}{Yes, for any permutation and fixed mask.}{No; the visibility relation is not permuted with the rows.}
+\question{13}{In grouped-query attention, multiple query heads share:}{Fewer key/value heads, saving cache.}{One query head and no value projections.}{The vocabulary embedding table only.}{No attention weights.}
+\question{14}{According to the supplied MicroGPT code excerpt, after the MLP residual update the final state is:}{Softmaxed before unembedding.}{Always normalized by a third RMSNorm.}{Projected directly through \texttt{lm\_head} to logits, without a final RMSNorm.}{Replaced by the cached key vector.}
+\question{15}{If key dimension is $d_k=4$, scaled dot-product attention divides raw scores by:}{$4^2=16$.}{The vocabulary size.}{The sequence length squared.}{$\sqrt4=2$.}
+\null
+\paper{q10-1}{TOPIC PRACTICE   /   CHAPTER XI}{Questions 1--5 of 15}{Transfer learning}
+\pdfbookmark[0]{Transfer learning}{quiz10}
+\question{1}{A frozen-feature linear probe trains:}{A new tokenizer without using labels.}{Only the test set.}{Every pretrained parameter, without any task head.}{Only a new task head, with the backbone fixed.}
+\question{2}{Next-token prediction is self-supervised because:}{The model is not trained.}{Targets can be derived by shifting the observed text sequence.}{It requires no text data.}{It never uses a loss function.}
+\question{3}{A linear probe's strong performance supports the claim that:}{The model causally relies on that representation.}{Every possible target task is solved.}{A linear readout can access the target information.}{The original encoder has been fine-tuned.}
+\question{4}{Applying the vocabulary head to an intermediate hidden state (a logit lens) is best treated as:}{A diagnostic view, not the model's actual prediction.}{Proof that this layer causally determines the output.}{A guarantee that later layers have no effect.}{A new tokenizer.}
+\question{5}{A probe can decode information from an activation, but this alone shows:}{Causal necessity of that activation.}{Absence of the information from all other layers.}{That the model is calibrated.}{Decodability, not causal use.}
+\null
+\paper{q10-6}{TOPIC PRACTICE   /   CHAPTER XI}{Questions 6--10 of 15}{Transfer learning}
+\question{6}{For LoRA, $\Delta W=BA$ with rank $r$ uses approximately how many trainable scalars?}{$d_{\rm out}d_{\rm in}$}{$r(d_{\rm in}+d_{\rm out})$}{$r^2$}{$d_{\rm in}+d_{\rm out}+r$}
+\question{7}{Distillation soft targets can convey:}{A guarantee of student-teacher equality.}{Relative teacher preferences among non-target classes.}{Only the hard class label and no extra signal.}{The true test labels.}
+\question{8}{Few-shot prompting differs from few-shot supervised adaptation because prompting:}{Always updates every model weight using gradients computed on the examples.}{Is identical to training a linear probe.}{Places examples or instructions in the input without necessarily updating model parameters.}{Requires no input text.}
+\question{9}{The lecture's scanner-reversal comparison reports that correcting the input using a known reference strip reaches:}{4.9\%}{79.8\%}{87.9\%}{95.3\%}
+\question{10}{If deployment requires performance on new writers, a more informative evaluation split holds out:}{No observations at all.}{Only random pixels from every page.}{Entire writers, not only unseen pages.}{The same pages but a new metric.}
+\null
+\paper{q10-11}{TOPIC PRACTICE   /   CHAPTER XI}{Questions 11--15 of 15}{Transfer learning}
+\question{11}{Compared with training only a new head, fine-tuning the whole backbone on very few labeled examples can:}{Adapt the features more, but overfit more easily.}{Cut training cost, since fewer parameters are updated.}{Remove the need for any labeled target examples.}{Keep all useful source behavior intact by construction.}
+\question{12}{In prompt learning with a fixed Transformer backbone, the trained parameters are:}{The prompt vectors, possibly with the head.}{Every weight of the Transformer backbone.}{Low-rank factors added to each weight matrix.}{The pixel values of every training image.}
+\question{13}{A review has five tokens, each with a 768-dimensional final hidden state. Mean pooling the token states gives:}{Five separate 768-dimensional vectors.}{One 768-dimensional vector.}{One 3,840-dimensional vector.}{A single scalar sentiment score.}
+\question{14}{In zero-shot learning, the target learner receives:}{No labeled target examples for the task.}{Exactly one labeled target example per class.}{A small labeled set used to update the weights.}{No pretraining or prior information of any kind.}
+\question{15}{A sentiment probe scores $85.0\%$ on fresh Amazon product reviews and $79.8\%$ on Yelp restaurant reviews. The best-supported conclusion is:}{The change of review site alone causes the whole accuracy gap.}{The change of review topic alone causes the whole accuracy gap.}{Site and topic changed together, so neither is isolated.}{The gap shows that the probe was trained on the Yelp reviews.}
+\null
+\paper{q11-1}{SUPPLEMENT   /   MIXED TOPICS}{Questions 1--5 of 15}{Supplementary questions}
+\pdfbookmark[0]{Supplementary questions}{quiz11}
+\question{1}{A Gaussian encoder outputs $v=\log\sigma^2$. What multiplies standard noise?}{$e^v$}{$e^{v/2}$}{$v$}{$v/2$}
+\question{2}{For a fixed draw $\epsilon$, how does $z=\mu+\sigma\epsilon$ change per unit change in $\sigma$?}{$\sigma$}{$0$}{$\epsilon$}{$1$}
+\question{3}{A diagonal Gaussian matches a standard normal prior exactly. What vanishes?}{The posterior variance}{The KL penalty}{The latent sample}{The reconstruction loss}
+\question{4}{A digit generator produces sharp pictures of only one digit despite balanced training. What is the symptom?}{Mode collapse}{Unbiased sampling}{Perfect calibration}{Posterior normalization}
+\question{5}{A flow compresses a region's volume by half in the data-to-base direction. What factor multiplies base density there?}{$1/2$}{$2$}{$0$}{$1$}
+\null
+\paper{q11-6}{SUPPLEMENT   /   MIXED TOPICS}{Questions 6--10 of 15}{Supplementary questions}
+\question{6}{A denoiser learns to predict injected noise. What must it distinguish across corruption levels?}{The GAN discriminator score}{The class index only}{The rank of a PCA basis}{How much noise was added}
+\question{7}{Each photo has five captions. Which split tests retrieval for unseen photos?}{Split by sentence length}{Group by photo}{Randomize caption rows}{Alternate caption IDs}
+\question{8}{Two nonzero embeddings point in the same direction but one is twice as long. Their cosine is:}{$2$}{$1$}{$0$}{$1/2$}
+\question{9}{A reliability bin has mean forecast $0.7$ and observed rate $0.4$. What does the point show?}{Risk overstated by $0.3$}{Error rate equals $0.3$}{Risk understated by $0.3$}{AUC equals $0.7$}
+\question{10}{For $y=0$, a positive-event forecast changes from $0.2$ to $0.4$. How does its Brier contribution change?}{It quadruples}{It doubles}{It stays fixed}{It halves}
+\null
+\paper{q11-11}{SUPPLEMENT   /   MIXED TOPICS}{Questions 11--15 of 15}{Supplementary questions}
+\question{11}{A binary model uses positive temperature below one. What happens to nonzero logit gaps?}{All gaps vanish}{The winning class changes}{The sign flips}{Magnitude increases}
+\question{12}{A filter uses $(a,b)$ with no reversal, padding or bias and stride one. Which row gives its second output on four inputs?}{$(a,b,0,0)$}{$(0,0,a,b)$}{$(0,a,b,0)$}{$(0,b,a,0)$}
+\question{13}{A max over orientation channels at a fixed pixel keeps the strongest response. What can no longer be read from that value alone?}{Whether the maximum exceeds a threshold}{The maximum magnitude for nonnegative responses}{Which orientation won}{The fact that some channel attained the maximum}
+\question{14}{Which change supports a rule that identical blue patches are more likely to be sky near the top?}{Remove all absolute position information}{Use the same bias everywhere}{Duplicate the blue channel}{Add a vertical coordinate channel}
+\question{15}{A frozen encoder supports a strong probe. Which follow-up tests influence on the original output?}{Plot two principal components}{Fit a wider probe}{Measure probe training accuracy}{Patch a state and rerun later layers}
+\null
+\paper{q12-1}{TIMED PAPER   /   30 MINUTES}{Questions 1--5 of 20}{Mock exam 1}
+\pdfbookmark[0]{Mock exam 1}{quiz12}
+\grid\bigskip
+\question{1}{An ensemble averages unbiased predictions with identical random errors. What remains after averaging?}{The original error variance}{Zero variance}{A new systematic bias}{Variance divided by model count}
+\question{2}{A width-three dilated kernel reads positions 2, 5 and 8. What is its effective span?}{Nine}{Seven}{Three}{Six}
+\question{3}{A unit is retained with probability $1/4$ under inverted dropout. What is the surviving value for input $2$?}{$8$}{$1/2$}{$2$}{$0$}
+\question{4}{BatchNorm uses batch statistics during training. A different example is replaced. What can change for a fixed example?}{The learned bias before an update}{The number of features}{Its raw input}{Its normalized feature}
+\question{5}{A centered data matrix has six rows and ten columns. What is its largest possible rank?}{Six}{Five}{Nine}{Ten}
+\null
+\paper{q12-6}{TIMED PAPER   /   30 MINUTES}{Questions 6--10 of 20}{Mock exam 1}
+\question{6}{An intercept-only least-squares model fits targets $1,1,7$. Which constant minimizes total squared loss?}{$1$}{$7$}{$9$}{$3$}
+\question{7}{A scanner swaps black and white by a known invertible rule. Which first test isolates that change without new labels?}{Undo the inversion and reuse the reader}{Tune on the test labels}{Replace the classifier randomly}{Train on a different writing system}
+\question{8}{A scalar quadratic has curvature six. Which positive step sends every starting point to the minimizer in one gradient-descent update?}{$1/6$}{$1/3$}{$1/2$}{$6$}
+\question{9}{A ReLU unit has $a=-2x+6$. Where is the pre-activation strictly positive?}{$x>3$}{Only at $x=3$}{Everywhere}{$x<3$}
+\question{10}{In a two-class model, both classes have identical logits. One logit is increased by $\ln 3$. What is its new softmax probability?}{$3/4$}{$1/2$}{$1/3$}{$1$}
+\null
+\paper{q12-11}{TIMED PAPER   /   30 MINUTES}{Questions 11--15 of 20}{Mock exam 1}
+\question{11}{A reconstruction-only encoder learns the identity on all inputs. What was not demonstrated?}{Preservation of input details}{Useful compression}{Accurate copying}{Small reconstruction error}
+\question{12}{A causal decoder sees two equally scored visible tokens with scalar values $-2$ and $6$. What is the weighted output?}{$4$}{$6$}{$2$}{$-2$}
+\question{13}{An alert costs 2 when wrong and a missed event costs 8. Correct decisions cost nothing. At calibrated risk $0.3$, which action minimizes expected cost?}{Alert, cost $2.4$}{Wait, cost $0.6$}{Wait, cost $1.4$}{Alert, cost $1.4$}
+\question{14}{A pure tree leaf is split into two nonempty leaves. How much entropy gain is possible?}{Half a bit}{It depends on the split ratio}{Zero}{One bit}
+\question{15}{A program computes $u=x^2$ then $L=u^2+u$. At $x=1$, what is $dL/dx$?}{$3$}{$2$}{$6$}{$4$}
+\null
+\paper{q12-16}{TIMED PAPER   /   30 MINUTES}{Questions 16--20 of 20}{Mock exam 1}
+\question{16}{In centered PCA the total variance is 12 and a retained plane preserves 10. Under divisor $n$, what is the mean squared distance to the plane?}{$1/6$}{$12$}{$10$}{$2$}
+\question{17}{Two groups have identical feature histograms but opposite slopes in paired data. Which view reveals the difference?}{A table of marginal ranges}{A group-colored scatter plot}{A pooled histogram of the first feature}{A chart of sample counts}
+\question{18}{For $x=c_1(1,0)+c_2(1,1)=(4,3)$, what is $c_1$?}{$7$}{$3$}{$1$}{$4$}
+\question{19}{Which object should survive into a new unrelated MicroGPT training document?}{The previous graph}{The old loss list}{Adam's second moment}{The old attention cache}
+\question{20}{A shop forecasts demand before opening. Which feature is usable at that instant?}{Today's closing stock}{Yesterday's recorded sales}{Today's final refunds}{Tomorrow's delivery log}
+\null
+\paper{q13-1}{TIMED PAPER   /   30 MINUTES}{Questions 1--5 of 20}{Mock exam 2}
+\pdfbookmark[0]{Mock exam 2}{quiz13}
+\grid\bigskip
+\question{1}{A decoder uses four attention heads with eight output features each. After concatenation, before output projection, how wide is one token row?}{12}{8}{32}{4}
+\question{2}{At $x=0$, $f(x)=x^3$ has a horizontal tangent. What does the sign of nearby values establish?}{A constant neighborhood}{Strict local maximum}{Neither local minimum nor local maximum}{Strict local minimum}
+\question{3}{An input affects a loss through paths with derivative products $+5$ and $-5$. What does the zero total derivative tell us?}{Local effects cancel}{Neither path is active}{The loss is globally constant}{Each local derivative is zero}
+\question{4}{A child containing a tenth of cases has impurity zero; the rest have impurity $0.4$. What is the remaining weighted impurity?}{$0.04$}{$0.20$}{$0.40$}{$0.36$}
+\question{5}{A histogram changes dramatically when the bin origin shifts slightly. Which conclusion is justified?}{The apparent peaks need a sensitivity check}{The mean necessarily moved}{The observations changed}{The sample size increased}
+\null
+\paper{q13-6}{TIMED PAPER   /   30 MINUTES}{Questions 6--10 of 20}{Mock exam 2}
+\question{6}{The SVD of a centered data matrix has nonzero singular values 4 and 3. What fraction of variance does the first component retain?}{$16/25$}{$4/7$}{$9/25$}{$3/4$}
+\question{7}{A second recurrent layer computes its state at time $t$. Which pair is the usual direct input?}{Two future lower states}{Upper future state and current label}{Only the last layer's final output}{Lower state now and own previous state}
+\question{8}{A system learns from unlabeled reviews by hiding a word and predicting it. Where does its target come from?}{A human sentiment score}{The withheld word}{The validation loss}{A reward from a future action}
+\question{9}{A large feature gradient changes sign on every update. Which statistic ignores those sign changes directly?}{Mean of squared gradients}{Momentum's signed velocity}{Cumulative signed displacement}{Mean of gradients}
+\question{10}{An input has length 11. A valid width-three filter uses stride two and unit dilation. Which starting indices are legal, counting from zero?}{0, 3, 6}{1, 3, 5, 7, 9}{0, 2, 4, 6, 8, 10}{0, 2, 4, 6, 8}
+\null
+\paper{q13-11}{TIMED PAPER   /   30 MINUTES}{Questions 11--15 of 20}{Mock exam 2}
+\question{11}{A captioning model produces a sentence never seen in its database. Which operation permits this?}{Conditional next-token prediction}{Sorting the stored captions}{Looking up a fixed image ID}{Selecting a single stored caption}
+\question{12}{PCA is fitted after measuring height in meters. Changing only height to millimeters can do what to covariance PCA?}{Leave all covariance entries fixed}{Rotate the leading direction}{Make the data automatically centered}{Guarantee equal eigenvalues}
+\question{13}{A residual branch returns zero for every input in a neighborhood. What happens to nearby inputs through the identity shortcut?}{They collapse to zero}{They pass unchanged}{They are normalized}{They are doubled}
+\question{14}{A nonzero vector $u$ is replaced by $-2u$ in a one-vector basis. How does the coordinate of the same point change?}{Multiply by $2$}{Leave it unchanged}{Multiply by $-1/2$}{Multiply by $-2$}
+\question{15}{What is the slope of $r(x)-r(x-2)$ for $x>2$, with $r$ the ReLU?}{Two}{One}{Negative one}{Zero}
+\null
+\paper{q13-16}{TIMED PAPER   /   30 MINUTES}{Questions 16--20 of 20}{Mock exam 2}
+\question{16}{A monotone rescaling moves all positive scores below a fixed decision threshold but preserves strict ordering. What must be preserved?}{The number of alerts}{The Brier score}{Recall at that threshold}{ROC AUC}
+\question{17}{A teacher gives two wrong classes substantial but unequal probability. What is lost if the student receives only the true one-hot label?}{The number of output positions in the label vector}{The correct class identity}{Relative preferences among alternatives}{The fact that the target sums to one}
+\question{18}{A model is $\hat y=b+w_1x+w_2x^3$. Why can ordinary linear least squares still fit it?}{The coefficients are fixed before fitting}{The unknown coefficients enter linearly}{The cubic term has zero derivative everywhere}{The output is linear in $x$}
+\question{19}{A binary AdaBoost round misclassifies one quarter of the total mass. How does the ratio of a missed weight to a correct weight change?}{It is unchanged}{It is divided by three}{It triples}{It doubles}
+\question{20}{Two regression fits produce identical training predictions but different coefficients. Which situation permits this in unpenalized OLS?}{A unique coefficient minimizer}{A nontrivial design nullspace}{A positive definite Gram matrix}{Full column rank}
+\null
+\paper{q14-1}{TIMED PAPER   /   30 MINUTES}{Questions 1--5 of 20}{Mock exam 3}
+\pdfbookmark[0]{Mock exam 3}{quiz14}
+\grid\bigskip
+\question{1}{A differentiable scalar loss is evaluated at $w-h$ and $w+h$. The two values coincide. What follows exactly?}{The function is even everywhere}{The symmetric numerical estimate is zero}{The point must minimize the loss}{The exact derivative must vanish}
+\question{2}{A binary logit equals zero. The true label is one. What is the derivative of the individual BCE loss with respect to the logit?}{$-1$}{$0$}{$1/2$}{$-1/2$}
+\question{3}{A training set contains duplicated copies of a query with conflicting labels at exactly zero distance. What must a one-neighbor implementation specify?}{A PCA variance target}{A nonzero ridge penalty}{An entropy threshold}{A tie-breaking rule}
+\question{4}{A causal attention row has visible scores $0,\ln 2,\ln 3$. What mass goes to the last visible token?}{$1$}{$3/5$}{$1/2$}{$1/3$}
+\question{5}{An adapter changes a $6\times4$ weight matrix by $BA$ with inner dimension two. What is the largest possible rank of the update?}{Ten}{Two}{Four}{Six}
+\null
+\paper{q14-6}{TIMED PAPER   /   30 MINUTES}{Questions 6--10 of 20}{Mock exam 3}
+\question{6}{A classifier is given postal codes as consecutive integers. What can go wrong with Euclidean distance?}{It guarantees equal neighbor distances}{It treats arbitrary code gaps as meaningful}{It forces all classes to be balanced}{It discards every other feature automatically}
+\question{7}{Two alert systems have the same TPR and FPR, both positive. Which gives higher precision under otherwise identical conditions?}{Whichever group contains more observations}{The system serving a lower-prevalence group}{Both necessarily tie}{The system serving a higher-prevalence group}
+\question{8}{A hospital wants to predict outcomes on new patients, each with many visits. What is the correct sampling unit for the split?}{Diagnosis code occurrence}{Patient}{Individual visit}{Feature column}
+\question{9}{A feature map doubles in width and height while filter and channel counts stay fixed. What happens to convolutional parameters?}{No change}{They shrink by a factor of four}{They quadruple}{They double}
+\question{10}{Truncated backpropagation detaches the state halfway through a sequence. What can still cross that boundary?}{An extra recurrent layer by definition}{An uninterrupted derivative through the detached edge}{The numerical state}{A future target as a causal input}
+\null
+\paper{q14-11}{TIMED PAPER   /   30 MINUTES}{Questions 11--15 of 20}{Mock exam 3}
+\question{11}{In three dimensions, a projection fixes a plane through the origin. Which direction is lost under orthogonal projection onto that plane?}{Every vector with nonzero length}{The sum of two in-plane vectors}{The plane's normal}{A basis direction in the plane}
+\question{12}{A gate chooses expert weights separately for each input. What distinguishes it from a fixed weighted ensemble?}{The mixture depends on the query}{Expert predictions must be identical}{Each expert must be a decision tree}{Only one expert may ever be used}
+\question{13}{An optimizer changes a parameter by almost nothing despite a large gradient. What should be checked first for plain gradient descent?}{Whether a global optimum was proved}{Whether the Hessian must be singular}{Whether the gradient must be zero}{The step size}
+\question{14}{A latent coordinate has mean three and variance four. Standard noise equals negative one. What sample does Gaussian reparameterization give?}{$1$}{$2$}{$7$}{$-1$}
+\question{15}{For Gaussian regression with constant unknown mean and known variance, doubling the assumed variance does what to the fitted mean?}{Doubles it}{Halves it}{Leaves it unchanged}{Forces it to zero}
+\null
+\paper{q14-16}{TIMED PAPER   /   30 MINUTES}{Questions 16--20 of 20}{Mock exam 3}
+\question{16}{A regression tree predicts one constant in a leaf. Which loss makes a median optimal rather than a mean?}{Absolute error}{Gaussian negative log likelihood with common variance}{Root of average squared error}{Squared error}
+\question{17}{Two ReLU units have the same breakpoint and opposite output weights, with identical incoming maps. What is their net contribution?}{A doubled hinge}{A constant positive offset}{Zero for every input}{An extra breakpoint}
+\question{18}{A deep sigmoid unit has a very large positive pre-activation. Why may learning upstream be slow?}{Its local derivative is close to zero}{Its derivative approaches one}{The sigmoid is undefined there}{Its output approaches zero}
+\question{19}{A fitted PCA code is zero for a new observation. What is its reconstruction in original units?}{The leading eigenvector}{Always the raw zero vector}{The observation itself in every case}{The training mean}
+\question{20}{A covariance matrix is diagonal with entries 2 and 8. Which coordinate is discarded by a one-component PCA fit?}{Both equally}{The first}{Neither}{The second}
+\null
+\paper{q15-1}{TIMED PAPER   /   30 MINUTES}{Questions 1--5 of 20}{Mock exam 4}
+\pdfbookmark[0]{Mock exam 4}{quiz15}
+\grid\bigskip
+\question{1}{A shared bias affects three examples with individual loss derivatives $1,-2,4$. What is its derivative for their mean loss?}{$3$}{$1$}{$4$}{$7$}
+\question{2}{After a split each child has the same class proportions as its parent. What does the impurity criterion report?}{No improvement}{A negative weighted impurity}{Maximum gain}{Two pure children necessarily}
+\question{3}{A pixel classifier receives a height channel. Why might a camera tilt hurt accuracy?}{A tilt forces zero logits}{Height may no longer predict the same object}{The channel count must drop}{Convolution loses every shared weight}
+\question{4}{A feature to be standardized has zero empirical variance in training. What is the problem with naive scaling?}{It forces every other feature to be constant}{Its denominator is zero}{It becomes the leading principal component}{Its mean must be zero}
+\question{5}{A learned image code preserves fine texture but loses digit identity. Which test most directly detects this failure?}{Measure input resolution}{Inspect training reconstruction loss alone}{Evaluate a digit classifier on held-out codes}{Count decoder weights}
+\null
+\paper{q15-6}{TIMED PAPER   /   30 MINUTES}{Questions 6--10 of 20}{Mock exam 4}
+\question{6}{A decoder's cache length doubles while KV heads halve at fixed per-head width and layer count. What happens to KV storage?}{It doubles}{It quadruples}{It stays constant}{It halves}
+\question{7}{After replacing one hidden state, the Paris-minus-Rome logit gap changes but the top token stays fixed. What can we infer?}{The intervention affected relative scores}{The state had no influence}{The top prediction necessarily flipped}{The replacement proved a unique factual storage site}
+\question{8}{Training error is low on each resample, but predictions at one input vary widely. Which quantity is directly large?}{Regularization strength necessarily}{Squared bias necessarily}{Irreducible noise necessarily}{Estimator variance at that input}
+\question{9}{A classifier sends no positive alerts on a dataset containing positives. Which conventional fraction has zero denominator?}{False-negative rate}{Accuracy}{Precision}{Recall}
+\question{10}{A training set is permuted by row before covariance PCA. What remains invariant in exact arithmetic?}{The covariance matrix}{The first row's identity in general}{The ordered sequence of row scores in general}{Every numerical eigenvector sign by necessity}
+\null
+\paper{q15-11}{TIMED PAPER   /   30 MINUTES}{Questions 11--15 of 20}{Mock exam 4}
+\question{11}{A model needs to compare text with images using a dot product. Which dimensions must agree?}{The raw file sizes}{The number of text tokens and image patches}{The final embedding widths}{The numbers of layers in both encoders}
+\question{12}{A unit vector $v$ is orthogonal to a nonzero gradient. What does the first-order model predict for a step along $v$?}{Strict decrease}{No first-order change}{Exact equality for every step length}{Strict increase}
+\question{13}{A gradient-descent coordinate is multiplied by $-0.8$ each iteration. How does it behave from a positive start?}{Stays positive and shrinks}{Returns to its start every second step}{Alternates signs and grows}{Alternates signs and shrinks}
+\question{14}{A causal stack uses two width-three, stride-one, undilated filters. How many consecutive input positions can an interior output depend on?}{Three}{Six}{Nine}{Five}
+\question{15}{A robot receives no immediate reward for a move that enables a later win. Why might the move still be optimal?}{It increases expected future return}{Its next state must be terminal}{It must have a positive immediate reward}{Its action label is known beforehand}
+\null
+\paper{q15-16}{TIMED PAPER   /   30 MINUTES}{Questions 16--20 of 20}{Mock exam 4}
+\question{16}{In squared-error boosting the prediction is above the target. Which direction should the local residual correction favor?}{A larger positive constant regardless of target}{Upward}{Downward}{No change by definition}
+\question{17}{Two distinct nonzero columns of a square basis candidate are proportional. What follows?}{Its columns are orthonormal}{Its determinant is zero}{Its inverse is its transpose}{Every input has unique coordinates}
+\question{18}{A nonzero centered dataset lies entirely on one line through the origin. How many principal directions are needed for exact reconstruction?}{Two at minimum}{Zero}{One per observation}{One}
+\question{19}{A validation set is repeatedly used to choose among hundreds of models. Why reserve an untouched test set?}{Selection can exploit validation noise}{Training loss stops being computable}{The validation labels become mathematically wrong}{The test set should choose the best hyperparameter}
+\question{20}{A training loop cannot fit a tiny fixed batch with dropout disabled. Which diagnostic best tests whether learning is actually occurring?}{Evaluate more test sets}{Shuffle the class names on every pass}{Increase test-set size}{Compare a parameter before and after the optimizer step}
+\null
+\paper{q16-1}{TIMED PAPER   /   30 MINUTES}{Questions 1--5 of 20}{Mock exam 5}
+\pdfbookmark[0]{Mock exam 5}{quiz16}
+\grid\bigskip
+\question{1}{A tree sees two different labels at exactly the same feature vector. Can further deterministic feature splits separate those two rows?}{Yes, by reducing minimum leaf size alone}{Yes, by changing entropy to Gini}{Yes, by increasing depth alone}{No, every test routes them together}
+\question{2}{A classifier adds the same constant to every class logit of one example. What happens to its log loss?}{It falls to zero}{It is unchanged}{It doubles}{It rises by that constant}
+\question{3}{A scatter plot shows a symmetric U-shaped relationship around zero. Pearson correlation is nearly zero. What is plausible?}{A strong nonlinear association}{Independence is established}{A straight line must predict perfectly}{One variable must be constant}
+\question{4}{An orthonormal encoder uses two columns in five dimensions. What is the rank of its reconstruction operator?}{Five}{Three}{Ten}{Two}
+\question{5}{For $h_t=wh_{t-1}+x_t$ and $h_0=0$, what is $\partial h_2/\partial w$?}{$w x_1$}{$2w$}{$x_1$}{$x_2$}
+\null
+\paper{q16-6}{TIMED PAPER   /   30 MINUTES}{Questions 6--10 of 20}{Mock exam 5}
+\question{6}{A pretrained and a random encoder use identical architectures. Which comparison estimates the benefit of pretraining under full adaptation?}{Fine-tune both with matched target budgets}{Compare training accuracy on different labels}{Compare a frozen pretrained encoder with its own fine-tuned version}{Change architecture and data together}
+\question{7}{For $F(x,y)=(xy,x+y)$ at $(2,3)$, what is the forward derivative in direction $(1,0)$?}{$(1,0)$}{$(2,1)$}{$(3,1)$}{$(6,5)$}
+\question{8}{At a constrained minimum on the boundary of $x\ge0$, which example permits a nonzero derivative?}{Minimize a constant function}{Minimize $f(x)=x$ at zero}{Minimize $x^4$ at zero}{Minimize $x^2$ at zero}
+\question{9}{A diagonal Gaussian encoder outputs $\mu=0$ and log variance zero in every latent dimension. Which posterior does that specify?}{A uniform distribution}{A point mass at zero}{A Gaussian with zero variance}{Standard normal}
+\question{10}{Two optimizer runs see the same current gradient but have different moment histories. Which can give different steps for that reason alone?}{A direct subtraction of the current gradient}{Adam}{Plain SGD with identical fixed learning rate}{Full gradient descent with no memory and the same rate}
+\null
+\paper{q16-11}{TIMED PAPER   /   30 MINUTES}{Questions 11--15 of 20}{Mock exam 5}
+\question{11}{Two highly correlated trees are joined by a less accurate but diverse tree. Is a lower test error guaranteed?}{Yes, a larger ensemble always wins}{No, every diverse model worsens accuracy}{No, diversity and individual quality both matter}{Yes, any diversity suffices}
+\question{12}{A classifier reports $0.6$ for every case and the event rate is $0.6$. With both labels present, what is the AUC?}{$0.5$}{$1$}{$0$}{$0.6$}
+\question{13}{A hidden ReLU has positive bias and receives $x=0$. Which derivative must vanish in $h=r(wx+b)$?}{$\partial h/\partial x$ for every $w$}{The derivative with respect to the pre-activation}{$\partial h/\partial b$}{$\partial h/\partial w$}
+\question{14}{An attention head's visible logits are all zero, while a forbidden logit is set to zero too. What goes wrong without another mask?}{The forbidden position receives positive mass}{Softmax has zero denominator}{The forbidden probability is exactly zero}{Every visible weight becomes one}
+\question{15}{A one-by-one convolution maps many channels to one at each pixel. Which information can it mix directly?}{All neighboring pixels}{Only the top and bottom rows}{Channels at that pixel}{Future frames by default}
+\null
+\paper{q16-16}{TIMED PAPER   /   30 MINUTES}{Questions 16--20 of 20}{Mock exam 5}
+\question{16}{During evaluation, BatchNorm uses fixed running statistics. A test example is duplicated within its batch. What happens to its normalized output, with other operations fixed?}{It necessarily changes sign}{It doubles}{It becomes zero}{It stays the same}
+\question{17}{A fraud model labels a transaction using the investigator's final decision as an input at authorization time. What is the main flaw?}{The model has too few layers}{The input arrives after prediction}{The features must be orthogonal}{The labels must be balanced}
+\question{18}{A PCA fit stores directions but loses the training mean. What can still be recovered from scores alone and those directions?}{The original translation in general}{The centered reconstruction}{All discarded components}{The original data labels}
+\question{19}{A rare-event detector lowers its threshold. Which count cannot increase on a fixed labeled dataset?}{True positives}{All positive predictions}{False negatives}{False positives}
+\question{20}{A model starts from Gaussian noise and repeatedly estimates how to remove corruption. Which family does this describe most directly?}{Diffusion model}{Nearest-neighbor retrieval}{Linear probe}{Ordinary least squares}
+\null

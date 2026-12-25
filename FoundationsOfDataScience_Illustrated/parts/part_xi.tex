@@ -1,0 +1,134 @@
+% Chapter XI — Transfer learning and generalization.
+\partopening[Transfer learning]{Transfer Learning and Generalization}
+
+\section{Learning from Prior Experience}\label{guide:68}
+Transfer learning uses information learned from a source task or domain to improve learning on a target task or domain. A model trained on many labeled digit images may already encode edges and stroke shapes that help recognize a new handwriting collection. The target task can differ even when the input representation is similar; the source and target distributions may also differ even when the label task stays the same.
+
+\begin{definitionbox}[title=Learning regimes]
+\concept{One-shot learning} uses one labeled target example per class or task instance; \concept{few-shot learning} uses a small labeled set; \concept{zero-shot learning} uses no labeled target examples for the requested task, relying instead on prior training, descriptions, prompts, or other information. Exact usage varies across research settings, so state what data the target learner receives.
+\end{definitionbox}
+
+Pretraining is a way to acquire reusable parameters or representations before target-task adaptation. Supervised pretraining uses labels supplied for a source task. Self-supervised learning constructs targets from the input itself: a masked autoencoder predicts hidden image patches, while a decoder-only language model predicts the next token. Self-generated targets do not mean the model requires no data or assumptions; they change how supervision is obtained.
+
+
+\section{Representations, Frozen Features, and Linear Probes}\label{guide:69}
+An intermediate layer maps each input to a representation vector. A frozen representation can be reused by training a small task-specific head while leaving the source encoder unchanged. This is cheaper than full fine-tuning and isolates how much the representation already exposes linearly, but a linear probe can understate information that requires a nonlinear readout and cannot adapt the features.
+
+Consider sentiment classification. A pretrained encoder converts the words in a review into contextual vectors. Pooling them gives a representation $h(x)$ of the review. A linear probe then fits a simple decision rule while leaving the encoder unchanged.
+\begin{resultbox}[title=What a linear probe measures]
+For a binary label, estimate $\Pr(Y=1\mid x)=\sigma(w^\top h(x)+b)$. Only $w$ and $b$ are fitted on the labeled target examples.
+\end{resultbox}
+\readidea{How to make a fair comparison}{Fit the same kind of head on raw features, random features and pretrained features. Keep the labeled examples, tuning budget and test set fixed. A stronger pretrained probe suggests that useful information is easier to recover with a linear rule.}
+
+\danger{PCA can reveal directions of large variation without using labels. Those directions need not separate positive reviews from negative ones. A projection is a view of the representation, not a test of predictive performance.}
+
+
+\section{Reading and Intervening on Transformer Representations}\label{guide:70}
+Token representations change across layers and contexts. A logit lens applies the language model's vocabulary readout to an intermediate hidden state to inspect which tokens are becoming decodable. It is a diagnostic projection, not necessarily the model's actual intermediate prediction: later layers, normalization, residual paths, and nonlinear processing still remain.
+
+The lecture follows the Spanish word “amor” in a translation prompt. The tokenizer splits it into subword pieces, and later hidden states may support the next French token before the final layer emits it. A token's state also depends on its context: changing “The capital of Spain is Madrid” to a prompt that introduces another country changes later states even though earlier token IDs overlap. The same token ID does not imply the same contextual representation.
+
+Decodability is not causality. A probe may recover information from a hidden state without that information influencing the model's continuation. To test causal influence, intervene on the activation or state while holding the prompt and weights fixed, then compare output behavior.
+
+In the lecture's “Bon appetit” example, adding a direction computed from average French-versus-English states changes the displayed continuation from an English phrase (“The first thing I did…”) to a French phrase (“à toutes les personnes…”). This supports an effect of that intervention on that prompt; it does not show that the direction is a unique language representation or that all French behavior depends on it.
+
+
+\section{Adaptation Strategies}\label{guide:71}
+\subsection{Frozen features and fine-tuning}
+Frozen-feature transfer leaves the pretrained encoder fixed and trains a new head. Fine-tuning allows some or all pretrained parameters to change on target examples. Freezing lowers training cost and reduces the number of updated parameters, but limits how much the representation can adapt. Fine-tuning is more flexible and computationally expensive, and with limited labels it can overfit or overwrite useful source behavior.
+
+\subsection{Low-rank adaptation}
+For a weight matrix $W_0\in\R^{d_{\rm out}\times d_{\rm in}}$, a low-rank adapter adds
+\[
+ W=W_0+\Delta W,\qquad \Delta W=BA,
+\]
+where $A\in\R^{r\times d_{\rm in}}$, $B\in\R^{d_{\rm out}\times r}$, and rank $r$ is much smaller than the full dimensions. The base matrix can remain frozen while the smaller factors are learned. This reduces trainable parameters, but the base model is still required for inference; low-rank adaptation is not the same as training an entirely small model.
+
+\subsection{Knowledge distillation}
+Distillation trains a student to match a teacher's output distribution, often in addition to the hard target labels. For teacher logits $z^{(T)}$ and student logits $z^{(S)}$, a temperature-scaled soft target is $p^{(T)}=\operatorname{softmax}(z^{(T)}/\tau)$, with an analogous student distribution.
+
+A distillation loss such as $\operatorname{KL}(p^{(T)}\|p^{(S)})$ preserves relative teacher preferences that a single correct class label omits. The soft target communicates that 9 is a close alternative to 4, unlike a one-hot target. Student compression can reduce inference cost, but does not guarantee matching accuracy or fairness on shifted data.
+
+\subsection{Prompt-based adaptation}
+A fixed pretrained model can be guided by a textual prompt or by learned prompt vectors. In vision, a prompt can be a shared input border or extra learned tokens. Prompting can change task behavior without updating all backbone weights; prompt learning trains those prompt parameters from examples. Few-shot prompting (examples included in the input) and few-shot supervised adaptation (parameters trained from labeled examples) are different uses of “few-shot”.
+
+\begin{table}[htbp]
+\centering
+\caption{Adaptation methods change different parameters and require different information at training and inference.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.24\textwidth}p{0.25\textwidth}Y@{}}
+\toprule
+\rowcolor{Term!9}
+\textbf{Method} & \textbf{What changes?} & \textbf{Target information} & \textbf{Trade-off}\\
+\midrule
+Frozen features & Task head only & Labeled target examples & Cheap and isolates features; cannot adapt the backbone.\\
+Fine-tuning & Backbone weights & Labeled target examples & Flexible, but more compute and overfitting risk.\\
+LoRA & Low-rank factors on selected layers & Labeled target examples & Fewer trainable weights; base model is still needed for inference.\\
+Learned prompts & Prompt vectors (and optionally a head) & Task labels for prompt training & Backbone remains fixed; prompt capacity may limit adaptation.\\
+Distillation & Student parameters & Teacher outputs and/or task data & Smaller student possible; matching teacher behavior is not guaranteed.\\
+Input correction & No model weights & Known shift/calibration signal & Can work without target labels if the input transform is known and stable.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Distribution Shift, Domain Adaptation, and Generalization}\label{guide:72}
+A change in scanner contrast can alter the pixel distribution without changing what the digits mean. If the transformation is known, reversing it may restore the inputs the model expects. If it is unknown, adapting the model may require labeled examples from the new scanner.
+
+A different problem arises when handwriting changes from person to person. A random split of pages can put the same writer on both sides. A test on new writers needs a different split.
+\bookshift
+
+Training empirical risk is an average over observed training examples. Generalization concerns expected performance on the deployment distribution. A model that interpolates observed labels need not generalize uniquely: many functions can fit the same finite points and behave differently between them or on a new domain.
+
+Train/validation/test splits must reflect the intended deployment shift. If the goal is new-person performance, split by person; if the goal is new-domain performance, hold out domains. Randomly splitting near-duplicate observations can produce optimistic estimates.
+
+\begin{importantbox}[title=Interpret experimental results carefully]
+When a review classifier moves from product reviews to restaurant reviews on another site, both the topic and the platform change. A drop in accuracy alone cannot tell us which change caused the problem.
+\end{importantbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=8mm,inner sep=3pt}]
+\node (src) at (0,0){source data\\$P_S(X,Y)$};
+\node (pre) at (2.5,0){pretraining\\representation $h_\theta$};
+\node (freeze) at (5.0,1.0){freeze $\theta$\\train probe/head};
+\node (ft) at (5.0,-1.0){update $\theta$\\fine-tune / LoRA};
+\node (tgt) at (8.0,0){target task\\$P_T(X,Y)$};
+\node (eval) at (10.7,0){group/domain-aware\\evaluation};
+\draw[->](src)--(pre);\draw[->](pre)--(freeze);\draw[->](pre)--(ft);\draw[->](freeze)--(tgt);\draw[->](ft)--(tgt);\draw[->](tgt)--(eval);
+\draw[->,dashed,Sapienza] (src.south) to[out=-90,in=-90,looseness=1.05] node[below,draw=none]{distribution shift may change inputs, labels, or their relation} (tgt.south);
+\end{tikzpicture}
+\caption{Transfer reuses a representation and adapts different parameter subsets. Evaluation should reflect the intended target population; a random split can conceal writer, scanner, site, or topic shift.}
+\end{figure}
+
+\begin{remarkbox}[title=Lecture source]
+Transfer and probing, adaptation strategies and distribution shift are covered in the lecture on Transfer Learning and Generalization.
+\end{remarkbox}
+
+\begin{takeawaybox}
+\begin{itemize}
+\item Pretraining supplies reusable parameters or representations; frozen probes test linear accessibility, while fine-tuning changes the representation.
+\item Logit lenses and probes demonstrate decodability, not necessarily causal use; interventions test a different claim.
+\item LoRA, prompting, and distillation reduce or redirect adaptation in different ways and have distinct inference requirements.
+\item Domain shift can come from scanner, writer, site, topic, or label changes. Evaluation splits should match the shift of interest.
+\item Report source metrics with their exact denominators and conditions; observed accuracy is not a universal transfer guarantee.
+\end{itemize}
+\end{takeawaybox}
+
+\begin{table}[H]
+\centering
+\caption{Match the evaluation split to the intended deployment shift.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.33\textwidth}Y@{}}
+\toprule
+\rowcolor{Term!9}
+\textbf{Deployment question} & \textbf{Held-out evaluation unit}\\
+\midrule
+New handwritten contributors & Writers, not random pages from writers represented in training.\\
+New acquisition device or scanner & Device/scanner domain, or a separately collected target-domain sample.\\
+New review site or topic & Site/topic groups when enough domains are available; otherwise report that causes are confounded.\\
+Future examples from the same population & A time-aware or random split consistent with the production sampling process.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+

@@ -1,0 +1,31 @@
+\lesson{4}{Who controls the conversions?}
+A formatted call has two contracts. The template describes how to interpret the argument list. The destination describes where the rendered bytes go. The first is a type and interpretation question; the second is a capacity question.
+
+\begin{conceptpic}
+\node[anchor=east,Slate] at (-.3,2.1){Template};
+\node[anchor=east,Slate] at (-.3,0){Arguments};
+\foreach \x/\w/\t/\c in {0/2.5/Group /Slate,2.5/2.0/\%s/Term,4.5/2.6/ count /Slate,7.1/2.0/\%zu/Rule}{
+\draw[draw=\c!55,fill=\c!6] (\x,1.65) rectangle ++(\w,.9) node[midway,text=\c,font=\ttfamily]{\t};}
+\node[block=Term] (a) at (3.5,0){String: Atlas};
+\node[block=Rule] (b) at (8.1,0){Size: 4};
+\draw[route] (a.north)--(3.5,1.65);\draw[route] (b.north)--(8.1,1.65);
+\end{conceptpic}
+\explain{Literal words consume no arguments. Each conversion consumes its corresponding value here. The first requires a valid string and the second a value of type \texttt{size\_t}.}
+
+\section{Follow the message through the logger}
+\begin{lstlisting}[language=C,style=sparkcode]
+char line[128];
+int r = snprintf(line, sizeof line, "Group %s count %zu",
+                 name, count);
+if (r < 0 || (size_t)r >= sizeof line) {
+    return LOG_ERROR;     // formatting failed or was truncated
+}
+if (fputs(line, stream) == EOF) return LOG_ERROR;
+\end{lstlisting}
+Assume a live, terminated name, a \texttt{size\_t} count and an open output stream. The template is fixed. The return value counts the bytes that would have been produced, excluding the terminator on success. A result equal to capacity already means truncation. Test for failure \emph{before} converting a negative result to an unsigned size.
+
+The second call writes text, not another format. This preserves the first call's interpretation decision. It does not impose a record structure, ensure durable storage or decide which names may appear in an audit log.
+
+\begin{caveatbox}{A different contract}
+If each event must occupy one record, use a structured writer that preserves field boundaries. Length checking cannot enforce that rule. A formatter can produce a correctly bounded string that is still the wrong representation for the next consumer.
+\end{caveatbox}

@@ -1,0 +1,36 @@
+\lesson{patchcode}{Where is a patch in the image?}{Transformer lecture, slides 45--46}
+\why{Two blue patches may have identical pixels, yet one belongs to the sky and one to a lake. How can attention tell which patch is near the top after the image has been turned into a sequence?}
+
+A scan assigns each patch a sequence index. A two-dimensional Fourier code describes its \concept{column} $x$ and \concept{row} $y$ separately. Moving across a row changes the column code while leaving the row code alone.
+
+\visual{Read the same outlined patch in four coordinate maps}{
+\foreach \u/\axisname/\divisor/\shadecolor/\formula in {0/0/1/Work/{\sin x},3.45/0/3/Work/{\sin(x/3)},6.9/1/1/Term/{\sin y},10.35/1/3/Term/{\sin(y/3)}}{
+\begin{scope}[shift={(\u,0)}]
+\foreach \i in {0,...,8}{\foreach \j in {0,...,5}{
+\pgfmathtruncatemacro{\tone}{round(49+43*sin(deg(((1-\axisname)*\i+\axisname*\j)/\divisor)))}
+\fill[\shadecolor!\tone](.32*\i,-.32*\j)rectangle++(.322,-.322);
+}}
+\draw[MidGray!60](0,0)rectangle(2.88,-1.92);
+\draw[white,line width=2.4pt](1.6,-.64)rectangle++(.32,-.32);
+\draw[Trap,line width=1.1pt](1.6,-.64)rectangle++(.32,-.32);
+\node at (1.44,.38){$\formula$};
+\end{scope}}
+\node[txt,text=Work] at (3.17,-2.36){Column features};
+\node[txt,text=Term] at (10.07,-2.36){Row features};
+}{The outline marks $(x,y)=(5,2)$, counting from zero at the top left. Darker cells represent larger sine values. Column features form vertical stripes; row features form horizontal stripes. Dividing by three makes the stripes wider.}
+
+\begin{resultbox}[title=Build the vector before adding it]
+For a scale factor $B>1$ and scale index $j=0,\ldots,m-1$, sample
+\[
+  u_j=\sin(x/B^j), \qquad v_j=\sin(y/B^j).
+\]
+Join the column samples first and the row samples second. The slide uses sine features, so the position vector has $2m$ entries:
+\[
+  p_{x,y}=(u_0,\ldots,u_{m-1},v_0,\ldots,v_{m-1}).
+\]
+For the outlined patch, $B=3$ and $m=2$. Reading the four maps from left to right gives $(\sin 5,\sin(5/3),\sin 2,\sin(2/3))$.
+\end{resultbox}
+
+\field{Combine position with appearance}{For patch embedding $e_{x,y}$, the input is $e_{x,y}+p_{x,y}$. The vectors must have equal width. A design that includes both sine and cosine at every scale uses four channels per scale across the two axes instead of two.}
+\trap{The components of the position code are joined together. The completed code is then added to the patch embedding. Adding equal-width vectors does not double their width.}
+\recall{Move the outline one row down. Which entries can change?}{Only the row features. Every column feature depends on $x$ alone, even at a different frequency.}

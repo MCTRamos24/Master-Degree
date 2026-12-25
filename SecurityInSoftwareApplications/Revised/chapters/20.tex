@@ -1,0 +1,139 @@
+\Needspace{6\baselineskip}
+\section{The policy question: where may information influence behavior?}
+Suppose a phone app sends a location query to a hotel-search provider and a payment-card number to the hotel. Access control asks which principal may read a particular object or call a method. Information-flow control asks a different question: after code has legitimately read a value, where may that value influence later state and observations? A program may pass every access-control check and still leak the card number through a log, branch result, timing difference or exception.
+
+The course distinguishes two broad policy goals:
+\begin{itemize}
+\item \strong{Confidentiality:} secret/high-confidentiality data must not influence public/low-confidentiality observations unless an explicit release is allowed.
+\item \strong{Integrity:} untrusted/low-integrity input must not influence trusted/high-integrity state or decisions unless it passes an explicit validation step.
+\end{itemize}
+Confidentiality and integrity have a useful mathematical duality, but their labels answer different questions: “who may learn this?” versus “whose inputs may influence this?”
+
+\Needspace{6\baselineskip}
+\section{Security labels, direct flow, and permitted flow}
+Start with two labels: \(L\) for low/public and \(H\) for high/secret, ordered \(L\le H\). A variable \texttt{hi} labelled \(H\) may be read by the program, but a direct assignment \texttt{lo = hi} or output \texttt{println(hi)} moves high information into a low observation and is forbidden by the confidentiality policy. The reverse assignment \texttt{hi = lo} is generally acceptable: copying public data into a secret container does not reveal the secret.
+
+For integrity, reverse the policy interpretation. If \texttt{hi} is trusted and \texttt{lo} is attacker-controlled, then assigning \texttt{hi = lo} lets low-integrity data corrupt high-integrity state. Printing \texttt{lo} may disclose untrusted text, but does not by itself falsify the integrity of a trusted value. Security review must state which labels denote secrecy and which denote trust; the name “high” alone is ambiguous.
+
+Two labels form a simple total order, but real policies may include compartments. The source's example distinguishes categories such as Secret/Syria and Secret/Libya. A principal authorized for one compartment is not automatically authorized for the other; the policy needs a partial order and join/meet rules for combined information.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[storagenode,minimum width=3.0cm] at (0,0) (low) {Unclassified};
+  \node[metadata,minimum width=3.2cm] at (-2.5,1.6) (syria) {Secret / Syria};
+  \node[clientnode,minimum width=3.2cm] at (2.5,1.6) (libya) {Secret / Libya};
+  \node[masternode,minimum width=4.2cm] at (0,3.2) (both) {Secret / Syria + Libya};
+  \draw[dataflow] (low) -- (syria);
+  \draw[dataflow] (low) -- (libya);
+  \draw[dataflow] (syria) -- (both);
+  \draw[dataflow] (libya) -- (both);
+\end{tikzpicture}
+\caption{Schematic compartment lattice inspired by the SSA-20 multiple-category slide. The two middle labels are incomparable; the top label includes both categories. This diagram illustrates the idea, not a complete policy language.}
+\label{fig:ssa20-compartment-lattice}
+\end{figure}
+
+\Needspace{6\baselineskip}
+\section{Implicit flows and covert channels}
+Direct or explicit flow is visible in a data dependency, such as \texttt{lo = hi}. An implicit flow occurs when secret data controls a branch that changes a low-visible result:
+\begin{lstlisting}[language=Java,style=sparkcode,caption={SSA-20 implicit-flow example, normalized from physical pages 11--13.},label={lst:ssa20-implicit-flow}]
+if (hi > 0) {
+    lo = 99;
+}
+\end{lstlisting}
+The program never copies the numeric value of \texttt{hi} to \texttt{lo}, yet an observer who reads \texttt{lo} can distinguish whether \texttt{hi > 0}. A policy checker that tracks only assignment sources misses this one-bit leak. A type system can address it by treating the program counter/control context as high during the branch and restricting low writes made under that context.
+
+Termination, execution time and exceptions can also carry information. A loop \texttt{while (hi > 99) \\{ ... \\}} may terminate for some secrets and not others. A loop whose iteration count depends on \texttt{hi} can reveal it through timing. An access such as \texttt{a[hi] = 23} can reveal whether the secret index is negative or out of bounds; if the array length is secret, even a public index can make an exception reveal the length. These are observable behaviors even if no explicit output variable receives \texttt{hi}.
+
+\begin{definitionbox}{Noninterference}
+Two stores \(\mu\) and \(\nu\) are low-equivalent, written \(\mu\sim_L\nu\), when they agree on every low-labelled variable. A program satisfies termination-insensitive noninterference when, for any low-equivalent initial stores, if both executions terminate, their final low portions agree. Secret differences therefore cannot change the low result of terminating executions.
+\end{definitionbox}
+
+Termination-insensitive noninterference deliberately ignores whether one execution terminates and the other diverges. Termination-sensitive noninterference is stronger: if execution from \(\mu\) terminates, execution from every low-equivalent \(\nu\) must also terminate and produce a low-equivalent result. That stronger property rules out termination as a channel, but is harder to satisfy and prove.
+
+Exceptions and concurrency add observations and outcomes. An exception can distinguish high values through success versus failure. A concurrent or nondeterministic program may have multiple possible results depending on scheduling. The lecture defines possibilistic noninterference by requiring compatible low outcomes across low-equivalent states; it notes that this still ignores probability distributions. If repeated observations reveal different output distributions for different secrets, probabilistic information may leak even when each individual output is possible in either case.
+
+For nondeterministic execution, the source's possibilistic definition can be written using \(Out(C,\mu)\), the set of terminating final stores from running \(C\) in \(\mu\): for low-equivalent \(\mu\sim_L\nu\), every \(\mu'\in Out(C,\mu)\) must have some \(\nu'\in Out(C,\nu)\) with \(\mu'\sim_L\nu'\). This compares possible low outcomes, not their probabilities.
+
+Suppose both secret values permit both public outcomes, but one makes a public success more likely. A single observed success does not identify the secret with certainty. Nevertheless the distributions differ, so the observation conveys information. This is the probabilistic distinction intended here; the lecture slide repeats an outcome label, so do not infer a precise distribution from that label alone.
+
+\Needspace{6\baselineskip}
+\section{A two-level information-flow type system}
+Use a typing environment \(\gamma=x_1:t_1,\ldots,x_n:t_n\) that associates variables with security levels. The expression judgment \(\gamma\vdash e:t\) means that expression \(e\) contains information at level \(t\) or lower. The command judgment \(\gamma\vdash s:\texttt{cmd }t\) means that command \(s\) writes only to variables at level \(t\) or higher. These are distinct from ordinary Java/C data types such as \texttt{int} and \texttt{bool}.
+
+\Needspace{5\baselineskip}
+\subsection{Expression rules}
+The variable rule reads its label from the environment. If \(\gamma(x)=t\), then \(\gamma\vdash x:t\). For a binary operation, the source rule requires operands at the same security level; subtyping can promote a low expression to a high level because treating public information as secret is safe:
+\[
+\frac{\gamma(x)=t}{\gamma\vdash x:t}
+\qquad
+\frac{\gamma\vdash e_1:t\qquad\gamma\vdash e_2:t}
+     {\gamma\vdash e_1+e_2:t}
+\qquad
+\frac{\gamma\vdash e:t\qquad t\le t'}
+     {\gamma\vdash e:t'}.
+\]
+The same shape applies to multiplication and comparisons in the lecture. For example, if \texttt{hi:H} and \texttt{lo:L}, then \texttt{lo} can be promoted to \texttt{H} and combined with \texttt{hi}; a result depending on \texttt{hi} remains high. The rules do not allow demoting a high result to \texttt{L} without a separate declassification policy.
+
+\Needspace{5\baselineskip}
+\subsection{Command rules and anti-monotonic subtyping}
+A read and a write use the environment differently. An expression may be treated as more confidential than necessary. A storage location, however, keeps its declared label. To make that distinction explicit, write the assignment rule as
+\[
+\frac{\gamma\vdash e:t_e\qquad\gamma(x)=t_x\qquad t_e\le t_x}
+     {\gamma\vdash x:=e:\texttt{cmd }t_x}
+\quad(\textsc{Assign}).
+\]
+Here $\gamma(x)=t_x$ is a lookup, not an expression judgment. Promoting a read of $x$ cannot change who can later observe a write to $x$. This makes the destination constraint in SSA--20 (pp.~20--21) explicit.\par
+The \texttt{if} rule requires the guard and both branches to be acceptable at a compatible security level; the \texttt{while} rule similarly accounts for the guard and body. Command subtyping is anti-monotone in the level: the source states \(\texttt{cmd }t\le\texttt{cmd }t'\) iff \(t\ge t'\). Since \(L\le H\), a command checked as \texttt{cmd H} (writes only high or above) may be used where \texttt{cmd L} is expected (writes only low or above); the reverse is not safe, because a \texttt{cmd L} command may write low. This is the command-side counterpart to expression promotion and prevents a low-writing command from being mislabeled as high-only.
+
+\Needspace{5\baselineskip}
+\subsection{Apply the rules to direct and implicit flows}
+Let \(\gamma(hi)=H\) and \(\gamma(lo)=L\). For \texttt{hi := lo}, the variable rule gives \(\gamma\vdash lo:L\); because \(L\le H\), expression subtyping gives \(\gamma\vdash lo:H\). The destination is also high, so the assignment is typable. The move is from public to secret and does not reveal the secret.
+
+For \texttt{lo := hi}, the expression has level \(H\), but the destination is \(L\). There is no rule that lowers an \(H\)-expression to \(L\), so the assignment has no typing derivation. For the implicit example \texttt{if (hi > 0) lo = 99}, the guard has level \(H\) while the branch writes to a low variable. The conditional rule requires the branch's security level to account for the guard; a branch that writes low cannot be promoted to a high-only command. This is the formal version of rejecting a branch-dependent public update.
+
+\begin{lstlisting}[language=Java,style=sparkcode,caption={Labelled examples: high-to-low assignment and control dependence.},label={lst:ssa20-flow-examples}]
+int hi; // H: secret
+int lo; // L: public
+
+hi = lo;              // allowed: L information can be stored at H
+lo = hi;              // rejected: direct high-to-low flow
+if (hi > 0) lo = 99;  // rejected: implicit high-to-low flow
+\end{lstlisting}
+
+The key control-flow example is \texttt{if (hi > 0) lo = 99}. Here the branch condition is \(H\), while the assignment targets \(L\). The branch rule cannot type the command at a low write level, so the program is rejected. This is how the type system aims to catch implicit dependencies, not merely explicit data copying.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Reading the information-flow judgments in SSA-20.}
+\label{tab:ssa20-judgments}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.0cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Judgment & Meaning & Security role\\
+\midrule
+\(\gamma\vdash e:t\) & Expression \(e\) depends only on information at level \(t\) or lower. & Tracks confidentiality of values.\\
+\(\gamma\vdash s:\texttt{cmd }t\) & Command writes only at level \(t\) or higher, according to the source rule system. & Restricts writes and control-dependent writes.\\
+\(\mu\sim_L\nu\) & Stores agree on all low/public variables. & Defines which initial secret variations an observer cannot see.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{6\baselineskip}
+\section{Soundness, completeness, and policy trade-offs}
+Soundness means every program accepted by the type system satisfies the chosen noninterference property (under the formal model and assumptions). Completeness would mean every secure program is accepted. The lecture gives nonleaking but untypable examples: \texttt{if false then lo=hi}, \texttt{lo=hi+1-hi}, and \texttt{lo=hi; lo=12}. A simple syntactic type system may reject these because it cannot reason that a branch never runs, an arithmetic dependency cancels, or a later assignment overwrites a value before observation. This is conservatism, not necessarily a leak.
+
+The soundness claim has the following form:
+\[
+\gamma\vdash C:\texttt{cmd }t\quad\Longrightarrow\quad
+C\text{ satisfies the chosen noninterference property}.
+\]
+This implication is meaningful only after the observer, program semantics, and handling of termination/exceptions have been defined. The source's later termination-sensitive examples show that changing the observation model can require changing the typing rules.
+
+The lecture relates the rule shape to Bell--LaPadula mandatory access control: no read up and no write down. In Bell--LaPadula, a runtime monitor mediates process access to labelled files; the information-flow type system statically checks program statements and control flow. They are related ideas, not identical mechanisms.
+
+Strong noninterference can be restrictive. A loop controlled by a secret may be rejected even when its output is intended to be released, and practical systems need controlled declassification. For confidentiality, encryption may release ciphertext computed from a secret under an explicit cryptographic policy. For integrity, a successful input-validation or signature-verification routine may relabel data as trusted, but only if the validation contract is sound and all relevant inputs are checked.
+
+\Needspace{7\baselineskip}
+Practical tools trade precision for usability. The lecture names JFlow/Jif for Java, intra-procedural static analysis such as PREfast, and runtime taint tracking. Static analyses may be incomplete or unsound relative to a whole-program policy; dynamic tainting observes only executed paths and can miss implicit flows unless instrumented accordingly. The lecture's pragmatic systems often prioritize integrity checks (such as injection analysis) and handle implicit flows less completely.

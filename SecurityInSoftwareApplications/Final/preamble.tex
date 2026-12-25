@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper,oneside]{book}
+
+% ============================================================
+% Encoding, typography, and page layout
+% ============================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[
+  a4paper,
+  top=2.45cm,
+  bottom=2.55cm,
+  inner=2.65cm,
+  outer=2.45cm,
+  headheight=25pt,
+  headsep=0.48cm,
+  footskip=0.95cm
+]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{needspace}
+\usepackage{setspace}
+
+% ============================================================
+% Mathematics
+% ============================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{newtxmath}
+
+% ============================================================
+% Tables and lists
+% ============================================================
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{listings}
+
+% ============================================================
+% Graphics
+% ============================================================
+\usepackage{graphicx}
+% TikZ loads xcolor: enable table colours before that first load.
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  fit,
+  calc,
+  shapes.geometric,
+  backgrounds
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ============================================================
+% Colour, boxes, headings, captions, navigation
+% ============================================================
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% ============================================================
+% Palette
+% ============================================================
+\definecolor{SapienzaRed}{RGB}{148,28,50}
+\definecolor{AccentDark}{RGB}{116,22,40}
+\definecolor{RemarkGray}{RGB}{72,72,76}
+\definecolor{LineGray}{RGB}{183,183,188}
+\definecolor{SoftRed}{RGB}{251,246,247}
+\definecolor{SoftBlueGray}{RGB}{244,248,252}
+\definecolor{SoftGreen}{RGB}{244,250,246}
+\definecolor{SoftAmber}{RGB}{252,248,237}
+\definecolor{SoftGray}{RGB}{247,247,248}
+\definecolor{TableTint}{RGB}{249,241,243}
+\definecolor{ClientBlue}{RGB}{242,248,253}
+\definecolor{DataGreen}{RGB}{242,249,244}
+\definecolor{MetaRed}{RGB}{251,244,246}
+\definecolor{MapBlue}{RGB}{242,248,253}
+\definecolor{ReduceGreen}{RGB}{242,249,244}
+\definecolor{ShuffleTint}{RGB}{250,244,246}
+\definecolor{DeepGreen}{RGB}{58,104,78}
+\definecolor{LinkColor}{RGB}{112,22,40}
+\definecolor{MutedBlue}{RGB}{63,108,142}
+\definecolor{MutedGreen}{RGB}{79,122,98}
+\definecolor{SoftCode}{RGB}{248,248,249}
+
+% ============================================================
+% General typography
+% ============================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.50em}
+\linespread{1.045}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\setcounter{tocdepth}{1}
+\raggedbottom
+
+\setlist[itemize]{leftmargin=1.55em,itemsep=0.22em,topsep=0.30em}
+\setlist[enumerate]{leftmargin=1.80em,itemsep=0.25em,topsep=0.32em}
+
+% ============================================================
+% Chapter / section hierarchy
+% ============================================================
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries}
+  {\color{SapienzaRed}\large\MakeUppercase{\chaptername}\ \thechapter}
+  {0.45em}
+  {\Huge}
+  [\vspace{0.35em}\color{SapienzaRed}\titlerule]
+\titlespacing*{\chapter}{0pt}{-0.45cm}{1.15cm}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{SapienzaRed}}
+  {\thesection}{0.72em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}
+  {\thesubsection}{0.66em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection}{0.60em}{}
+
+\titlespacing*{\section}{0pt}{1.40em}{0.60em}
+\titlespacing*{\subsection}{0pt}{1.05em}{0.40em}
+\titlespacing*{\subsubsection}{0pt}{0.90em}{0.32em}
+
+% ============================================================
+% Hyperlinks
+% ============================================================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=LinkColor,
+  urlcolor=LinkColor,
+  citecolor=LinkColor,
+  pdfauthor={Matt Clifford Trinidad Ramos},
+  pdftitle={Security in Software Applications -- Illustrated Exam Edition},
+  pdfsubject={Comprehensive course notes: software vulnerabilities, secure development, language-based security, testing, and verification},
+  pdfkeywords={software security, buffer overflow, input validation, program analysis, secure development, smart contracts, information flow, fuzzing, program verification}
+}
+\urlstyle{same}
+
+% ============================================================
+% Dynamic header and footer
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\fancyhead[L]{\parbox[t]{0.48\headwidth}{\scriptsize\raggedright\nouppercase{\leftmark}}}
+\fancyhead[R]{\parbox[t]{0.48\headwidth}{\scriptsize\raggedleft\nouppercase{\rightmark}}}
+\fancyfoot[L]{\small Security in Software Applications}
+\fancyfoot[C]{\small \thepage}
+\fancyfoot[R]{\small Matt Clifford Trinidad Ramos}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\footrulewidth}{0.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SapienzaRed}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{SapienzaRed}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\small Security in Software Applications}
+  \fancyfoot[C]{\small \thepage}
+  \fancyfoot[R]{\small Matt Clifford Trinidad Ramos}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.45pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{SapienzaRed}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+% ============================================================
+% Selective semantic boxes
+% ============================================================
+\tcbset{
+  academicbox/.style={
+    enhanced,breakable,
+    boxrule=0.55pt,arc=0.8mm,
+    left=2.2mm,right=2.2mm,top=1.6mm,bottom=1.6mm,
+    before skip=0.75em,after skip=0.75em
+  }
+}
+
+% ============================================================
+% Captions and reusable TikZ styles
+% ============================================================
+\captionsetup{font=small,labelfont={bf,color=SapienzaRed},justification=justified,singlelinecheck=false}
+
+\tikzset{
+  metadata/.style={draw=SapienzaRed,fill=MetaRed,rounded corners=1.2mm,minimum height=9mm,minimum width=2.8cm,align=center,font=\small},
+  datanode/.style={draw=DeepGreen,fill=DataGreen,rounded corners=1.2mm,minimum height=9mm,minimum width=2.7cm,align=center,font=\small},
+  clientnode/.style={draw=RemarkGray,fill=ClientBlue,rounded corners=1.2mm,minimum height=9mm,minimum width=2.5cm,align=center,font=\small},
+  control/.style={-{Latex[length=2mm]},dashed,thick,draw=RemarkGray},
+  dataflow/.style={-{Latex[length=2.2mm]},very thick,draw=DeepGreen},
+  controlbi/.style={{Latex[length=2mm]}-{Latex[length=2mm]},dashed,thick,draw=RemarkGray},
+  storagenode/.style={draw=RemarkGray,fill=SoftGray,rounded corners=1.2mm,minimum height=8mm,minimum width=2.4cm,align=center,font=\small},
+  mapnode/.style={draw=RemarkGray,fill=MapBlue,rounded corners=1.2mm,minimum height=8mm,minimum width=2.25cm,align=center,font=\small},
+  reducernode/.style={draw=DeepGreen,fill=ReduceGreen,rounded corners=1.2mm,minimum height=8mm,minimum width=2.35cm,align=center,font=\small},
+  masternode/.style={draw=SapienzaRed,fill=SoftRed,rounded corners=1.2mm,minimum height=8mm,minimum width=2.7cm,align=center,font=\small},
+  datarrow/.style={-{Latex[length=2mm]},thick,draw=DeepGreen},
+  ctrlarrow/.style={-{Latex[length=2mm]},dashed,thick,draw=RemarkGray},
+  shufflearrow/.style={-{Latex[length=2mm]},thick,draw=SapienzaRed}
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ============================================================
+% Code snippets
+% ============================================================
+\lstdefinestyle{sparkcode}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{SoftCode},
+  frame=single,
+  rulecolor=\color{LineGray},
+  framesep=4pt,
+  xleftmargin=0.8em,
+  xrightmargin=0.8em,
+  aboveskip=0.75em,
+  belowskip=0.75em,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  commentstyle=\itshape\color{RemarkGray},
+  keywordstyle=\bfseries\color{SapienzaRed},
+  stringstyle=\color{MutedBlue}
+}
+
+\definecolor{CaveatAmber}{RGB}{151,96,23}

@@ -1,0 +1,1242 @@
+\documentclass[11pt,a4paper,oneside]{book}
+
+% ============================================================
+% Encoding, typography, and page layout
+% ============================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[
+  a4paper,
+  top=2.45cm,
+  bottom=2.55cm,
+  inner=2.65cm,
+  outer=2.45cm,
+  headheight=22pt,
+  headsep=0.48cm,
+  footskip=0.95cm
+]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{needspace}
+\usepackage{setspace}
+
+% ============================================================
+% Mathematics
+% ============================================================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{newtxmath}
+
+% ============================================================
+% Tables and lists
+% ============================================================
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{listings}
+
+% ============================================================
+% Graphics
+% ============================================================
+\usepackage{graphicx}
+% TikZ loads xcolor: enable table colours before that first load.
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  fit,
+  calc,
+  shapes.geometric,
+  backgrounds
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ============================================================
+% Colour, boxes, headings, captions, navigation
+% ============================================================
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% ============================================================
+% Palette
+% ============================================================
+\definecolor{SapienzaRed}{RGB}{148,28,50}
+\definecolor{AccentDark}{RGB}{116,22,40}
+\definecolor{RemarkGray}{RGB}{72,72,76}
+\definecolor{LineGray}{RGB}{183,183,188}
+\definecolor{SoftRed}{RGB}{251,246,247}
+\definecolor{SoftBlueGray}{RGB}{244,248,252}
+\definecolor{SoftGreen}{RGB}{244,250,246}
+\definecolor{SoftGray}{RGB}{247,247,248}
+\definecolor{TableTint}{RGB}{249,241,243}
+\definecolor{ClientBlue}{RGB}{242,248,253}
+\definecolor{DataGreen}{RGB}{242,249,244}
+\definecolor{MetaRed}{RGB}{251,244,246}
+\definecolor{MapBlue}{RGB}{242,248,253}
+\definecolor{ReduceGreen}{RGB}{242,249,244}
+\definecolor{ShuffleTint}{RGB}{250,244,246}
+\definecolor{DeepGreen}{RGB}{58,104,78}
+\definecolor{LinkColor}{RGB}{112,22,40}
+\definecolor{MutedBlue}{RGB}{63,108,142}
+\definecolor{MutedGreen}{RGB}{79,122,98}
+\definecolor{SoftCode}{RGB}{248,248,249}
+
+% ============================================================
+% General typography
+% ============================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.50em}
+\linespread{1.045}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\setcounter{tocdepth}{2}
+\raggedbottom
+
+\setlist[itemize]{leftmargin=1.55em,itemsep=0.22em,topsep=0.30em}
+\setlist[enumerate]{leftmargin=1.80em,itemsep=0.25em,topsep=0.32em}
+
+% ============================================================
+% Chapter / section hierarchy
+% ============================================================
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries}
+  {\color{SapienzaRed}\large\MakeUppercase{\chaptername}\ \thechapter}
+  {0.45em}
+  {\Huge}
+  [\vspace{0.35em}\color{SapienzaRed}\titlerule]
+\titlespacing*{\chapter}{0pt}{-0.45cm}{1.15cm}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{SapienzaRed}}
+  {\thesection}{0.72em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}
+  {\thesubsection}{0.66em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection}{0.60em}{}
+
+\titlespacing*{\section}{0pt}{1.40em}{0.60em}
+\titlespacing*{\subsection}{0pt}{1.05em}{0.40em}
+\titlespacing*{\subsubsection}{0pt}{0.90em}{0.32em}
+
+% ============================================================
+% Hyperlinks
+% ============================================================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=LinkColor,
+  urlcolor=LinkColor,
+  citecolor=LinkColor,
+  pdfauthor={Matt Clifford Trinidad Ramos},
+  pdftitle={Security in Software Applications -- Course Notes},
+  pdfsubject={Security in Software Applications course notes and original lecture slides: infrastructure, representations, search, approximation, and scalable learning},
+  pdfkeywords={software security, secure development, buffer overflow, injection, threat modeling, race conditions, smart contracts, information flow, fuzzing, program verification}
+}
+\urlstyle{same}
+
+% ============================================================
+% Dynamic header and footer
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\nouppercase{\rightmark}}
+\fancyfoot[L]{\small Security in Software Applications}
+\fancyfoot[C]{\small \thepage}
+\fancyfoot[R]{\small Matt Clifford Trinidad Ramos}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\footrulewidth}{0.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SapienzaRed}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{SapienzaRed}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\small Security in Software Applications}
+  \fancyfoot[C]{\small \thepage}
+  \fancyfoot[R]{\small Matt Clifford Trinidad Ramos}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.45pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{SapienzaRed}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+% ============================================================
+% Selective semantic boxes
+% ============================================================
+\tcbset{
+  academicbox/.style={
+    enhanced,breakable,
+    boxrule=0.55pt,arc=0.8mm,
+    left=2.2mm,right=2.2mm,top=1.6mm,bottom=1.6mm,
+    before skip=0.75em,after skip=0.75em
+  }
+}
+
+\newtcolorbox{keyconcept}{
+  academicbox,
+  colback=SoftRed,colframe=SapienzaRed,
+  colbacktitle=SoftRed,coltitle=SapienzaRed,
+  title={Key Concept},fonttitle=\bfseries,
+  borderline west={1.6pt}{0pt}{SapienzaRed}
+}
+
+\newtcolorbox{definitionbox}[1]{
+  academicbox,
+  colback=SoftRed,colframe=SapienzaRed,
+  colbacktitle=SapienzaRed,coltitle=white,
+  title={Definition -- #1},fonttitle=\bfseries
+}
+
+\newtcolorbox{remarkbox}[1]{
+  academicbox,
+  colback=SoftGray,colframe=LineGray,
+  colbacktitle=SoftGray,coltitle=RemarkGray,
+  title={Remark -- #1},fonttitle=\bfseries,
+  borderline west={1.4pt}{0pt}{RemarkGray}
+}
+
+\newtcolorbox{examplebox}[1]{
+  academicbox,
+  colback=SoftRed,colframe=SapienzaRed,
+  colbacktitle=white,coltitle=SapienzaRed,
+  title={Example -- #1},fonttitle=\bfseries,
+  borderline west={1.4pt}{0pt}{SapienzaRed}
+}
+
+% ============================================================
+% Captions and reusable TikZ styles
+% ============================================================
+\captionsetup{font=small,labelfont={bf,color=SapienzaRed},justification=justified,singlelinecheck=false}
+
+\tikzset{
+  metadata/.style={draw=SapienzaRed,fill=MetaRed,rounded corners=1.2mm,minimum height=9mm,minimum width=2.8cm,align=center,font=\small},
+  datanode/.style={draw=DeepGreen,fill=DataGreen,rounded corners=1.2mm,minimum height=9mm,minimum width=2.7cm,align=center,font=\small},
+  clientnode/.style={draw=RemarkGray,fill=ClientBlue,rounded corners=1.2mm,minimum height=9mm,minimum width=2.5cm,align=center,font=\small},
+  control/.style={-{Latex[length=2mm]},dashed,thick,draw=RemarkGray},
+  dataflow/.style={-{Latex[length=2.2mm]},very thick,draw=DeepGreen},
+  controlbi/.style={{Latex[length=2mm]}-{Latex[length=2mm]},dashed,thick,draw=RemarkGray},
+  storagenode/.style={draw=RemarkGray,fill=SoftGray,rounded corners=1.2mm,minimum height=8mm,minimum width=2.4cm,align=center,font=\small},
+  mapnode/.style={draw=RemarkGray,fill=MapBlue,rounded corners=1.2mm,minimum height=8mm,minimum width=2.25cm,align=center,font=\small},
+  reducernode/.style={draw=DeepGreen,fill=ReduceGreen,rounded corners=1.2mm,minimum height=8mm,minimum width=2.35cm,align=center,font=\small},
+  masternode/.style={draw=SapienzaRed,fill=SoftRed,rounded corners=1.2mm,minimum height=8mm,minimum width=2.7cm,align=center,font=\small},
+  datarrow/.style={-{Latex[length=2mm]},thick,draw=DeepGreen},
+  ctrlarrow/.style={-{Latex[length=2mm]},dashed,thick,draw=RemarkGray},
+  shufflearrow/.style={-{Latex[length=2mm]},thick,draw=SapienzaRed}
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ============================================================
+% Code snippets
+% ============================================================
+\lstdefinestyle{sparkcode}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{SoftCode},
+  frame=single,
+  rulecolor=\color{LineGray},
+  framesep=4pt,
+  xleftmargin=0.8em,
+  xrightmargin=0.8em,
+  aboveskip=0.75em,
+  belowskip=0.75em,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  commentstyle=\itshape\color{RemarkGray},
+  keywordstyle=\bfseries\color{SapienzaRed},
+  stringstyle=\color{MutedBlue}
+}
+
+\begin{document}
+
+% ============================================================
+% Title page
+% ============================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.25cm}
+\includegraphics[width=0.78\textwidth]{../BigDataComputing/Recovered_LaTeX_Project/assets/sapienza-logo.png}\\[1.4cm]
+{\large Master’s Degree in Computer Science}\\[0.55cm]
+{\color{SapienzaRed}\Huge\bfseries SECURITY IN SOFTWARE APPLICATIONS}\\[0.35cm]
+{\Large Integrated Course Notes}\\[0.8cm]
+{\large From software vulnerabilities to secure design,\
+engineering, and verification}\\[1.3cm]
+\begin{tikzpicture}[node distance=1.05cm,>=Latex]
+  \node[metadata,minimum width=3.0cm] (req) {Requirements};
+  \node[clientnode,right=of req,minimum width=3.0cm] (design) {Design};
+  \node[datanode,right=of design,minimum width=3.0cm] (code) {Implementation};
+  \node[masternode,right=of code,minimum width=2.7cm] (verify) {Verification};
+  \draw[dataflow] (req) -- (design);
+  \draw[dataflow] (design) -- (code);
+  \draw[dataflow] (code) -- (verify);
+  \draw[controlbi] (verify.south) .. controls +(0,-0.75) and +(0,-0.75) .. (design.south);
+\end{tikzpicture}\\[1.25cm]
+\rule{0.78\textwidth}{0.6pt}\\[0.55cm]
+{\large Lecture synthesis: SSA-1 to SSA-26}\\[0.45cm]
+{\small Prepared by Matt Clifford Trinidad Ramos}
+\vfill
+\end{titlepage}
+
+\frontmatter
+\hypersetup{pageanchor=true}
+\tableofcontents
+
+\chapter*{Course Information}
+\addcontentsline{toc}{chapter}{Course Information}
+\markboth{Course Information}{Course Information}
+
+\begin{table}[htbp]
+\centering
+\caption*{Course at a glance}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.5cm} Y}
+\toprule
+Course & Security in Software Applications, M.Sc. in Computer Science \\
+Coverage & Foundations, vulnerabilities, secure development, language-based security, testing, and verification \\
+Source material & Available lecture slide decks SSA-1 through SSA-26 \\
+Author & Matt Clifford Trinidad Ramos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{How to Use These Notes}
+This volume reorganizes the available lecture material into a connected account rather than reproducing the slides page by page. It introduces the security problem, follows common implementation and design failures, and then develops process, language, testing, and verification techniques. Examples are explanatory: code snippets illustrate the security property being discussed and should not be treated as production-ready software without review in their target language and environment.
+
+\section*{Coverage and Source Note}
+The source folder contains lecture PDFs for SSA-1 through SSA-22, SSA-24, SSA-25, and SSA-26. SSA-19 is supplied in two parts. No source deck for SSA-23 was present during preparation, so these notes do not claim coverage of that lecture. Concepts are grouped thematically where this makes their relationships clearer; the table of contents and source notes identify the lecture numbers informing each chapter.
+
+\clearpage
+\mainmatter
+
+\chapter{Foundations of Software Security}
+\label{chap:foundations}
+
+Software is now part of the security boundary of nearly every service. A network firewall or a hardened operating system cannot compensate for an application that accepts an attacker-controlled command, discloses a secret, or changes a protected record. Software security therefore asks whether a program continues to enforce its security requirements when inputs, execution order, environment, and adversarial behavior are taken into account.
+
+Security is not a feature that can be bolted on at the end. It is an engineering property of the whole system: requirements, architecture, code, dependencies, deployment, operations, and response all influence whether assets remain protected.
+
+\section{Assets, Threats, Vulnerabilities, and Risk}
+An \textbf{asset} is something of value that requires protection. Assets include data, service availability, credentials, intellectual property, system integrity, and user trust. A \textbf{threat} is a potential cause of harm; a \textbf{vulnerability} is a weakness that a threat can exploit; an \textbf{attack} is an intentional attempt to exploit such a weakness; and an \textbf{impact} is the resulting harm.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.75cm,>=Latex]
+  \node[metadata] (threat) {Threat actor};
+  \node[clientnode,right=of threat] (vuln) {Vulnerability};
+  \node[masternode,right=of vuln] (attack) {Exploit / attack};
+  \node[datanode,right=of attack] (impact) {Asset impact};
+  \draw[control] (threat) -- node[above,font=\scriptsize]{seeks} (vuln);
+  \draw[shufflearrow] (vuln) -- node[above,font=\scriptsize]{enables} (attack);
+  \draw[dataflow] (attack) -- node[above,font=\scriptsize]{causes} (impact);
+\end{tikzpicture}
+\end{center}
+
+The chain is useful for analysis because it prevents imprecise statements such as “the system is insecure.” A useful security claim identifies the asset, the threat, the weakness that creates exposure, and the consequence if the weakness is exercised.
+
+\begin{definitionbox}{Risk}
+Risk is a reasoned estimate of the possibility and consequence of loss. A common prioritization heuristic is likelihood multiplied by impact, but real assessments also consider exposure, attacker capability, uncertainty, and the cost or feasibility of mitigation.
+\end{definitionbox}
+
+Risk is not the same as a vulnerability count. A severe flaw in an unreachable component may deserve less immediate attention than a moderate flaw exposed on a critical authentication path. Risk ranking connects technical findings to business context and supports explicit decisions about mitigation, transfer, acceptance, or avoidance.
+
+\section{Security Objectives and Access Control}
+The familiar CIA objectives describe three broad properties:
+
+\begin{itemize}
+  \item \textbf{Confidentiality:} information is disclosed only to authorized principals.
+  \item \textbf{Integrity:} information and system state are changed only in authorized, valid ways.
+  \item \textbf{Availability:} authorized users can access the service and its resources when needed.
+\end{itemize}
+
+These objectives are not interchangeable. Encryption can support confidentiality while leaving integrity or availability unsolved. A system can also satisfy the familiar trio only partially: authenticity, accountability, privacy, and safety may impose additional requirements.
+
+Access-control workflows commonly distinguish authentication (who is the principal?), authorization (what may that principal do?), and accountability or audit (what happened, and can it be attributed?). Identification names a claimed principal; authentication validates evidence for that claim. Authorization should be checked at the point where protected operations occur, not inferred from a user interface state or from an earlier, stale decision.
+
+\section{Why Software Security Is Difficult}
+Security requirements often describe behavior under hostile or unusual conditions, while ordinary functional requirements emphasize expected use. Attackers can choose inputs, repeat operations, observe errors, exploit concurrency, and combine individually small weaknesses. They may also target assumptions between components: a parser and validator can disagree about an encoding, or a check and a later use can be separated by a race.
+
+Security is consequently a property of the complete system, including infrastructure and dependencies. A sound application design can still be undermined by default credentials, unsafe deployment settings, an obsolete library, or an administrative process that bypasses the intended control.
+
+\begin{keyconcept}
+Security is about protecting assets against relevant threats by reducing risk. It is not a binary label, a collection of security products, or a responsibility that belongs only to networking specialists. It is part of ordinary software engineering.
+\end{keyconcept}
+
+\section{Defect, Flaw, Vulnerability, Exploit}
+A \textbf{defect} is an error in an artifact. A \textbf{security flaw} is a design or implementation weakness with security implications. A flaw becomes a \textbf{vulnerability} when it creates an exploitable exposure in a particular system context. An \textbf{exploit} is the input, code, or sequence of actions used to exercise that exposure. These distinctions help explain why not every bug is a vulnerability and why one vulnerability may have different consequences in different deployments.
+
+\section{Key Terms}
+\begin{description}
+  \item[Asset] A resource or property whose loss or compromise matters.
+  \item[Threat] A potential source of harm to an asset.
+  \item[Vulnerability] A weakness that can contribute to a security failure.
+  \item[Exploit] A means of exercising a vulnerability.
+  \item[Countermeasure] A control intended to prevent, detect, contain, or recover from an attack.
+\end{description}
+
+\section{Chapter Summary}
+Software security begins with assets and security objectives, then reasons about threats, vulnerabilities, attacks, impacts, and risk. Confidentiality, integrity, and availability are foundational but not exhaustive. Authentication, authorization, accountability, privacy, and safety may add requirements. Security is a lifecycle concern and must account for the entire system, not just application code.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Distinguish a defect, a vulnerability, and an exploit.
+  \item Why is a vulnerability count an inadequate measure of security risk?
+  \item Give an example where confidentiality is preserved but integrity is not.
+  \item Why must authorization be enforced by the protected operation itself?
+\end{enumerate}
+
+\chapter{Memory Safety and Buffer Overflows}
+\label{chap:memory-safety}
+
+A buffer overflow occurs when a program writes beyond the bounds of a memory region allocated for an object. In C and C++, bounds are often not enforced automatically, so a length mistake can corrupt adjacent data. Depending on the location and use of the overwritten memory, the consequence may range from a crash to altered program state or control flow.
+
+\section{Memory Layout and the Stack}
+A process uses several memory regions with different purposes. The code or text region contains executable instructions; global and static data hold process-wide objects; the heap supports dynamic allocation; and each thread has a stack for function calls, local variables, saved registers, and return state. A function call creates an activation record (stack frame), and returning restores the caller's execution context.
+
+A stack-based overflow can occur when a local array is too small for copied input. If the overwritten region reaches control data, an attacker may influence where execution resumes. Modern exploitation is more complex than simply replacing a return address: address randomization, non-executable memory, compiler instrumentation, operating-system policy, and application details all affect feasibility. These controls reduce exploitability; they do not make an out-of-bounds write correct.
+
+\begin{examplebox}{Length mismatch}
+Suppose a program allocates a 20-byte destination buffer and copies a string whose bytes, including its terminating null byte, require 24 bytes. The destination capacity is insufficient even if the visible text seems to fit. Compare the number of bytes written with the actual capacity, not with the number of displayed characters.
+\end{examplebox}
+
+\section{Common Sources of Overflow}
+Unsafe copying functions, incorrect length calculations, missing terminators, and assumptions about input encoding are recurring causes. A function such as \texttt{gets} cannot know the destination capacity and is fundamentally unsafe. Replacing an unbounded function with a bounded variant is not automatically sufficient: the caller must correctly handle truncation, termination, errors, and integer conversions.
+
+Arithmetic is part of the boundary check. If a length is computed as \texttt{count * sizeof(element)}, integer overflow may produce a smaller allocation than intended. Signed/unsigned conversions and off-by-one errors can similarly invalidate a check. Checks should use types and operations that cannot silently wrap around the relevant bounds.
+
+\section{Prevention and Defense in Depth}
+The strongest preventive option is to use memory-safe language constructs where possible. When low-level languages are required, enforce explicit capacities, centralize safe abstractions, validate lengths before allocation and copying, and avoid APIs whose contracts make correct use difficult. Review data-flow paths from untrusted input to memory operations.
+
+Compiler and platform mitigations add layers:
+\begin{itemize}
+  \item \textbf{Stack canaries} detect some stack overwrites when a protected function returns.
+  \item \textbf{Address-space layout randomization} makes target addresses less predictable.
+  \item \textbf{Non-executable memory} blocks execution from regions intended only for data.
+  \item \textbf{Control-flow protections} constrain certain forms of corrupted indirect control transfers.
+  \item \textbf{Runtime bounds checking} detects invalid accesses when supported by the language or instrumentation.
+\end{itemize}
+
+These are defense-in-depth measures. A canary may be bypassed or fail to cover every object; non-executable memory does not prevent data-only corruption; and address randomization is not a substitute for removing the out-of-bounds write. Secure development combines prevention, static and dynamic detection, testing, patching, and attack-surface reduction.
+
+\section{A Defense Portfolio}
+Buffer-overflow defense spans several stages rather than one magic switch:
+\begin{table}[htbp]
+\centering
+\small
+\caption{Representative controls against memory-corruption defects.}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Stage & Control & Residual limitation \\
+\midrule
+Prevention & Memory-safe language, safe abstraction, explicit bounds & Unsafe interfaces and logic errors can remain \\
+Review & Code inspection, secure coding rules, static analysis & Tool models and review scope are incomplete \\
+Detection & Tests, fuzzing, sanitizers, runtime checks & Only exercised paths or instrumented executions are observed \\
+Containment & Least privilege, process isolation, reduced attack surface & A compromise may still affect the component's permitted resources \\
+Mitigation & Canaries, ASLR, non-executable memory, control-flow protection & Raises exploit cost but does not remove the defect \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Safer libraries can improve the default contract, but naming alone is not a guarantee. A bounded string function still needs a correct capacity and explicit handling for truncation. Dynamic allocation still needs overflow-safe size arithmetic. When C or C++ is required, code review should trace the source of each length, the unit of measurement (bytes versus characters), and every conversion before the memory operation.
+
+\begin{keyconcept}
+Treat memory safety as an invariant: every read and write must remain within the bounds and lifetime of its object. Platform mitigations reduce consequences but cannot establish that invariant for the program.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Buffer overflows arise when memory operations exceed object bounds, often through unsafe copies, incorrect arithmetic, or mistaken assumptions about input. Consequences depend on what memory is corrupted and on the execution environment. Memory-safe languages and well-designed APIs prevent many errors; compiler and operating-system controls provide additional layers but are not complete fixes.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Why must a length calculation itself be checked for overflow?
+  \item What does a stack canary detect, and what does it not guarantee?
+  \item Explain why a bounded copy routine can still be used incorrectly.
+  \item How do ASLR and non-executable memory address different parts of exploitation?
+\end{enumerate}
+
+\chapter{Format Strings, Injection, and Input Validation}
+\label{chap:input-injection}
+
+Many security failures occur when data is interpreted as instructions. A format string controls how a C formatted-I/O function reads its variadic arguments; SQL text controls a database query; and shell metacharacters control a command interpreter. The general design rule is to keep data and executable structure separate.
+
+\section{Format-String Vulnerabilities}
+Functions such as \texttt{printf} interpret conversion directives in a format string. A call that passes attacker-controlled text as the format string lets that text select how arguments are consumed. Directives such as \texttt{\%x} can disclose values from the argument area, \texttt{\%s} can dereference a value as a string, and \texttt{\%n} can write through a pointer supplied as an argument. Exact behavior depends on the platform and calling convention, but the root error is stable: untrusted data was granted control over the formatting language.
+
+The safe pattern uses a constant format and supplies untrusted text as a value, for example \texttt{printf("\%s", user\_input)}. Passing \texttt{user\_input} directly as the format argument is unsafe. Changing \texttt{sprintf} to a size-limited function may address destination capacity but does not fix a user-controlled format string. Each argument has a distinct security contract; replacing a function name without understanding that contract can leave the vulnerability intact.
+
+\section{Command Injection}
+Command injection occurs when input is combined into a command string that is later interpreted by a shell or another language processor. Characters such as semicolons, pipes, substitution operators, quotes, and redirections can change the meaning of the command. Blacklisting a few metacharacters is brittle because the grammar is larger than the blacklist and may vary by shell, encoding, or platform.
+
+Prefer APIs that invoke a specific executable with a separate argument vector, avoiding an intermediate shell. If command interpretation is unavoidable, constrain the operation to an allowlist of valid choices, encode arguments for the exact target grammar, and run with minimal privileges. Validation must occur after decoding and canonicalization so different textual forms cannot bypass policy.
+
+\section{SQL Injection}
+SQL injection is possible when an application constructs a query by concatenating untrusted values into SQL syntax. An input intended as a username or search term can terminate a string literal, introduce an expression, and alter the query's structure. The issue is not limited to one language or database; it follows from mixing values with executable query text.
+
+Parameterized queries preserve the separation between query structure and values: the query contains placeholders, and the database driver transmits the user value as a parameter rather than reparsing it as SQL syntax. Stored procedures are not automatically safe if they themselves build dynamic SQL unsafely. Database accounts should also have only the permissions the application needs, and detailed database errors should not be exposed to untrusted clients.
+
+\section{Input Validation as a Boundary Contract}
+Input validation establishes that a value is well-formed and within the application's intended domain. A robust boundary pipeline is:
+\begin{enumerate}
+  \item Decode the transport representation and reject malformed encodings.
+  \item Canonicalize values where equivalent representations matter, such as paths.
+  \item Validate type, length, range, syntax, and business meaning against an allowlist.
+  \item Use context-specific encoding or parameterization when placing data in another language.
+  \item Enforce authorization independently of validation.
+\end{enumerate}
+
+Validation is not the same as sanitization. Removing characters until input appears harmless can change meaning or create bypasses. A value may be valid for one context and dangerous in another: HTML text, a URL component, a shell argument, a SQL parameter, and a filesystem path each require different handling.
+
+\section{Path and Representation Attacks}
+File names derived from user input can escape an intended directory through traversal components, alternate separators, encoded characters, symbolic links, or platform-specific aliases. Resolve the path using trusted APIs, verify that the canonical result remains under the authorized root, and avoid time gaps between checking a name and opening it. Length limits and normalization should be applied consistently at every layer.
+
+\begin{keyconcept}
+Do not ask whether input “looks safe” in the abstract. Define the allowed value for its semantic domain, then use an API that preserves the boundary between that value and the language or resource in which it will be used.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Format-string, command, and SQL injection share a data/code separation failure. Constant format strings, parameterized database queries, and argument-vector process APIs reduce interpretation risk. Validation must be specific to the value's domain and occur after decoding and canonicalization; escaping and blacklists are not universal defenses.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Why does a bounded output function not necessarily fix a format-string vulnerability?
+  \item How do prepared statements change the interpretation of attacker-controlled values?
+  \item Why is a blacklist of shell metacharacters fragile?
+  \item What ordering should decoding, canonicalization, validation, and context-specific encoding follow?
+\end{enumerate}
+
+\chapter{Program Analysis and Security Tools}
+\label{chap:analysis-tools}
+
+Analysis tools help find defects and provide evidence about software behavior. No tool understands every relevant business rule or attacker strategy. Effective security analysis combines methods, uses results in context, and calibrates the trade-off between missed issues and false alarms.
+
+\section{Static, Dynamic, and Hybrid Analysis}
+\textbf{Static analysis} examines code or another program representation without executing the program. It can identify suspicious data flows, unsafe calls, unreachable code, and violations of coding rules. \textbf{Dynamic analysis} observes executions, such as memory accesses, runtime values, crashes, or test coverage. \textbf{Hybrid analysis} combines static reasoning and execution, for example by instrumenting a program or using symbolic execution to generate inputs.
+
+Static analysis can cover paths that tests do not execute, but it may approximate behavior and report infeasible paths. Dynamic analysis observes concrete behavior, but only for the inputs and environments exercised. Neither alone proves that all security requirements hold.
+
+\section{False Positives, False Negatives, and Thresholds}
+For a detector, a \textbf{true positive} is a real issue reported; a \textbf{false positive} is a report that is not a relevant defect; a \textbf{true negative} is a correctly unreported safe case; and a \textbf{false negative} is a defect the tool misses. Precision is the fraction of reports that are true positives. Recall is the fraction of real defects that are detected.
+
+Many detectors trade precision against recall. A strict rule may reduce noise but miss subtle cases; a broad heuristic may catch more cases but overwhelm reviewers. The right operating point depends on severity, review capacity, and the cost of missed defects. Triage should record why a finding is real, not real, or unresolved, so the same reasoning can improve rules and future reviews.
+
+\section{Control-Flow and Data-Flow Reasoning}
+Static analysis often models code as a control-flow graph. Nodes represent program points and edges represent possible transfers of control. A data-flow property is propagated across this graph using transfer functions. For example, a taint analysis may mark values originating from untrusted input and follow their flow toward sensitive operations.
+
+At a join point, the analysis combines information from predecessor paths. Iterative algorithms recompute facts until they reach a fixed point: another pass does not change the result. A finite abstract domain and monotone transfer functions make convergence tractable in many analyses. The result is an abstraction of possible behavior, not necessarily a concrete execution trace.
+
+\subsection{Taint Analysis as a Worked Pattern}
+A taint analysis defines \textbf{sources} that introduce attacker-controlled values, \textbf{propagation rules} that describe how values move through assignments and calls, and \textbf{sinks} where values reach sensitive operations. A validator or encoder may be modeled as a sanitizer only for the specific context it safely handles. For example, HTML escaping does not make a value safe for SQL, and SQL parameterization does not validate authorization.
+
+The analysis follows paths from source to sink and reports flows that lack an approved transformation. Interprocedural analysis must understand function arguments, return values, object fields, and library calls. An unmodeled function may cause either over-reporting (the tool assumes taint survives when it does not) or under-reporting (the tool assumes safety without evidence).
+
+\subsection{Classifier Metrics}
+When a tool classifies code patterns as safe or suspicious, precision and recall can be written as
+\[
+  \mathrm{Precision}=\frac{TP}{TP+FP},\qquad
+  \mathrm{Recall}=\frac{TP}{TP+FN},
+\]
+where $TP$ is the number of true positives, $FP$ the false positives, and $FN$ the false negatives. A receiver-operating characteristic curve compares the true-positive rate with the false-positive rate as a threshold changes. Metrics summarize a test set; they do not prove that the set represents the deployed application or its threat model.
+
+\section{Soundness and Completeness}
+A sound analysis, under its stated model, does not miss behaviors represented by the property it claims to guarantee. A complete analysis reports only genuine violations. For realistic programs, tools often must trade one property against the other or limit the class of programs they analyze. A warning is evidence to investigate, and the absence of warnings is not automatically proof of safety.
+
+\section{Tool-Assisted Review}
+Tools are strongest when their findings are connected to a threat model and reviewed by people who understand the code's intent. Human analysis is good at context, architecture, and business logic but is expensive and inconsistent at repetitive checks. Automated analysis is repeatable and scalable but limited by its rules, models, and configuration. Peer review, static analysis, testing, and dynamic instrumentation provide complementary evidence.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Analysis methods and characteristic blind spots.}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Method & Useful evidence & Important limitation \\
+\midrule
+Manual review & Intent, design assumptions, business rules & Time-consuming; reviewer expertise varies \\
+Static analysis & Potential paths and coding-rule violations & Approximation can produce false alarms or miss unmodeled behavior \\
+Dynamic analysis & Concrete runtime behavior and failures & Limited to executed paths and test environments \\
+Fuzzing & Robustness over generated or mutated inputs & Requires useful inputs, harnesses, and failure oracles \\
+Formal verification & Proof relative to a model and specification & Model/specification errors and proof scope remain \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter Summary}
+Static, dynamic, and hybrid analyses reveal different evidence. Control-flow and data-flow abstractions support scalable checks, often through fixed-point computation. Soundness, completeness, precision, and recall describe different quality properties. Tools should guide focused review and testing, not replace understanding of system intent or prove security beyond their assumptions.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Contrast static and dynamic analysis.
+  \item What is the difference between precision and recall?
+  \item Why does reaching a fixed point matter in data-flow analysis?
+  \item Why is “no warnings” not the same as “no vulnerabilities”?
+\end{enumerate}
+
+\chapter{Secure Design Principles and Threat Modeling}
+\label{chap:secure-design}
+
+Secure design begins by making trust, authority, and failure assumptions visible. A design flaw may create vulnerabilities even when each individual function is correctly implemented. Reviewing the architecture therefore asks how components interact, which principals can invoke them, what data crosses boundaries, and which failures are possible.
+
+\section{Principles for Secure Design}
+Several long-standing principles help organize design decisions:
+\begin{itemize}
+  \item \textbf{Least privilege:} give each subject only the authority needed for its task and only for as long as needed.
+  \item \textbf{Complete mediation:} check every security-sensitive access, including repeated access to the same object.
+  \item \textbf{Fail securely:} when an operation fails, do not accidentally grant access or expose protected state.
+  \item \textbf{Economy of mechanism:} keep security mechanisms small enough to understand and review.
+  \item \textbf{Open design:} do not rely on secrecy of the design as the primary security control.
+  \item \textbf{Least common mechanism:} reduce shared mechanisms that create unnecessary coupling or cross-user exposure.
+  \item \textbf{Psychological acceptability:} make secure behavior usable, so people are not pushed toward unsafe workarounds.
+\end{itemize}
+
+Defense in depth uses multiple controls so that failure of one mechanism does not immediately expose the asset. It is not simply adding more products: layers should address distinct failure modes, and their interactions should be reviewed. Compartmentalization limits how far a compromise can spread; minimizing attack surface reduces exposed functionality, interfaces, privileges, and code paths.
+
+\section{Secure Defaults and Error Handling}
+The default configuration should be the least permissive useful setting. Optional security features that start disabled are easily forgotten. Errors should be handled deliberately: a failed authentication check must not become an authenticated session, and a failed authorization lookup must not fall through to an allow decision.
+
+Error handling must also avoid leaking sensitive data. Detailed diagnostics can be recorded in protected logs, while external responses provide only information appropriate to the caller. Logging itself must not create new risks by recording credentials, tokens, or attacker-controlled content without safe encoding.
+
+\section{Threat Modeling}
+Threat modeling is a structured way to reason about how a system could be attacked and which design choices reduce risk. A practical analysis:
+\begin{enumerate}
+  \item Define system scope, security objectives, and assumptions.
+  \item Draw a data-flow or component diagram and identify trust boundaries.
+  \item Enumerate assets, entry points, data stores, external dependencies, and privileged operations.
+  \item Generate threats and abuse cases, then estimate their impact and likelihood.
+  \item Select mitigations, assign owners, and verify that the design addresses the prioritized risks.
+\end{enumerate}
+
+STRIDE is one threat categorization aid: spoofing, tampering, repudiation, information disclosure, denial of service, and elevation of privilege. It encourages systematic questioning, but it does not automatically produce a complete threat model. The analyst still needs to connect each threat to a concrete system element, attacker capability, and security consequence.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{STRIDE prompts for architecture review.}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.1cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Threat category & Question & Example security objective \\
+\midrule
+Spoofing & Can an attacker impersonate a user or component? & Authenticate principals and protect credentials \\
+Tampering & Can data or code be modified without authorization? & Preserve integrity and validate state transitions \\
+Repudiation & Can a consequential action be denied without evidence? & Create trustworthy, protected audit records \\
+Information disclosure & Can protected data reach an unauthorized observer? & Enforce confidentiality and minimize output \\
+Denial of service & Can an attacker exhaust capacity or block valid work? & Bound resource use and preserve availability \\
+Elevation of privilege & Can a principal gain authority beyond its role? & Enforce least privilege and complete mediation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The categories are prompts, not findings. For each candidate threat, record the affected asset, entry point, preconditions, plausible impact, current controls, and residual risk. This turns a brainstorming list into an actionable design artifact and provides a link from mitigations to tests.
+
+\section{Abuse Cases and Attack Resistance}
+An abuse case describes a prohibited or harmful interaction from an adversary's perspective, complementing a use case that describes intended behavior. Attack resistance analysis asks how difficult the design makes a likely attack; ambiguity analysis looks for underspecified boundaries, assumptions, or responsibilities that may be interpreted inconsistently.
+
+Threat models should evolve with the architecture. A mitigation that adds a new service, identity, or interface also creates new trust relationships. Keep the model focused enough to update, and record out-of-scope assumptions so reviewers can challenge them.
+
+\begin{keyconcept}
+Secure design reduces the number of assumptions that must hold for protection. Least privilege, complete mediation, compartmentalization, safe failure, and explicit trust boundaries make those assumptions easier to inspect.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Design principles guide authority, boundaries, complexity, failure, and usability. Threat modeling turns an architecture into explicit assets, entry points, threats, and mitigations. STRIDE and abuse cases help structure brainstorming, while risk ranking determines where engineering effort should go.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Explain complete mediation and why caching an authorization decision can be risky.
+  \item How is defense in depth different from adding redundant controls without analysis?
+  \item What does STRIDE provide, and what does it not provide?
+  \item Why should an abuse case be tied to a concrete asset and design element?
+\end{enumerate}
+
+\chapter{Race Conditions and Concurrent Security}
+\label{chap:race-conditions}
+
+A race condition exists when the effect of a program depends on the relative timing or interleaving of operations. It becomes a security problem when an attacker can influence that schedule to violate a security property. Concurrency can arise from threads, processes, asynchronous callbacks, distributed requests, or interactions with the filesystem and database.
+
+\section{Shared State and Atomicity}
+When two execution contexts access shared state and at least one modifies it, unsynchronized interleavings can produce results that neither operation intended. A check-then-act sequence is especially sensitive: a program checks a condition, then later performs an operation assuming that condition still holds. If the state changes between those steps, the action can be unauthorized or inconsistent.
+
+Locks and synchronized regions can make a group of operations appear atomic with respect to competing threads. The protected region must include the complete invariant, not merely one line that seems important. All code paths that access the shared state must follow the same synchronization discipline.
+
+\section{Time-of-Check to Time-of-Use}
+A TOCTOU flaw occurs when a program checks a resource and later uses it by name, while an attacker can change what that name refers to in the interval. A classic filesystem example checks that a path is safe, then opens it after a symbolic link or directory entry has been replaced. The security decision applied to one object while the operation affected another.
+
+Prefer operations that bind validation and use to the same object handle or descriptor. Where available, use atomic filesystem APIs, restrictive directory permissions, and secure temporary-file creation. Avoid predictable file names and do not assume that a check on a path string proves anything about the object eventually opened.
+
+\section{Database and Application Races}
+Application-level checks can race with concurrent updates. For example, two requests may each observe that a balance is sufficient and both proceed to debit it. Database transactions, row-level locking, compare-and-set updates, uniqueness constraints, and serializable operations can preserve the invariant when chosen appropriately.
+
+The right mechanism depends on the invariant and transaction model. A lock in one application process does not coordinate multiple server instances. A database transaction does not automatically protect an external side effect. Systems must define the atomic boundary and consider retries, duplicate requests, and failure after partial completion.
+
+\begin{examplebox}{Check and update must be one operation}
+Suppose two threads read a shared counter value of 4 and each execute “if the value is below 5, increment it.” Both checks can succeed before either increment is visible, producing 6 and violating the limit. A synchronized method, atomic compare-and-set loop, or database constraint can make the check-and-update indivisible at the appropriate scope.
+\end{examplebox}
+
+The scope matters. Synchronizing on one Java object protects only code that uses the same lock in the same process. If several application instances can update the same account, a database transaction or distributed coordination mechanism must enforce the invariant across instances. A lock also does not automatically protect against crashes or retries that repeat an external side effect.
+
+\section{Preventing and Reviewing Races}
+Use well-understood synchronization primitives, keep critical sections small but semantically complete, define lock ordering to avoid deadlock, and avoid sharing mutable state where isolation is simpler. Immutable objects can be shared safely when their reachable state is truly immutable. Stress and concurrency tests can expose some interleavings, but an unobserved race may still exist.
+
+Security review should search for check-then-use patterns, shared mutable state, temporary files, permission changes, repeated authorization decisions, and multi-step invariants spanning services. Static analysis and race detectors are useful complements to design reasoning and runtime tests.
+
+\begin{keyconcept}
+The key question is not only “is the check correct?” but “does the check still apply to the exact object and state when the protected operation occurs?”
+\end{keyconcept}
+
+\section{Chapter Summary}
+Race conditions arise from uncontrolled interleavings over shared state. TOCTOU flaws separate a security check from the operation it was intended to authorize. Synchronization, atomic APIs, transactions, immutable state, and careful invariant design address different kinds of races; testing alone cannot prove their absence.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item What makes a check-then-act sequence vulnerable to a race?
+  \item Why may an in-process lock fail to protect a distributed service?
+  \item Name two ways to bind a filesystem security check to later use.
+  \item Why is immutability helpful for concurrent security?
+\end{enumerate}
+
+\chapter{Secure Software Design and Engineering}
+\label{chap:software-engineering}
+
+Secure software engineering applies systematic engineering methods to security requirements and risks. It joins the lifecycle discipline of project processes with the technical work of architecture, implementation, verification, release, and response. The goal is not to eliminate every defect in advance, but to make risk visible, reduce avoidable errors, detect remaining problems, and respond effectively.
+
+\section{Design Flaws and Coding Flaws}
+A coding flaw is an implementation error, such as a missing bounds check or unsafe string formatting. A design flaw is a weakness in the system's structure or security model, such as trusting a client-side decision or relying on one shared credential for unrelated components. Static analysis and code review can find many implementation defects, but architectural risk analysis is needed to examine assumptions and trust relationships that may be correct as coded yet unsafe by design.
+
+\section{Security Engineering Activities}
+Security engineering includes defining security requirements, establishing assumptions, identifying risks, designing countermeasures, reviewing implementation, testing security behavior, and planning maintenance and incident response. These activities should be integrated with ordinary software engineering rather than run as a separate final gate.
+
+Organizations may adopt formal or lightweight lifecycle models. A capability maturity model can help identify process gaps and organize improvement, while a team-level process can make security tasks, estimates, defect trends, and review responsibilities explicit. A process model should fit the product's context and must not become a checklist that substitutes for analysis.
+
+\subsection{Lifecycle Activities in Practice}
+During requirements work, the team identifies assets, regulatory obligations, security goals, and abuse cases. During design, it examines trust boundaries, data flows, attack surfaces, and architectural risks. During implementation, it applies coding rules, peer review, static analysis, and configuration management. Verification combines functional, security, and resilience testing. Release work checks that deployment settings, dependencies, and operational procedures preserve the intended controls. Response planning defines how reports are received, investigated, fixed, and communicated.
+
+Each phase should produce evidence that feeds the next. A threat model can become the basis for design review and security tests; static-analysis findings can reveal training or API-design needs; incident reports can lead to revised requirements and coding rules. The value comes from this learning loop, not from completing a form once.
+
+\section{Architecture Risk Analysis}
+An architecture risk analysis focuses on design-level weaknesses. Typical work includes:
+\begin{enumerate}
+  \item Create a compact model of the system, its components, data flows, and trust boundaries.
+  \item Identify high-value assets, attack surfaces, and assumptions that cross component boundaries.
+  \item Analyze attack resistance, ambiguity, misuse cases, and potential impact.
+  \item Rank risks, propose mitigations, and communicate residual risk to decision makers.
+\end{enumerate}
+
+An architectural analysis is most useful early enough to influence structure and repeatedly enough to follow changes. It complements source-level analysis rather than replacing it.
+
+\section{Code Review, Testing, and Response}
+Code review is particularly valuable for implementation mistakes, unsafe APIs, authorization paths, and deviations from secure coding rules. A useful review checks data origins and destinations, error behavior, bounds, state transitions, and security invariants, not only style. Security testing then attempts to violate those invariants with adversarial inputs and unexpected sequences.
+
+Release does not end security work. Teams need a process for receiving vulnerability reports, assessing severity, building fixes, communicating updates, and validating remediation. A vulnerability response capability is part of the security design of the organization and product.
+
+\section{Continuous Risk Management}
+A useful risk-management cycle begins by understanding business context and critical assets, then identifies business and technical risks, synthesizes and ranks them, selects a coherent mitigation strategy, and carries out fixes followed by validation. The loop repeats as architecture, threats, and operating conditions change. A mitigation should be evaluated for residual risk and for new exposure it may introduce.
+
+Risk ranking should inform the order of work rather than become a substitute for technical analysis. Teams should state their assumptions, identify who owns each treatment, and communicate accepted risks to the people accountable for them. A low-priority risk that becomes more exposed after a product change must be reassessed.
+
+\section{Complementary Security Practices}
+Software security work combines three mutually reinforcing capabilities: risk management to choose where effort goes; engineering practices such as architecture analysis, code review, static analysis, and security testing to improve concrete artifacts; and knowledge so people can recognize weaknesses and choose safer alternatives. If any capability is missing, the process is fragile: unprioritized tools create noise, risk registers do not fix code, and training does not ensure a control is actually deployed.
+
+Early feedback is valuable because a design flaw discovered before interfaces and dependencies spread is usually easier to correct than one found after release. The exact cost of repair varies, but late fixes commonly require code changes, regression testing, compatibility analysis, coordination, deployment, and customer communication.
+
+\begin{keyconcept}
+Security engineering combines a repeatable lifecycle, risk-driven architecture work, implementation controls, verification, and response. Evidence from one activity should inform the others.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Secure engineering differentiates design weaknesses from coding errors and uses methods suited to each. Lifecycle models structure work; architecture risk analysis examines trust and assumptions; code review and testing examine implementation behavior; response practices address vulnerabilities after release. Maturity improves organizational capability but is not a product guarantee.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Give an example of a design flaw that a code-style checker would likely miss.
+  \item What are the core steps of architecture risk analysis?
+  \item Why should vulnerability response be planned before a product ships?
+  \item How can a process model become ineffective if used as a checklist only?
+\end{enumerate}
+
+\chapter{Blockchain and Smart-Contract Security}
+\label{chap:smart-contracts}
+
+A smart contract is a program deployed to a blockchain and executed according to the platform's transaction and consensus rules. Smart contracts can encode transfers, registries, auctions, and other state transitions. Their security properties depend both on ordinary software correctness and on the unusual execution environment: deployed code may be difficult to change, state is shared, transactions are public, and every computation consumes scarce network resources.
+
+\section{Blockchain Execution Model}
+A blockchain is a replicated ledger maintained by a distributed consensus protocol. Users submit transactions; validators or miners order accepted transactions into blocks; and nodes execute them to derive a new state. Consensus does not mean every application fact is true. It means the network agrees on the ledger's accepted history under the protocol's assumptions.
+
+The system has important properties and trade-offs. Replicated execution can make state transitions auditable and resistant to unilateral modification, but it does not guarantee confidentiality, correct contract logic, availability under all conditions, or truthful external data. An external fact, such as whether a shipment arrived, requires an oracle or another trusted input mechanism.
+
+\section{Contracts, State, and Transactions}
+A contract defines code and persistent storage. A user sends a transaction that invokes a public function; execution reads and may modify contract state. Calls to other contracts can transfer control and create nested execution. The transaction is committed only according to the platform's execution and consensus rules.
+
+Because state updates are globally observable, contracts should not store secrets in ordinary on-chain state. Cryptographic commitments can hide a value until it is revealed, but the committed data, transaction timing, and surrounding behavior may still expose information. Privacy must be designed explicitly rather than assumed from blockchain terminology.
+
+\section{Gas and Resource Limits}
+Ethereum-style virtual machines meter computation using gas. Each instruction and storage operation consumes a protocol-defined cost, and transactions specify a gas limit and price. If execution exhausts its gas limit, the state transition fails, though transaction costs and other details follow platform rules. A computation that is theoretically correct but too expensive may be unusable or vulnerable to denial of service.
+
+Resource-aware design avoids unbounded loops over user-controlled or growing collections, considers storage costs, and places reasonable limits on work per transaction. Economic incentives and fees are part of the threat model because an attacker may try to force a victim contract to perform costly work.
+
+\section{Solidity and Contract Interfaces}
+Solidity contracts define typed state, functions, visibility, and mutability. Public and external functions form an attack surface; constructors establish initial state; events expose selected facts to off-chain observers; and mappings provide key-to-value storage but do not by themselves enumerate their contents. Storage, memory, and calldata have different lifetimes and costs, so data location and copying behavior affect both correctness and gas.
+
+An interface declaration describes how one contract calls another, but it does not prove that the target behaves honestly. A call may fail, consume more gas than expected, revert, or call back into the caller. Contract code should validate return values and treat every external interaction as a trust boundary. A state-changing method should also verify caller authority and expected state before acting.
+
+Token standards such as ERC-20 provide shared interfaces that let wallets, exchanges, and other contracts interoperate. Standardization improves composability but also makes implementation errors broadly reusable. A token must preserve balances and supply invariants, enforce transfer rules consistently, and make administrative powers explicit. Using a well-reviewed implementation is safer than inventing a new token mechanism, but integration assumptions still need review.
+
+\section{Contract Design and Deployment}
+Contract systems should minimize authority, expose only necessary functions, make state transitions explicit, and test initialization and upgrade paths carefully. Immutability increases the cost of mistakes: an error can persist, while upgrade mechanisms introduce privileged control and new governance risks. The upgrade authority, emergency controls, and administrator keys are security-critical assets.
+
+Testing should include boundary cases, adversarial call sequences, insufficient balances, arithmetic boundaries, external-call failures, and gas behavior. Static analysis and symbolic execution can aid review, but their models may not include every platform rule or economic attack.
+
+\section{Chapter Summary}
+Smart contracts execute state transitions on a replicated ledger under consensus and resource constraints. Public state is not confidential, consensus does not validate real-world facts, and code correctness remains the developer's responsibility. Gas, external calls, deployment immutability, key authority, and upgrade governance must be included in the security model.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item What does consensus establish, and what does it not establish?
+  \item Why is an external oracle a trust boundary?
+  \item How can gas limits create a security or availability concern?
+  \item What new risks does an upgrade mechanism introduce?
+\end{enumerate}
+
+\chapter{Re-Entrancy and External Calls}
+\label{chap:reentrancy}
+
+Re-entrancy is a control-flow vulnerability in which a contract makes an external call before completing its own state update. The callee can call back into the original contract while its state still reflects the pre-call condition. If the re-entered function repeats a sensitive operation, an invariant such as “withdrawals cannot exceed deposits” may be violated.
+
+\section{The Vulnerable Call Sequence}
+Consider a withdrawal function that checks a user's balance, sends currency to the user, and only then subtracts the withdrawn amount from storage. Sending currency may invoke attacker-controlled code. That code can call the withdrawal function again while the old balance is still visible. Each nested call may pass the same check and transfer value before any outer invocation records the debit.
+
+The security issue is not that external calls are inherently forbidden. The issue is that control is transferred while the contract's invariants are temporarily false or incomplete. Similar callbacks can arise from token hooks, arbitrary contract calls, and other indirect interactions.
+
+\section{Checks-Effects-Interactions}
+The checks-effects-interactions pattern orders a function as follows:
+\begin{enumerate}
+  \item Check all preconditions and authorization.
+  \item Update internal state so its invariants hold before control leaves the contract.
+  \item Interact with external contracts or transfer assets.
+\end{enumerate}
+
+If the external interaction fails, the contract must define whether the state update is reverted atomically or handled through a deliberate recovery path. A re-entrancy guard can provide another layer by rejecting nested entry into protected functions, but a guard is not a replacement for correct state ordering and invariant reasoning.
+
+\section{Broader Review Questions}
+Review every external call as a potential callback. Ask which state is observable during the call, which functions can be re-entered, whether cross-function re-entrancy is possible, and whether a shared invariant spans multiple contracts. The historical DAO incident demonstrated that such flaws can have very large consequences, but the general lesson applies to any callback-based system.
+
+\begin{keyconcept}
+Before yielding control to an untrusted or less-trusted component, restore the invariants that other entry points rely on. External calls are control-flow boundaries, not simple assignments.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Re-entrancy exploits an inconsistent intermediate state across an external call. Checks-effects-interactions, re-entrancy guards, pull-payment designs, and explicit invariant review reduce risk. Every callback-capable operation must be treated as a possible point where adversarial code regains control.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Why can a balance check pass more than once during a nested withdrawal?
+  \item State the checks-effects-interactions ordering.
+  \item What limitations remain when a re-entrancy guard is used?
+  \item Why should all external calls be reviewed as callbacks?
+\end{enumerate}
+
+\chapter{Language-Based Security and Type Safety}
+\label{chap:language-security}
+
+Programming languages provide abstractions and enforcement mechanisms that can prevent classes of errors. A language is not “secure” in the abstract: its safety guarantees depend on the language definition, runtime, libraries, unsafe escape hatches, configuration, and how the program uses them. Language-based security asks how language constructs, type systems, and semantics can enforce security-relevant properties.
+
+\section{Safety as a Collection of Properties}
+Memory safety, type safety, thread safety, arithmetic safety, and null safety describe different guarantees. Memory safety prevents invalid reads and writes to memory; type safety restricts operations to those meaningful for a value's type; thread safety concerns behavior under concurrent access; arithmetic safety addresses overflow or invalid operations; and null safety prevents or controls absent-reference errors.
+
+These properties are related but not synonymous. A memory-safe program can still leak a secret through its output, make an incorrect authorization decision, or use an unsafe algorithm. Language mechanisms reduce particular classes of defects; security requirements still need to be expressed and enforced.
+
+\section{Abstraction and Enforcement}
+An abstraction hides low-level details behind a controlled interface. For example, a managed runtime can abstract raw addresses and enforce checks on array access. This reduces the number of unsafe operations programmers must reason about. A language or runtime can enforce properties statically at compile time, dynamically at run time, or through a combination of the two.
+
+Static checks can reject programs before deployment but may be conservative. Dynamic checks observe concrete values and can stop invalid behavior, but they add runtime overhead and cover only executed operations. Unsafe blocks, native interfaces, reflection, deserialization, and foreign-function calls can cross the boundary of ordinary language guarantees and should receive explicit review.
+
+\section{Type Safety and Semantics}
+A type system assigns types to expressions and commands according to rules. A type-safety argument typically connects well-typed programs to safe execution: if a program begins in a valid state and follows the language's rules, evaluation does not produce certain classes of stuck or invalid states. Such a theorem is only as meaningful as the language semantics and the property being proved.
+
+Types can encode more than primitive representation. They can express ownership, mutability, nullability, trust level, or allowed state transitions. Stronger types can make invalid states harder to represent, but they do not automatically capture every business or security policy.
+
+\section{Unsafe Features and Defense in Depth}
+Languages that offer raw pointers, unchecked casts, reflection, dynamic code loading, or native extensions permit powerful operations but expand the trusted computing base. Defensive design keeps such features behind narrow interfaces, documents the assumptions, validates external inputs, and uses compiler and runtime checks where available.
+
+\begin{keyconcept}
+Language safety is a set of scoped guarantees, not a proof of application security. State the property being enforced, identify the mechanisms that enforce it, and review every boundary that can escape those mechanisms.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Language and runtime mechanisms can prevent memory, type, concurrency, and arithmetic errors. Safety depends on formal semantics and scope, and unsafe features can escape ordinary guarantees. Language-based mechanisms are powerful preventive controls, but confidentiality, authorization, and application-specific invariants still require separate reasoning.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Distinguish memory safety from application security.
+  \item What assumptions underlie a type-safety guarantee?
+  \item Why are native interfaces and reflection important security boundaries?
+  \item Give an example of a security property that ordinary type safety does not enforce.
+\end{enumerate}
+
+\chapter{Information-Flow Security}
+\label{chap:information-flow}
+
+Information-flow security concerns how data influences program outputs and state. Access control asks whether a principal may read or write a particular object. Information-flow reasoning asks a different question: can a secret input affect an output that an untrusted observer can see, or can an untrusted input influence a high-integrity decision?
+
+\section{Confidentiality and Integrity Labels}
+Assign security labels to values and program locations. A confidentiality label represents who may learn information; an integrity label represents how much the system trusts the information. A program should prevent flows that violate the policy. For confidentiality, secret data should not flow to a public output. For integrity, untrusted input should not silently control a trusted security decision.
+
+Labels are often organized as a lattice rather than a single high/low pair. The lattice defines a partial order and join operation for combining information from multiple sources. A policy can express that one compartment may flow to another while another destination remains prohibited.
+
+For a simple two-level policy, let $L$ be public (low) and $H$ be secret (high), with $L \leq H$. Combining a public value with a secret value produces a value at level $H$, because the result may reveal something about the secret. In a richer lattice, labels can encode compartments or organizations that are incomparable; a single linear “public to secret” scale is not always expressive enough.
+
+\section{Direct and Indirect Flows}
+A direct (explicit) flow occurs when a value is assigned or passed from a secret source to a public destination. An indirect (implicit) flow occurs when secret data controls a branch or loop whose observable behavior affects public state. For example, printing one public value when a secret condition is true and another when it is false reveals information even if the secret variable is never directly printed.
+
+Timing, termination, resource use, and error behavior can also reveal information through covert channels. A termination-insensitive policy may permit some distinctions that a termination-sensitive policy forbids. The model must state which observations an attacker can make.
+
+\section{Non-Interference}
+Non-interference is a formal confidentiality property: changing secret inputs while holding public inputs fixed should not change the public observations of the program. Informally, public behavior should be independent of secret data. A type system can enforce a conservative approximation by tracking labels through expressions, assignments, conditionals, loops, and outputs.
+
+If $s_1$ and $s_2$ are two initial states that differ only in high-security data, termination-insensitive non-interference requires their low-observable results to agree whenever both executions terminate. Termination-sensitive variants also constrain whether one execution terminates while another does not. The chosen definition determines which timing and termination channels are included in the guarantee.
+
+Such type systems may reject programs that are actually safe, for example when a secret influences a branch but both branches produce the same public result. This is incompleteness, not necessarily unsoundness. A sound system may still be restrictive, so practical systems sometimes permit carefully controlled declassification: an explicitly authorized release of selected information for a defined purpose.
+
+\section{Practical Enforcement}
+Static information-flow checks can track labels through program operations; dynamic taint tracking can follow concrete values at run time. Both need policies describing sources, sinks, permitted transformations, and trusted declassification points. A mislabeled source or an unreviewed output sink can defeat enforcement even if the analysis engine works correctly.
+
+\begin{keyconcept}
+Information-flow control protects relationships between inputs and observations. It complements object-level access control and should state which observers and side channels are in scope.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Information-flow security tracks confidentiality and integrity across computations. Direct and implicit flows can leak information; timing and termination may add channels. Non-interference formalizes independence of public observations from secrets, while type systems provide a conservative enforcement method and declassification provides controlled exceptions.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item How does information-flow security differ from access control?
+  \item Give an example of an implicit flow.
+  \item What does non-interference require of public observations?
+  \item Why might a sound information-flow type system reject a safe program?
+\end{enumerate}
+
+\chapter{Secure Java Programming and Encapsulation}
+\label{chap:java-rules}
+
+Java provides memory safety and a managed runtime, but these properties do not eliminate security defects. Public APIs, mutable object graphs, reflection, serialization, cloning, and visibility choices can expose state or authority in ways that undermine invariants. Secure Java programming therefore emphasizes encapsulation, controlled mutability, and defensive boundaries.
+
+\section{Visibility and Invariants}
+Public fields make internal representation directly accessible and can allow callers to violate class invariants. Protected access may expose implementation details to subclasses that were not anticipated by the class designer. Prefer the narrowest visibility that supports the intended API, and expose operations that preserve invariants rather than exposing state directly.
+
+Reflection can bypass ordinary visibility expectations when the runtime and policy permit it. Security-sensitive code should not assume that a modifier alone is a complete authorization boundary. Design APIs so that sensitive operations validate authority and object state even when invoked through unusual paths.
+
+\section{Finality and Safe Extension}
+Classes and methods that are not designed for extension can be made final to prevent subclasses from changing assumptions or overriding security checks. Where extension is intentional, document contracts and ensure methods used during construction or security-sensitive workflows cannot be overridden in unsafe ways.
+
+\section{Defensive Copies and Mutable Objects}
+Returning a reference to a mutable internal object exposes the representation: callers can change internal state without using the class's validated methods. The same issue arises when a mutable object is accepted as a constructor argument and retained directly. Defensive copying on input and output prevents untrusted aliases from modifying protected state.
+
+Arrays require particular care because the array reference may be final while its elements remain mutable. Immutability must cover the reachable object graph, not merely the top-level field. Immutable objects can be shared more safely across components and threads, reducing both aliasing and race-condition risk.
+
+\section{Serialization, Cloning, and Inner Classes}
+Deserialization turns an external representation into live objects and can trigger unexpected object graphs, callbacks, or invariant violations. Treat serialized data as untrusted; constrain types, validate the resulting state, and avoid unsafe native serialization patterns where safer formats are suitable. Cloning can duplicate internal state or expose a path around constructors and validation, so clone behavior should be carefully specified or disabled when unnecessary.
+
+Non-static inner classes retain a reference to their enclosing instance. This can unexpectedly extend object lifetime or expose enclosing state through a seemingly small helper. Use inner classes deliberately and understand which references they capture.
+
+\section{Practical API Review Checklist}
+For each public or protected Java API, ask whether callers need that access level, whether subclasses can override a security-sensitive method, whether returned objects are mutable, and whether constructor arguments are retained by reference. Review equality, hashing, and collection behavior when objects are used in authorization maps or caches. Check that exceptions do not leave partially initialized state and that logging does not reveal secrets.
+
+Deserialization deserves special treatment because a serialized object graph can contain unexpected types and relationships. Validate the complete resulting object, not just the outer wrapper. Where supported, restrict allowed classes and version formats; avoid using deserialization as a general-purpose way to accept untrusted object graphs. Cloning and reflection should be justified by a clear need and covered by tests for invariant preservation.
+
+\begin{keyconcept}
+Encapsulation is a security control: it protects invariants by limiting who can observe or mutate representation. A reference is a capability to affect the object it names, so handing out mutable references is an authority decision.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Java's managed memory does not prevent representation exposure, unsafe deserialization, excessive visibility, or mutable aliasing. Narrow visibility, deliberate finality, defensive copies, immutable object graphs, and careful serialization and cloning policies protect invariants and reduce unexpected authority.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Why is a final reference not necessarily an immutable object?
+  \item How can defensive copying protect an invariant?
+  \item Why does Java reflection affect security assumptions about visibility?
+  \item What security risks should be reviewed around deserialization?
+\end{enumerate}
+
+\chapter{Aliasing, Representation Exposure, and Immutability}
+\label{chap:aliasing}
+
+Aliasing occurs when multiple references point to the same mutable object. Aliasing is useful for efficiency and sharing, but it makes side effects harder to reason about: a caller may change an object that another component assumes remains stable. In security-sensitive code, an alias can become an unintended authority path into an object's representation.
+
+\section{Representation Exposure}
+A class has a representation consisting of the internal objects that implement its abstract behavior. If a method returns a reference to one of these objects, or stores a caller-owned mutable reference, outside code can mutate the representation without passing through the class's checks. This can invalidate invariants such as “the balance is non-negative” or “the signed data is the data later transmitted.”
+
+\section{Controlling Aliases}
+Several techniques reduce unwanted aliasing:
+\begin{itemize}
+  \item Use immutable values for data that does not need to change.
+  \item Copy mutable inputs before retaining them and copy mutable outputs before returning them.
+  \item Keep representation fields private and expose operations that enforce invariants.
+  \item Use ownership or borrowing disciplines that make alias permissions explicit.
+  \item Minimize shared mutable state, especially across trust boundaries and threads.
+\end{itemize}
+
+Defensive copying has a cost, and shallow copying may not be sufficient when nested members remain mutable. The right design identifies the complete object graph and decides who is allowed to mutate each part. In some systems, immutable data structures or explicit ownership types make this policy clearer.
+
+\section{Immutability and Security}
+An immutable object cannot be changed after construction. Once its state is valid, aliases can share it without fear that one reference silently changes another's view. Immutability simplifies concurrency and supports reasoning about signatures, authorization decisions, cache keys, and configuration snapshots.
+
+Immutability must be real and transitive. A class with final fields can still expose a mutable array or collection. Construction must establish valid state, accessors must not leak mutable internals, and callbacks must not retain an unexpected route to mutate the object.
+
+\begin{keyconcept}
+Aliasing is not itself a defect; uncontrolled authority through aliases is the security concern. Make mutation rights explicit and use immutability when sharing does not require change.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Aliasing creates shared authority over mutable state. Representation exposure lets callers bypass invariant-preserving methods. Private representation, defensive copying, ownership disciplines, and truly immutable object graphs reduce that risk and also improve concurrent reasoning.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item What is the difference between an alias and a representation exposure flaw?
+  \item Why can shallow copying fail to protect an object invariant?
+  \item How does immutability reduce both concurrency and security risks?
+  \item Give an example where a reference acts as a capability.
+\end{enumerate}
+
+\chapter{Security Testing and Test Design}
+\label{chap:security-testing}
+
+Software testing provides evidence about program behavior by executing it against selected inputs and observing results. Security testing differs from ordinary happy-path testing because it deliberately challenges assumptions, boundaries, error handling, and authorization. A test suite cannot establish security merely by achieving high code coverage; tests need meaningful properties and oracles.
+
+\section{Testing Levels and Purposes}
+Unit tests examine small functions or classes. Integration tests exercise interfaces between components. System and acceptance tests evaluate end-to-end behavior against requirements. Scenario tests explore realistic sequences of use, while security tests include prohibited actions, malformed inputs, privilege boundaries, and failure conditions.
+
+Testing can be black-box, where internal code is unknown; white-box, where implementation structure is available; or gray-box, where some internal information guides test design. These describe what the tester knows, not how strong the resulting tests are.
+
+\subsection{From Requirement to Test}
+Consider a requirement that only the owner of a document may download it. A useful test set includes an authorized owner, a different authenticated user, an unauthenticated caller, a guessed identifier, a deleted document, and a request that changes the document identifier between routing and authorization. The oracle should check both the response and side effects: no unauthorized content is returned, and no audit or access state implies a successful download.
+
+This style connects requirements to adversarial conditions. A test can be labeled with the requirement or threat it supports, making it easier to see whether a major security objective has no verification evidence. Tests should also assert safe behavior after exceptions, retries, and partially completed operations.
+
+\section{Test Oracles and Security Properties}
+A test oracle decides whether observed behavior is acceptable. For functional behavior, expected outputs may be obvious. Security properties can be harder: a test must determine whether a protected asset remained confidential, whether unauthorized state changes were prevented, whether an error leaked sensitive information, or whether the service remained within resource limits.
+
+Assertions and executable specifications can serve as partial oracles. Invariants should be expressed at the level where the security property matters. For example, testing that a login endpoint returns an error is insufficient if the response still creates an authenticated session or exposes a valid account identifier.
+
+\section{Negative Tests and Abuse Cases}
+Negative tests intentionally exercise invalid or forbidden behavior. They can be derived from abuse cases, threat models, validation rules, and known defect classes. Useful cases include boundary values, repeated requests, malformed encodings, missing authorization, unexpected state transitions, and error conditions.
+
+Coverage metrics measure which code or decisions were executed, not whether the requirements are correct or whether an attacker can exploit a path. High coverage can coexist with weak assertions. Use coverage to find untested code, then improve test quality by asking what property each test checks and what counterexample it would detect.
+
+\section{Testing Limitations}
+Testing explores a finite set of executions. Random inputs may fail to reach deep program states, while carefully designed inputs can target a specific branch or invariant. A passing test demonstrates that one observed execution met its oracle; it does not prove that every possible execution is safe.
+
+\begin{keyconcept}
+Security tests should be derived from explicit properties and attacker-controlled boundaries. Coverage is a guide to test reach, not a measure of security correctness by itself.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Security testing spans unit, integration, system, scenario, and acceptance levels. Black-box and white-box approaches offer different visibility. Good tests use meaningful oracles, include negative and abuse-case inputs, and interpret coverage carefully. Testing provides evidence but cannot exhaust all possible executions.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item What is a test oracle, and why is it difficult for security properties?
+  \item Why does high code coverage not imply strong security testing?
+  \item Give examples of negative tests derived from a threat model.
+  \item What does a passing test demonstrate, and what remains unproven?
+\end{enumerate}
+
+\chapter{Fuzzing and Automated Test Generation}
+\label{chap:fuzzing}
+
+Fuzz testing repeatedly supplies generated or mutated inputs to a program and monitors for failures. It is effective for discovering crashes, assertion violations, memory errors, hangs, and unexpected behavior in parsers and complex interfaces. Fuzzing's value depends on how well inputs reach interesting program states and how reliably failures are recognized.
+
+\section{Mutation-Based and Generation-Based Fuzzing}
+Mutation-based fuzzers begin with valid or representative examples and alter them: bits, bytes, lengths, fields, or sequences may be changed. Starting from a valid seed helps preserve enough structure to reach deeper code. Generation-based fuzzers construct inputs from a grammar, file format, or protocol specification. They can produce structurally meaningful cases but require a generator or model.
+
+Coverage-guided fuzzers use feedback such as newly reached branches to prioritize inputs. Coverage feedback improves exploration but does not guarantee that the fuzzer reaches security-sensitive states or recognizes every security failure.
+
+\section{Harnesses, Oracles, and Triage}
+A fuzzing harness calls the target with generated inputs in a repeatable environment. A useful harness is fast, isolates test cases, cleans up state, and exposes failures. Oracles may include crashes, sanitizers, timeouts, assertions, differential output, or violated invariants. Without a suitable oracle, a serious logic error may look like an ordinary output.
+
+Reproducibility is essential. Preserve the seed and minimized input for every finding, identify the exact build and environment, and reduce the input to a small counterexample when possible. Triage should distinguish a real security issue from a harness defect or expected rejection.
+
+\section{Symbolic Execution and White-Box Fuzzing}
+Symbolic execution represents inputs as symbolic values and accumulates path constraints as execution branches. A solver can search for concrete inputs satisfying those constraints, helping reach branches that random mutation rarely discovers. Concolic approaches combine concrete execution with symbolic constraints derived from that execution.
+
+Path explosion, solver limitations, environment dependencies, and unsupported operations restrict scalability. Symbolic execution is best treated as a focused test-generation aid, often applied to selected parsers or security-critical code rather than an entire system without bounds.
+
+\section{Fuzzing Strategy}
+Choose targets with attacker-controlled input, complex parsing, and high consequence. Start with a stable regression corpus, run the fuzzer continuously, monitor code coverage and unique failures, and feed minimized findings back into regression tests. Fuzzing complements manual review, static analysis, and specification-based tests.
+
+\begin{keyconcept}
+Fuzzing explores behavior; it does not define correctness. A target needs a useful harness, an oracle that detects meaningful failures, and a response process that converts findings into fixes and regression tests.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Mutation and generation fuzzers explore different input spaces. Coverage feedback and symbolic execution can guide exploration, but path explosion and harness limitations remain. Good fuzzing depends on an isolated target, a meaningful failure oracle, reproducible minimized cases, and a process for fixing and regressing defects.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Compare mutation-based and generation-based fuzzing.
+  \item Why are seeds useful to a mutation fuzzer?
+  \item How can symbolic execution help reach hard-to-trigger branches?
+  \item What information should be preserved when a fuzzer finds a failure?
+\end{enumerate}
+
+\chapter{Program Verification and Formal Specifications}
+\label{chap:verification}
+
+Program verification uses mathematical reasoning to establish that a program satisfies a specification under stated assumptions. It differs from testing by reasoning about classes of executions rather than only concrete test runs. A verification result is conditional: it applies to the model, code, environment, and specification that were actually analyzed.
+
+\section{Assertions and Hoare Logic}
+A Hoare triple has the form $\{P\}\ C\ \{Q\}$, where $P$ is a precondition, $C$ is a command, and $Q$ is a postcondition. It states that if execution begins in a state satisfying $P$ and the command terminates according to the modeled semantics, the resulting state satisfies $Q$.
+
+Preconditions specify what callers must guarantee; postconditions specify what a method promises; invariants describe properties maintained across states or loop iterations. A specification that is too weak may prove an unhelpful property, while a specification that is too strong may be impossible to establish. Security requirements should be translated into precise properties, such as “only an authorized principal can change this state.”
+
+\section{Weakest Preconditions and Verification Conditions}
+Weakest-precondition reasoning works backward from a desired postcondition to determine the least restrictive condition that guarantees it after a command. For sequential composition, the postcondition of one command becomes the condition for the preceding command. Branches require obligations for each possible branch.
+
+A verification-condition generator transforms program structure and assertions into logical formulas. A theorem prover or SMT solver checks whether the formulas follow from assumptions. The result can establish properties such as array bounds or state invariants, provided the semantics, annotations, and solver model match the intended program.
+
+\begin{examplebox}{A small Hoare-style proof}
+Suppose a method increments an integer $x$ and has the specification $\{x < M\}\ x := x+1\ \{x \leq M\}$. The postcondition is true after the assignment exactly when the pre-state satisfies $x+1 \leq M$, equivalently $x < M$ for integer $x$. The precondition therefore proves the postcondition. If the machine integer can overflow, however, the mathematical-integer argument is not enough: the model must capture the language's arithmetic semantics or exclude overflow through an additional bound.
+\end{examplebox}
+
+The example illustrates why verification requires both a program model and a precise specification. A proof over unbounded integers can be valid in its logic while failing to describe fixed-width machine arithmetic. Similar gaps arise for exceptions, concurrency, heap aliasing, and calls to external libraries.
+
+\section{Loops, Procedures, and the Heap}
+Loops require invariants that hold before and after each iteration, plus a termination argument when total correctness is required. A loop invariant should be strong enough to imply the desired postcondition and weak enough to hold initially and remain preserved.
+
+Modularity requires procedure contracts: callers reason from preconditions and postconditions, while implementations establish those contracts. Heap aliasing complicates reasoning because another reference may modify a shared object. Frame conditions specify what a method is allowed to change; ownership and separation logic provide ways to reason about disjoint portions of memory.
+
+Concurrency adds interference from other threads and may require rely-guarantee reasoning, atomicity specifications, or dedicated concurrent logics. A proof for sequential semantics does not automatically establish safety under concurrent execution.
+
+\section{JML and Executable Specifications}
+The Java Modeling Language (JML) adds specifications such as \texttt{requires}, \texttt{ensures}, invariants, assertions, and exceptional postconditions. These can document contracts, support runtime assertion checking, and feed static verification tools. Specifications should include nullability, state constraints, exceptions, and frame conditions where relevant.
+
+Formal verification tools themselves require trust. A proof may rely on a verification-condition generator, theorem prover, compiler, runtime, or manually supplied axioms. Certified toolchains and proof-carrying approaches reduce some trust assumptions, but the specification and connection to deployed code remain critical.
+
+\begin{keyconcept}
+A proof is only as useful as its specification and assumptions. Verification establishes a relationship between a model and a property; engineering must still show that the model represents the program and the property captures the security requirement.
+\end{keyconcept}
+
+\section{Chapter Summary}
+Hoare logic expresses preconditions, commands, and postconditions. Weakest preconditions and verification-condition generation reduce program correctness to logical obligations. Loops, heap aliasing, modularity, and concurrency require additional invariants and contracts. JML can specify Java behavior, but proofs remain conditional on trustworthy tools, sound assumptions, and accurate specifications.
+
+\section{Quick Review}
+\begin{enumerate}
+  \item Interpret a Hoare triple and state an assumption it does not necessarily guarantee.
+  \item What role does a loop invariant play in verification?
+  \item How do frame conditions help reason about heap state?
+  \item Why does a proof not automatically establish that deployed software is secure?
+\end{enumerate}
+
+\backmatter
+\chapter*{Integrated Security Workflow}
+\addcontentsline{toc}{chapter}{Integrated Security Workflow}
+\markboth{Integrated Security Workflow}{Integrated Security Workflow}
+
+The topics in this volume form a connected engineering cycle. Start with assets and security objectives; identify threats and assumptions; select principles and architecture controls; implement with safe abstractions; analyze and test hostile behavior; specify and verify critical invariants; deploy with least privilege; and maintain a response path for newly discovered weaknesses.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{A compact security workflow connecting the course topics.}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} Y Y}
+\toprule
+\rowcolor{TableTint}
+Question & Engineering activity & Evidence to retain \\
+\midrule
+What matters? & Define assets, objectives, and unacceptable outcomes & Security requirements and assumptions \\
+How can it fail? & Model threats, trust boundaries, and abuse cases & Ranked risks and architecture decisions \\
+How can it be prevented? & Apply least privilege, safe languages, and data/code separation & Design review and secure implementation \\
+How can it be detected? & Use static analysis, tests, fuzzing, and runtime monitoring & Reproducible findings and regression tests \\
+What is guaranteed? & Specify and verify selected invariants & Proof obligations and explicit assumptions \\
+What happens after release? & Monitor, patch, communicate, and reassess & Response records and updated risk model \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No single control is sufficient. Memory-safe languages do not solve authorization; parameterized queries do not solve race conditions; a threat model does not prove implementation correctness; fuzzing does not prove absence of failures; and a formal proof does not help if it models the wrong code or requirement. Security comes from matching controls to threats and validating their assumptions.
+
+\chapter*{Lecture Coverage Map}
+\addcontentsline{toc}{chapter}{Lecture Coverage Map}
+\markboth{Lecture Coverage Map}{Lecture Coverage Map}
+
+The notes synthesize the available source decks by theme. The map below indicates the primary lecture material used in each chapter; topics may appear in more than one place where concepts reinforce one another.
+
+\begin{longtable}{>{\bfseries}p{2.6cm} p{2.0cm} p{9.0cm}}
+\toprule
+\rowcolor{TableTint}
+Notes chapter & Lectures & Main subject matter \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{TableTint}
+Notes chapter & Lectures & Main subject matter \\
+\midrule
+\endhead
+Foundations & SSA-1--2 & Security objectives, threats, vulnerabilities, exploit terminology, and course framing \\
+Memory safety & SSA-3, 8 & Buffer overflows, memory layout, secure coding, and layered defenses \\
+Input and injection & SSA-4--5, 9 & Format strings, command and SQL injection, input validation \\
+Analysis and tools & SSA-6--7 & Static/dynamic analysis, metrics, control-flow and data-flow analysis \\
+Secure design & SSA-10, 12 & Design principles, trust boundaries, STRIDE, and threat modeling \\
+Concurrent security & SSA-11 & Race conditions, shared state, and TOCTOU flaws \\
+Security engineering & SSA-13--15 & Secure lifecycle, maturity, risk management, review, and verification \\
+Smart contracts & SSA-16, 18 & Blockchain model, Solidity concepts, gas, and contract design \\
+Re-entrancy & SSA-17 & External calls, state invariants, and checks-effects-interactions \\
+Language-based security & SSA-19 & Type safety, memory safety, abstractions, and enforcement \\
+Information flow & SSA-20 & Labels, direct/implicit flows, non-interference, and declassification \\
+Java practices & SSA-21 & Encapsulation, visibility, mutability, serialization, and defensive copying \\
+Aliasing & SSA-22 & Representation exposure, alias control, and immutability \\
+Testing & SSA-24 & Test levels, oracles, negative tests, and limits of coverage \\
+Fuzzing & SSA-25 & Mutation/generation fuzzing and symbolic execution \\
+Verification & SSA-26 & Hoare logic, verification conditions, JML, and proof assumptions \\
+\bottomrule
+\end{longtable}
+
+\begin{remarkbox}{Missing source deck}
+The supplied lecture folder did not contain an SSA-23 PDF. This volume covers only the available source decks and makes no claim about the missing lecture's topic or content.
+\end{remarkbox}
+
+\chapter*{Core Terms}
+\addcontentsline{toc}{chapter}{Core Terms}
+\markboth{Core Terms}{Core Terms}
+
+\begin{description}
+  \item[Attack surface] The set of interfaces and functionality exposed to potential attackers.
+  \item[Complete mediation] Checking authorization for every security-sensitive access.
+  \item[Defense in depth] Layered controls intended to limit the effect of an individual control failure.
+  \item[Information flow] The influence that one value or security level can have on another.
+  \item[Least privilege] Giving a subject only the authority needed for its task.
+  \item[Non-interference] A property requiring protected inputs not to affect specified public observations.
+  \item[Race condition] A result that depends on the timing or interleaving of operations.
+  \item[TOCTOU] A time-of-check to time-of-use gap in which the checked resource may differ from the used resource.
+  \item[Verification condition] A logical obligation generated from code and specifications for a prover or solver to check.
+\end{description}
+
+\chapter*{Source Material}
+\addcontentsline{toc}{chapter}{Source Material}
+\markboth{Source Material}{Source Material}
+
+These notes are based on the lecture slide PDFs supplied in the SecurityInSoftwareApplications/Lectures folder. The source decks span SSA-1 through SSA-22 and SSA-24 through SSA-26; SSA-19 has two parts. SSA-23 was not included in the supplied materials. The notes explain and reorganize concepts rather than reproduce slide text verbatim. Examples and summaries should be read alongside the lecture material when precise course-specific terminology or emphasis is required.
+
+\begin{keyconcept}
+Secure software is not produced by one language feature, tool, process, or proof. It is engineered by making security requirements explicit, reducing avoidable weaknesses, testing adversarial behavior, verifying important properties, and revisiting risk as the system changes.
+\end{keyconcept}
+
+\end{document}

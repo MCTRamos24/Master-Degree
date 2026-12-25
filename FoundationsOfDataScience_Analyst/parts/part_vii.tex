@@ -1,0 +1,165 @@
+% Part VII — Shallow neural networks and representation learning.
+\partopening[Shallow neural networks]{Shallow Neural Networks and Representation Learning}
+
+\section{From Hand-Crafted Features to Learned Representations}\label{guide:43}
+Traditional predictors often receive features designed by a person: a spam detector might use the number of links, a sender reputation, and selected word counts. This can work well when domain knowledge identifies useful measurements, but the representation can miss a relevant pattern. \concept{Representation learning} instead adjusts internal features using the training objective. A deep model composes layers so that early units can encode simple patterns and later units can combine them into task-relevant abstractions. A learned representation is not automatically interpretable or useful; it is judged by the behavior of the complete model and by performance on appropriately held-out data.
+
+An affine layer maps $x\in\R^{d_i}$ to $Wx+b\in\R^{d_o}$, with $W\in\R^{d_o\times d_i}$ and $b\in\R^{d_o}$. Stacking affine layers alone does not add nonlinear expressive power:
+\[
+ W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2).
+\]
+The composition is still affine. An elementwise nonlinearity between layers is what allows a network to bend the input-output map.
+
+The lecture places this idea in a brief historical sequence: the McCulloch--Pitts threshold neuron (1943), Rosenblatt's perceptron (1958), the limitations of single-layer perceptrons highlighted by Minsky and Papert (1969), recurrent and convolutional developments, the ImageNet result in 2012, and the Transformer architecture in 2017. This timeline is context, not a claim that one event alone caused modern deep learning; data, hardware, optimization, and architecture all contributed.
+\lecturesource{\textit{shallow\_neural\_networks.pdf}, slides 2--10.}
+
+\section{A Shallow ReLU Network as a Piecewise-Linear Function}\label{guide:44}
+\label{s:relu}
+For a scalar input, one hidden layer with $D$ ReLU units and a scalar output can be written
+\[
+ h_j(x)=\max(0,w_jx+b_j),\qquad
+ f(x)=b_o+\sum_{j=1}^{D}v_jh_j(x).
+\]
+Each pre-activation $w_jx+b_j$ changes sign at a threshold when $w_j\ne0$. On an interval where the active units are fixed, every $h_j$ is either zero or affine, so $f$ is affine there. A unit can introduce a kink (joint), although some parameter settings make a kink disappear or overlap another. The active/inactive pattern partitions input space into regions; the output is piecewise affine, not an arbitrary independent value on every region.
+
+\begin{examplebox}[title=Tracing one hidden unit]
+Let $h(x)=\max(0,2x-1)$ and $f(x)=3h(x)+0.5$. The unit switches on at $x=0.5$. For $x\le0.5$, $f(x)=0.5$; for $x>0.5$, $f(x)=3(2x-1)+0.5=6x-2.5$. At $x=1$, the prediction is $3.5$. A second ReLU unit can add another breakpoint, with its own threshold and output weight.
+\end{examplebox}
+
+The lecture's three-hidden-unit, one-input example has the form
+\[
+ f(x)=\phi_0+\sum_{j=1}^3\phi_j\max(0,\theta_{j0}+\theta_{j1}x).
+\]
+For $z_j(x)=\theta_{j0}+\theta_{j1}x$, the threshold is $c_j=-\theta_{j0}/\theta_{j1}$ when $\theta_{j1}\ne0$. Unit $j$ is active for $x>c_j$ if $\theta_{j1}>0$ and for $x<c_j$ if $\theta_{j1}<0$. On any interval where the active set $S$ is fixed,
+\[
+ f(x)=\left(\phi_0+\sum_{j\in S}\phi_j\theta_{j0}\right)+
+ \left(\sum_{j\in S}\phi_j\theta_{j1}\right)x,
+\]
+so the first parenthesis is the local intercept and the second is the local slope. A breakpoint need not create a visible kink if its output weight is zero or its slope change cancels another unit's change.
+
+\begin{examplebox}[title=Original three-unit construction (not a source numeric trace)]
+Choose $h_1=\operatorname{ReLU}(x)$, $h_2=\operatorname{ReLU}(x-1)$, $h_3=\operatorname{ReLU}(2-x)$ and $f(x)=0.5-h_1+2h_2+0.5h_3$. The thresholds are $0,1,2$; $h_3$ is active to the left because its pre-activation has negative slope. The piecewise output is
+\[
+f(x)=\begin{cases}
+1.5-0.5x,&x\le0,\\
+1.5-1.5x,&0<x\le1,\\
+0.5x-0.5,&1<x\le2,\\
+x-1.5,&x>2.
+\end{cases}
+\]
+On $1<x<2$, all three units are active, so $f=0.5-x+2(x-1)+0.5(2-x)=0.5x-0.5$. The slopes are $-0.5,-1.5,0.5,1$; the function is continuous at the thresholds because ReLU is continuous. This model has ten parameters. The lecture slides display the three affine functions graphically but do not label their exact coefficients; this numerical example is therefore explicitly original, not a reconstruction of hidden source values.
+\end{examplebox}
+The trainable parameter count is ten: output bias $\phi_0$, three output weights $\phi_j$, and for each hidden unit one bias and one input weight. Changing which units are active changes the local affine formula. This explicit decomposition explains why each ReLU can add a joint while not guaranteeing that each unit creates a distinct visible one.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=10mm,inner sep=4pt}]
+\node (aff) at (0,0){1. Compute\\$z_j=\theta_{j0}+\theta_{j1}x$};
+\node (relu) at (3.3,0){2. Apply\\$h_j=\max(0,z_j)$};
+\node (weight) at (6.6,0){3. Weight\\$r_j=\phi_jh_j$};
+\node (sum) at (9.9,0){4. Sum\\$f=\phi_0+\sum_jr_j$};
+\draw[->](aff)--(relu);\draw[->](relu)--(weight);\draw[->](weight)--(sum);
+\end{tikzpicture}
+\caption{Step-by-step construction of the lecturer's three-unit ReLU example. The network parameters remain symbolic because the source's plotted affine coefficients are not numerically labeled.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=0.75cm]
+\draw[->,MidGray] (-2.2,0)--(2.4,0) node[right] {$x$};
+\draw[->,MidGray] (0,-1.2)--(0,3.8) node[above] {$h(x)$};
+\draw[Sapienza,line width=1.3pt] (-2,0)--(0.5,0)--(2,3);
+\draw[dashed,MidGray] (0.5,0)--(0.5,0.2);
+\node[below] at (0.5,-0.05) {$1/2$};
+\node[align=left,font=\small] at (-1.25,2.4) {inactive: $h=0$};
+\node[anchor=west,font=\small] at (1.7,1.2) {active: $h=2x-1$};
+\end{tikzpicture}
+\caption{ReLU gates an affine response. Its active pattern determines the local linear formula.}
+\end{figure}
+
+Other activation functions change both the shape of the represented map and the gradient path. Sigmoid and $\tanh$ are smooth but saturate for large-magnitude inputs; softplus $\log(1+e^z)$ is a smooth ReLU-like function; leaky ReLU keeps a small negative-side slope; and ELU uses an exponential negative branch. For ELU with parameter $\alpha>0$, the function is continuous at zero, but its left derivative is $\alpha$ and its right derivative is $1$: it is differentiable at zero only when $\alpha=1$ (and is not twice differentiable there even then). They are not interchangeable: output activations also depend on the probabilistic model (for example, sigmoid for a Bernoulli probability and softmax for categorical classes).
+
+\begin{table}[htbp]
+\centering
+\caption{Common scalar activations and their local gradient behavior. The lecture's worked classifier uses ReLU and sigmoid; the remaining rows are concise mathematical comparisons.}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}p{0.30\textwidth}p{0.24\textwidth}Y@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Function} & \textbf{Definition} & \textbf{Derivative} & \textbf{Behavior and limitation}\\
+\midrule
+ReLU & $\max(0,z)$ & $0$ for $z<0$; $1$ for $z>0$ & Sparse activations; inactive units pass no gradient.\\
+Leaky ReLU & $\max(\alpha z,z)$, $0<\alpha<1$ & $\alpha$ if $z<0$; $1$ if $z>0$ & Keeps a negative-side gradient; kink at zero.\\
+Sigmoid & $(1+e^{-z})^{-1}$ & $\sigma(z)(1-\sigma(z))$ & Maps to $(0,1)$; derivative vanishes in both tails.\\
+$\tanh$ & $\frac{e^z-e^{-z}}{e^z+e^{-z}}$ & $1-\tanh^2 z$ & Zero-centered but saturates toward $\pm1$.\\
+Softplus & $\log(1+e^z)$ & $\sigma(z)$ & Smooth ReLU-like map; stable implementations use a log-sum-exp form.\\
+ELU & $z$ if $z\ge0$, else $\alpha(e^z-1)$ & $1$ if $z>0$, else $\alpha e^z$ for $z<0$ & Continuous for $\alpha>0$; differentiable at zero iff $\alpha=1$; saturates negatively.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In $d$ input dimensions, each hidden unit's zero set is a hyperplane. With $D$ hyperplanes in general position, the number of regions in the arrangement is at most $\sum_{j=0}^{d}\binom{D}{j}$ (and equals this bound in general position). This counts possible activation regions, not the number of arbitrary functions the network can fit. When $D$ is much larger than $d$, the bound grows polynomially in $D$ for fixed $d$, rather than reaching every one of the $2^D$ binary activation patterns.
+
+For $d_i$ inputs, $D$ hidden units, and $d_o$ outputs, a fully connected one-hidden-layer network is
+\[
+ h=\sigma(W_1x+b_1),\qquad y=W_2h+b_2,
+\]
+with $W_1\in\R^{D\times d_i}$, $b_1\in\R^D$, $W_2\in\R^{d_o\times D}$, and $b_2\in\R^{d_o}$. It contains $D(d_i+1)+d_o(D+1)$ trainable scalar parameters. For $d_i=3,D=3,d_o=2$, this is $3(4)+2(4)=20$. This formula assumes biases in both layers and a dense connection pattern.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,every node/.style={font=\scriptsize}]
+\fill[Sapienza!8] (-2,-2) rectangle (0,0);\fill[blue!8] (0,-2) rectangle (2,0);
+\fill[gray!12] (-2,0) rectangle (0,2);\fill[orange!12] (0,0) rectangle (2,2);
+\draw[->,MidGray] (-2.3,0)--(2.35,0) node[right]{$x_1$};\draw[->,MidGray] (0,-2.3)--(0,2.35) node[above]{$x_2$};
+\draw[very thick,Sapienza] (0,-2)--(0,2);\draw[very thick,blue] (-2,0)--(2,0);
+\node at (-1,-1){$(0,0)$};\node at (1,-1){$(1,0)$};\node at (-1,1){$(0,1)$};\node at (1,1){$(1,1)$};
+\end{tikzpicture}
+\caption{Two hidden-unit zero hyperplanes partition $\R^2$ into four activation regions. The labels show which of the two ReLU units is active in each open quadrant; the count is an arrangement of two lines, not four arbitrary network outputs.}
+\end{figure}
+\lecturesource{\textit{shallow\_neural\_networks.pdf}, slides 14--26 and 29--44.}
+
+\section{Universal Approximation: Capacity Is Not Training}\label{guide:45}
+The universal approximation result in the lecture says, under suitable conditions on the activation and domain, a one-hidden-layer network with sufficiently many units can approximate a continuous function on a compact domain arbitrarily well. It is an existence statement: some parameter vector can achieve the approximation. It does not say that gradient descent will find those parameters, that the required width is practical, that the learned function is stable outside the domain, or that finite training data suffice for good generalization. Depth, width, optimization, sample size, regularization, and distribution shift are distinct considerations.
+\lecturesource{\textit{shallow\_neural\_networks.pdf}, slides 27--28.}
+
+\section{Losses and a Worked Backpropagation Calculation}\label{guide:46}
+For binary classification, a network can map a hidden representation to a logit $z$ and probability $p=\sigma(z)=1/(1+e^{-z})$. For label $y\in\{0,1\}$, binary cross-entropy is
+\[
+ \ell(p,y)=-y\log p-(1-y)\log(1-p).
+\]
+For a sigmoid output, differentiation simplifies to $\partial\ell/\partial z=p-y$. This does not mean every parameter gradient is just $p-y$; the chain rule propagates that error through the output and hidden layers.
+
+As an original illustrative calculation, consider the scalar network $h=\operatorname{ReLU}(w_1x)$, $z=w_2h+b$, and $p=\sigma(z)$. Take $x=2$, $y=1$, $w_1=0.5$, $w_2=1$, $b=0$. Then $h=1$, $z=1$, $p\approx0.73106$, and $\ell=-\log p\approx0.31326$. Since the hidden pre-activation is positive, $\operatorname{ReLU}'=1$. The derivatives are
+\begin{align*}
+ \frac{\partial\ell}{\partial z}&=p-y\approx-0.26894,\\
+ \frac{\partial\ell}{\partial w_2}&=(p-y)h\approx-0.26894,\qquad
+ \frac{\partial\ell}{\partial b}=p-y\approx-0.26894,\\
+ \frac{\partial\ell}{\partial w_1}&=(p-y)w_2x\operatorname{ReLU}'(w_1x)\approx-0.53788.
+\end{align*}
+The negative signs indicate that increasing these active-path parameters locally raises the probability assigned to the positive label and decreases this example's loss. The ReLU derivative at zero is implementation-selected; this example avoids the nondifferentiable point.
+
+With learning rate $\eta=0.1$, update all three parameters by gradient descent: $w_1'=0.5-0.1(-0.5378828)=0.5537883$, $w_2'=1-0.1(-0.2689414)=1.0268941$, and $b'=0.0268941$. The new activation is $h'=\operatorname{ReLU}(2w_1')=1.1075766$ and the new logit is $z'=w_2'h'+b'\approx1.1642580$. The new loss is $\log(1+e^{-z'})\approx0.2716702$, below $0.3132617$. This is a local descent step for this example and learning rate, not a guarantee that every finite update decreases every network objective.
+
+For a batch of $N$ cases, let $X\in\R^{N\times d_i}$ store examples by row, $W_1\in\R^{d_i\times D}$, and $W_2\in\R^{D\times1}$. Then $H=\operatorname{ReLU}(XW_1+\mathbf1 b_1^\top)$ and $z=HW_2+\mathbf1 b_2$. With mean BCE, $\partial L/\partial z_i=(p_i-y_i)/N$; in matrix form, $\nabla_{W_2}L=H^\top(p-y)/N$ and the hidden gradient is multiplied elementwise by the ReLU mask before returning through $X^\top$. Bias gradients sum across the batch because each bias is broadcast to every example. These dimensions make the reduction axes explicit.
+\lecturesource{\textit{shallow\_neural\_networks.pdf}, slides 45--54.}
+
+\begin{takeawaybox}
+\begin{itemize}
+\item Nonlinear activations are necessary for stacked layers to represent nonlinear functions.
+\item ReLU networks are piecewise affine; active patterns determine local formulas and hyperplane arrangements constrain the regions.
+\item Universal approximation is a capacity theorem, not a guarantee of successful optimization or generalization.
+\item Backpropagation is repeated chain rule. Track tensor shapes, broadcast reductions, and activation masks.
+\end{itemize}
+\end{takeawaybox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=8mm,inner sep=3pt}]
+\node (x) at (0,0){input $x$};\node (z) at (2.1,0){$z_1=w_1x$};\node (h) at (4.4,0){$h=\operatorname{ReLU}(z_1)$};
+\node (o) at (7.2,0){$z_2=w_2h+b$};\node (p) at (9.8,0){$p=\sigma(z_2)$};\node (l) at (12.2,0){$\ell(p,y)$};
+\draw[->](x)--(z);\draw[->](z)--(h);\draw[->](h)--(o);\draw[->](o)--(p);\draw[->](p)--(l);
+\draw[->,dashed,Sapienza] (l.south) to[out=-90,in=-90,looseness=1.1] node[below,draw=none]{reverse chain rule accumulates parameter gradients} (z.south);
+\end{tikzpicture}
+\caption{Computational path for the worked BCE example. The forward pass computes activations and loss; reverse mode sends local derivatives backward, while shared/broadcast parameters collect contributions.}
+\end{figure}

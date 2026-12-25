@@ -1,0 +1,282 @@
+% Original practice questions for Parts I--V. Not actual examination questions.
+\subsection*{Part I --- Data Science and Machine Learning Foundations}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:parti:q1}  In Mitchell's definition, a well-posed learning problem specifies:
+\begin{enumerate}[label=(\Alph*)]\item A training set and an arbitrary stopping rule.
+\item The target labels but not the task.
+\item Only the model architecture and optimizer.
+\item Task, performance measure, and experience.
+\end{enumerate}
+\item\label{question:parti:q2}  A supervised-learning dataset differs from an unlabeled dataset because it contains:
+\begin{enumerate}[label=(\Alph*)]\item A reward observed only after a sequence of actions.
+\item A prescribed input-output target for each training example.
+\item No examples until inference time.
+\item Only the input distribution and no target information.
+\end{enumerate}
+\item\label{question:parti:q3}  The i.i.d. assumption says training examples are modeled as:
+\begin{enumerate}[label=(\Alph*)]\item Samples whose labels are always balanced.
+\item Dependent samples with a fixed chronological order.
+\item Identical copies of the first observation.
+\item Independent draws from a common distribution.
+\end{enumerate}
+\item\label{question:parti:q4}  A model that outputs a probability for each class before choosing one label separates:
+\begin{enumerate}[label=(\Alph*)]\item Classification from all forms of supervised learning.
+\item Training data from validation data, according to which split produced the probability.
+\item The class prior from every feature.
+\item Probability estimation from the later decision rule (threshold or argmax).
+\end{enumerate}
+\item\label{question:parti:q5}  One-hot encoding a nominal class with $K$ categories creates:
+\begin{enumerate}[label=(\Alph*)]\item A scalar whose magnitude encodes category order.
+\item A length-$K$ vector of all zeros.
+\item A length-$K$ vector with one active coordinate.
+\item A probability distribution learned without data.
+\end{enumerate}
+\item\label{question:parti:q6}  A feature scaler is fitted before a train/test split and uses all observations. The main risk is:
+\begin{enumerate}[label=(\Alph*)]\item Test examples are removed from the dataset.
+\item Information from the test distribution leaks into training preprocessing.
+\item The target labels are silently converted into one-hot vectors, which changes the learning task.
+\item The model can no longer optimize gradients.
+\end{enumerate}
+\item\label{question:parti:q7}  Generalization performance concerns expected behavior on:
+\begin{enumerate}[label=(\Alph*)]\item The training observations after memorization.
+\item New examples from the deployment distribution.
+\item Any distribution selected after seeing test labels.
+\item The validation set alone, regardless of deployment.
+\end{enumerate}
+\item\label{question:parti:q8}  A generative model is distinguished by modeling or producing:
+\begin{enumerate}[label=(\Alph*)]\item New data samples or a data distribution, possibly conditionally.
+\item Only the decision boundary that separates the classes, without modeling how inputs arise.
+\item Only a scalar reward sequence.
+\item A deterministic mapping that cannot use labels.
+\end{enumerate}
+\item\label{question:parti:q9}  In clustering without class labels, the learner primarily receives:
+\begin{enumerate}[label=(\Alph*)]\item Correct class labels for every observation.
+\item A known test-set confusion matrix.
+\item Observations and a criterion for organizing their structure.
+\item A reward for every possible cluster assignment.
+\end{enumerate}
+\item\label{question:parti:q10}  In reinforcement learning, a policy is evaluated through:
+\begin{enumerate}[label=(\Alph*)]\item The entropy of the state observations collected by the policy, regardless of reward.
+\item Expected cumulative reward under interaction with an environment.
+\item The average squared error on fixed regression labels only.
+\item The number of parameters in its neural network.
+\end{enumerate}
+\item\label{question:parti:q11}  The validation set is most appropriately used to:
+\begin{enumerate}[label=(\Alph*)]\item Fit parameters when labels are unavailable.
+\item Replace training examples in every optimization step.
+\item Keep tuning the model after each look at the final test result until the score improves.
+\item Compare model choices and select hyperparameters before final testing.
+\end{enumerate}
+\item\label{question:parti:q12}  A held-out test set should be consulted primarily:
+\begin{enumerate}[label=(\Alph*)]\item Once all choices are fixed, for the final evaluation.
+\item To estimate training gradients.
+\item Before preprocessing is fitted, so that scaling statistics also reflect the test inputs.
+\item At every epoch to select whichever model looks best.
+\end{enumerate}
+\item\label{question:parti:q13}  A useful learned representation is not automatically interpretable because:
+\begin{enumerate}[label=(\Alph*)]\item Representations cannot be evaluated on held-out data.
+\item The input features must be discarded during training.
+\item Predictive usefulness and human-readable meaning are different properties.
+\item Every hidden coordinate is a causal concept.
+\end{enumerate}
+\item\label{question:parti:q14}  If training error falls while validation error rises, a plausible diagnosis is:
+\begin{enumerate}[label=(\Alph*)]\item The selected model is beginning to overfit the training sample.
+\item The training labels became independent of the inputs.
+\item The optimizer has necessarily converged to a global optimum.
+\item The test observations have leaked into the objective that is being minimized.
+\end{enumerate}
+\item\label{question:parti:q15}  For image captioning, a common input-output modality mapping is:
+\begin{enumerate}[label=(\Alph*)]\item An action sequence to an environment reward.
+\item Text input to scalar-only output in all settings.
+\item Image input to text-sequence output.
+\item A label sequence to a fixed image classifier only.
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part II --- Data Representation and Linear Algebra}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partii:q1}  If $x\in\R^d$ is a column vector, a linear score with coefficient vector $w\in\R^d$ is:
+\begin{enumerate}[label=(\Alph*)]\item $w+x$ as a scalar.
+\item $wx^\top\in\R^d$ in every convention.
+\item $x^\top w^\top$ without a compatible product.
+\item $w^\top x\in\R$.
+\end{enumerate}
+\item\label{question:partii:q2}  A set of vectors spans a space when:
+\begin{enumerate}[label=(\Alph*)]\item Its vectors are mutually orthogonal and every one of them has unit length.
+\item Its members are pairwise identical.
+\item It contains exactly one vector.
+\item Every vector in the space is a linear combination of that set.
+\end{enumerate}
+\item\label{question:partii:q3}  A basis of a finite-dimensional vector space must be:
+\begin{enumerate}[label=(\Alph*)]\item Any orthogonal set, even if it does not span.
+\item A spanning linearly independent set.
+\item A set containing the zero vector.
+\item Any spanning set, including redundant vectors.
+\end{enumerate}
+\item\label{question:partii:q4}  Coordinates relative to a non-standard basis are coefficients that:
+\begin{enumerate}[label=(\Alph*)]\item Must equal the standard Cartesian coordinates.
+\item Exist only when the vector is a basis element.
+\item Reconstruct the same geometric vector from the chosen basis vectors.
+\item Stay the same when the basis is changed, because the vector itself does not move.
+\end{enumerate}
+\item\label{question:partii:q5}  If $B$ has linearly independent columns and $x=Bc$, the least-squares encoding is:
+\begin{enumerate}[label=(\Alph*)]\item $c=(B^\top B)^{-1}B^\top x$.
+\item $c=B^{-1}x$ even when $B$ is rectangular.
+\item $c=BB^\top x$ for every $B$.
+\item $c=B^\top x$ regardless of column norms and correlations.
+\end{enumerate}
+\item\label{question:partii:q6}  For an orthonormal basis matrix $C$, the orthogonal projection of $x$ onto its columns is:
+\begin{enumerate}[label=(\Alph*)]\item $C^\top Cx$.
+\item $C+C^\top+x$.
+\item $C^{-1}x$ for every rectangular $C$.
+\item $CC^\top x$.
+\end{enumerate}
+\item\label{question:partii:q7}  If $x=\hat x+r$ is an orthogonal projection decomposition, then:
+\begin{enumerate}[label=(\Alph*)]\item $r$ is always the zero vector.
+\item $r$ must lie inside the projected subspace.
+\item $r$ is orthogonal to the projected subspace.
+\item $\hat x$ and $r$ must always have exactly the same Euclidean norm.
+\end{enumerate}
+\item\label{question:partii:q8}  A matrix $A\in\R^{m\times n}$ maps a vector $x\in\R^n$ to:
+\begin{enumerate}[label=(\Alph*)]\item A vector $Ax\in\R^m$.
+\item An $n\times m$ matrix.
+\item A scalar regardless of shape.
+\item A vector in $\R^n$ for every $m$.
+\end{enumerate}
+\item\label{question:partii:q9}  The rank of a matrix equals:
+\begin{enumerate}[label=(\Alph*)]\item The dimension of its column space (and row space).
+\item Its determinant, even when it is rectangular.
+\item The number of nonzero entries in every matrix.
+\item The number of rows plus the number of columns.
+\end{enumerate}
+\item\label{question:partii:q10}  If columns of $C$ are orthonormal, then:
+\begin{enumerate}[label=(\Alph*)]\item $C^\top C=I$.
+\item $C^{-1}=C$ for every rectangular $C$.
+\item $CC^\top=I$ for every rectangular $C$.
+\item $C^\top C=0$.
+\end{enumerate}
+\item\label{question:partii:q11}  A one-hot vector for category 3 among five categories has:
+\begin{enumerate}[label=(\Alph*)]\item A normalized Gaussian distribution.
+\item One at coordinate 3 and zeros at the other four coordinates.
+\item A vector whose entries sum to zero.
+\item The integer 3 repeated in all five coordinates.
+\end{enumerate}
+\item\label{question:partii:q12}  The dot product $x^\top y$ is zero for nonzero vectors precisely when they are:
+\begin{enumerate}[label=(\Alph*)]\item Both standard basis vectors.
+\item Orthogonal under the Euclidean inner product.
+\item Equal in length.
+\item Linearly dependent in every case.
+\end{enumerate}
+\item\label{question:partii:q13}  If $X\in\R^{N\times d}$ stores observations by row and $w\in\R^d$, then $Xw$ has shape:
+\begin{enumerate}[label=(\Alph*)]\item $1\times N$ without transposition.
+\item $d\times1$.
+\item $N\times1$.
+\item $N\times d$.
+\end{enumerate}
+\item\label{question:partii:q14}  A projection matrix onto a subspace is idempotent because:
+\begin{enumerate}[label=(\Alph*)]\item It maps every vector to zero.
+\item Every eigenvalue equals two.
+\item Projecting an already projected vector again does not change it: $P^2=P$.
+\item It must have determinant one.
+\end{enumerate}
+\item\label{question:partii:q15}  Reconstruction error $\|x-\hat x\|_2$ differs from squared reconstruction error because:
+\begin{enumerate}[label=(\Alph*)]\item They are identical for any nonzero residual.
+\item The squared error is always negative.
+\item The norm includes labels but the square omits features.
+\item One is the square root of the other.
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part III --- Optimization and Automatic Differentiation}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partiii:q1}  For differentiable $f$, the local direction of steepest ascent under the Euclidean norm is:
+\begin{enumerate}[label=(\Alph*)]\item $\nabla f/\|\nabla f\|_2$, assuming $\nabla f\ne0$.
+\item The Hessian times the parameter vector.
+\item The normalized negative gradient $-\nabla f/\|\nabla f\|_2$.
+\item Any vector orthogonal to the gradient.
+\end{enumerate}
+\item\label{question:partiii:q2}  Gradient descent on $f(\theta)$ takes a small step in the direction:
+\begin{enumerate}[label=(\Alph*)]\item The largest eigenvector of the Hessian only.
+\item $-\nabla f(\theta)$.
+\item A random direction independent of the objective.
+\item $+\nabla f(\theta)$ to minimize every function.
+\end{enumerate}
+\item\label{question:partiii:q3}  At an unconstrained differentiable local minimum in the interior, a necessary first-order condition is:
+\begin{enumerate}[label=(\Alph*)]\item $f(\theta)=0$.
+\item $\nabla f(\theta)=0$.
+\item The gradient norm equals the function value.
+\item Every second derivative is strictly positive.
+\end{enumerate}
+\item\label{question:partiii:q4}  A stationary point is not necessarily a local minimum because it may be:
+\begin{enumerate}[label=(\Alph*)]\item A point where the gradient is nonzero.
+\item A point outside the domain by definition.
+\item A point with no function value.
+\item A saddle point or local maximum.
+\end{enumerate}
+\item\label{question:partiii:q5}  For $f(x)=x^2$ at $x=3$, one gradient-descent step with learning rate $0.1$ gives:
+\begin{enumerate}[label=(\Alph*)]\item $x'=3^2-0.1$.
+\item $x'=0.1/6$.
+\item $x'=3+0.1(6)=3.6$.
+\item $x'=3-0.1(6)=2.4$.
+\end{enumerate}
+\item\label{question:partiii:q6}  The chain rule for $y=f(g(x))$ is:
+\begin{enumerate}[label=(\Alph*)]\item $dy/dx=(df/dg)(dg/dx)$.
+\item $dy/dx$ is undefined for every composition.
+\item $dy/dx=f(x)g(x)$.
+\item $dy/dx=df/dg+dg/dx$ in general.
+\end{enumerate}
+\item\label{question:partiii:q7}  Reverse-mode automatic differentiation is efficient for:
+\begin{enumerate}[label=(\Alph*)]\item Many outputs but only one input direction in all cases.
+\item Functions without a forward computation graph.
+\item A scalar output depending on many parameters.
+\item Computing function values without derivatives.
+\end{enumerate}
+\item\label{question:partiii:q8}  Forward-mode differentiation is often attractive when:
+\begin{enumerate}[label=(\Alph*)]\item No derivative information is required.
+\item There is one scalar output and millions of inputs.
+\item The function is discontinuous everywhere.
+\item There are few input directions and many outputs.
+\end{enumerate}
+\item\label{question:partiii:q9}  In reverse mode, a shared intermediate used along two paths receives:
+\begin{enumerate}[label=(\Alph*)]\item The sum of both chain-rule contributions.
+\item The product of its two values.
+\item No gradient until the paths are identical.
+\item Only the contribution from its first use.
+\end{enumerate}
+\item\label{question:partiii:q10}  If the learning rate is too large on a narrow quadratic valley, gradient descent may:
+\begin{enumerate}[label=(\Alph*)]\item Oscillate across the valley or diverge.
+\item Remove the gradient from the computation graph.
+\item Make the objective convex.
+\item Converge faster under every objective.
+\end{enumerate}
+\item\label{question:partiii:q11}  A gradient-norm stopping rule should be interpreted with:
+\begin{enumerate}[label=(\Alph*)]\item No dependence on parameter scaling.
+\item The assumption that every stationary point is globally optimal.
+\item A stated norm and tolerance; a small gradient does not imply global optimality.
+\item A mandatory test-set threshold.
+\end{enumerate}
+\item\label{question:partiii:q12}  Convexity of a differentiable objective guarantees that:
+\begin{enumerate}[label=(\Alph*)]\item Gradient descent converges to the minimum for every positive learning rate.
+\item Every point is a minimum.
+\item Every local minimum is global.
+\item The Hessian is negative definite everywhere.
+\end{enumerate}
+\item\label{question:partiii:q13}  A numerical central difference for derivative $f'(x)$ is:
+\begin{enumerate}[label=(\Alph*)]\item $f(x)/h$ for all functions.
+\item $[f(x+h)-f(x-h)]/(2h)$ for small nonzero $h$.
+\item $[f(x+h)+f(x-h)]/(2h)$.
+\item The exact derivative with no approximation error for any $h$.
+\end{enumerate}
+\item\label{question:partiii:q14}  Under an orthonormality constraint on columns of $C$, a gradient step generally requires:
+\begin{enumerate}[label=(\Alph*)]\item Replacing the objective with a classification loss.
+\item Adding the same constant to every column so that their lengths stay balanced.
+\item Making all columns equal.
+\item Re-orthonormalizing the updated matrix, e.g. by QR.
+\end{enumerate}
+\item\label{question:partiii:q15}  A computational graph makes reverse-mode AD possible by storing:
+\begin{enumerate}[label=(\Alph*)]\item Only the final scalar output, since derivatives can be rebuilt from that value alone.
+\item Operation dependencies and local derivative information from the forward pass.
+\item The labels of every possible input.
+\item A list of random parameter guesses.
+\end{enumerate}
+\end{enumerate}

@@ -1,0 +1,219 @@
+\Needspace{6\baselineskip}
+\section{Is the mistake in the design or the code?}
+Return to the report that waited in a queue. The service might skip a required check because a developer forgot a call. That is an \term{implementation bug}. Or every call might follow a design that treats yesterday's permission as valid forever. That is a \term{design flaw}. Both can expose the same report. Reviewing only the code against the written design can miss the second failure entirely.
+
+This distinction explains the three pillars of building security in. \term{Applied risk management} decides which possible harm deserves attention first. A \term{touchpoint} is a review or test applied to a particular work product. \term{Knowledge} lets the next team recognize the pattern, for example by turning this incident into a checklist question about stale permissions.
+
+Connectivity, extensibility and complexity make these decisions harder in different ways:
+\begin{table}[!htbp]
+\centering
+\small
+\caption{The connectivity, extensibility, and complexity trends described in SSA-15.}
+\label{tab:ssa15-trinity}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.6cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Trend} & \coltitle{Source examples} & \coltitle{Security consequence} \\
+\rowcolor{TableBand}Connectivity & Internetworked systems, SCADA, mobile devices, botnets & More components accept remote input or are reachable across trust boundaries \\
+Extensibility & Mobile code, plugins, web/OS extension points & Functionality and trusted code can change incrementally \\
+\rowcolor{TableBand}Complexity & Very large systems built from unsafe languages and many components & More interactions, assumptions, and defects are difficult to inspect \\
+\tableend
+\end{tabularx}
+\end{table}
+
+The Windows XP size example and the 1995--2004 CERT/CC chart illustrate why complexity concerned the lecturer. The reported share of buffer overruns describes those historical reports; it is not a forecast for this system.
+
+Software security is not the same as security software. A firewall or scanner is a component; software security is an emergent property of the system, including security mechanisms, design, code, configuration, and how components interact.
+
+\Needspace{5\baselineskip}
+\subsection{Security Knowledge as an Engineering Asset}
+The knowledge pillar includes gathering, encapsulating, and sharing reusable security information. SSA-15 groups catalogs into prescriptive knowledge (principles, guidelines, rules), diagnostic knowledge (vulnerabilities, exploits, attack patterns), and historical knowledge (risks and prior failures). Knowledge should reach the artifact and touchpoint where it is useful:
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Security-knowledge categories and the artifacts they can inform.}
+\label{tab:ssa15-knowledge}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{2.8cm} Y Y}
+\rowcolor{TableHead}
+\coltitle{Knowledge class} & \coltitle{Examples from SSA-15} & \coltitle{Candidate artifacts/touchpoints} \\
+\rowcolor{TableBand}Prescriptive & Principles, guidelines, secure coding rules & Security requirements, architecture/design, code and review criteria \\
+Diagnostic & Vulnerability patterns, exploit patterns, known weaknesses & Threat models, test plans, code review, static analysis, adversarial tests \\
+\rowcolor{TableBand}Historical & Prior incidents and risk reports & Risk analysis, regression tests, monitoring and field response \\
+\tableend
+\end{tabularx}
+\end{table}
+
+The test of a knowledge catalog is whether it changes a decision. A note about stale permissions belongs beside the queue design and in the test plan, where someone can act on it.
+
+\Needspace{6\baselineskip}
+\section{Risk-Management Framework}
+Suppose there is time for one change before registration opens. A delayed transcript inconveniences its owner; a misdirected one discloses private information. The risk-management framework (RMF) makes the choice explicit. The first step is to identify whose interests are at stake, not to count warnings.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=3.0cm,minimum height=0.85cm] at (1.8,3.2) (context) {1. Understand\\business context};
+  \node[clientnode,minimum width=3.0cm,minimum height=0.85cm] at (5.4,3.2) (identify) {2. Identify\\business/technical risks};
+  \node[clientnode,minimum width=3.0cm,minimum height=0.85cm] at (9.0,3.2) (rank) {3. Synthesize\\and rank};
+  \node[masternode,minimum width=3.0cm,minimum height=0.85cm] at (12.6,3.2) (mitigate) {4. Mitigation\\strategy};
+  \node[datanode,minimum width=3.2cm,minimum height=0.85cm] at (8.0,1.1) (fix) {5. Fix and validate};
+  \draw[dataflow] (context) -- (identify);
+  \draw[dataflow] (identify) -- (rank);
+  \draw[dataflow] (rank) -- (mitigate);
+  \draw[dataflow] (mitigate.south) -- (fix.east);
+  \draw[controlbi] (fix.west) .. controls +(0,-1.0) and +(0,-1.0) .. (context.south);
+  \node[font=\scriptsize] at (8.0,0.3) {Measurement and reporting continue across the lifecycle};
+\end{tikzpicture}
+\caption{Five-stage risk-management framework from SSA-15, physical pages 16--22; RMF is repeated at project, phase, and artifact levels.}
+\label{fig:ssa15-rmf}
+\end{figure}
+
+\term{Context and risk.} The registrar needs timely delivery and confidentiality. An outdated ownership decision threatens the second goal. Connect the technical cause to its consequence: disclosure to a former owner, not simply a stale cache entry.
+
+\term{Rank and mitigate.} Compare likely frequency, harm, service commitments and the cost of each remedy. Checking again at delivery protects privacy but introduces a dependency on the ownership service. Decide how to handle an outage before accepting that design.
+
+\term{Validate and revisit.} A test confirms that the former owner cannot download the file. Now simulate an unavailable ownership service. If the queue loses the report rather than delaying delivery, the fix has introduced an availability risk. This is why the loop repeats at project, phase and individual artifact level.
+
+\Needspace{6\baselineskip}
+\section{Software-Security Touchpoints}
+Start with the artifact you can inspect. If you have the policy and a diagram, ask whether the architecture can enforce the rule. If you have the implementation, trace the check in code. If you have a running service, try the relevant acceptance cases. These practices fit many development processes.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.2cm,minimum height=0.7cm] at (1.3,2.7) (req) {Requirements};
+  \node[clientnode,minimum width=2.2cm,minimum height=0.7cm] at (4.0,2.7) (design) {Architecture};
+  \node[clientnode,minimum width=1.8cm,minimum height=0.7cm] at (6.6,2.7) (plan) {Test plans};
+  \node[masternode,minimum width=1.5cm,minimum height=0.7cm] at (8.9,2.7) (code) {Code};
+  \node[datanode,minimum width=2.2cm,minimum height=0.7cm] at (11.7,2.7) (tests) {Tests/results};
+  \node[storagenode,minimum width=2.2cm,minimum height=0.7cm] at (14.3,2.7) (field) {Field feedback};
+  \draw[dataflow] (req) -- (design);
+  \draw[dataflow] (design) -- (plan);
+  \draw[dataflow] (plan) -- (code);
+  \draw[dataflow] (code) -- (tests);
+  \draw[dataflow] (tests) -- (field);
+  \draw[controlbi] (field.south) -- ++(0,-1.7) -| (req.south);
+  \node[font=\scriptsize,align=center] at (1.3,1.55) {6 Requirements\\5 Abuse cases};
+  \node[font=\scriptsize,align=center] at (4.0,1.55) {2 Architectural risk\\analysis};
+  \node[font=\scriptsize,align=center] at (6.6,1.55) {4 Risk-based\\security tests};
+  \node[font=\scriptsize,align=center] at (8.9,1.55) {1 Code review};
+  \node[font=\scriptsize,align=center] at (11.7,1.55) {3 Penetration\\testing};
+  \node[font=\scriptsize,align=center] at (14.3,1.55) {7 Security\\operations};
+\end{tikzpicture}
+\caption{SSA-15's seven touchpoints distributed across lifecycle artifacts. Ranking is experience-based; the source notes that code review and architectural risk analysis may be swapped. Source: physical pages 9--11 and 23.}
+\label{fig:ssa15-touchpoints}
+\end{figure}
+
+The lecture ranks code review and architectural risk analysis first, in either order, followed by penetration testing, risk-based testing, abuse cases, security requirements and operations. This is an experience-based ranking, not a schedule. An abuse case discovered during requirements can prevent a flaw that a later test would only detect.
+
+The lecture touchpoint diagram also places an external review above the lifecycle. It is an additional independent perspective, not assigned a numbered rank in the source; it can challenge assumptions but does not replace internal ownership of fixes and risk decisions.
+
+\Needspace{5\baselineskip}
+\subsection{Microsoft SDL as a Phase-by-Phase Example}
+The SDL describes \emph{when} a team expects evidence. A touchpoint describes \emph{what to do} with the artifact available then. For example, a test-plan review can require a least-privilege test before any production code exists.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Microsoft SDL milestones depicted in the SSA-15 case-study slide.}
+\label{tab:ssa15-microsoft-sdl}
+\tableformat
+\begin{tabularx}{\textwidth}{>{\rowkey\raggedright\arraybackslash}p{3.0cm} Y}
+\rowcolor{TableHead}
+\coltitle{Milestone} & \coltitle{Security activities shown} \\
+\rowcolor{TableBand}Concept & Secure questions in interviews; team-member security training \\
+Design complete & Threat analysis; security review; external review \\
+\rowcolor{TableBand}Test plans complete & Data mutation and least-privilege tests \\
+Code complete & Review old defects; secure check-ins; coding guidelines; tools \\
+\rowcolor{TableBand}Pre-ship & Security push/audit; penetration testing; final security review \\
+Post-ship & Learn from field feedback and refine the process \\
+\tableend
+\end{tabularx}
+\end{table}
+
+This timeline is a specific implementation example, while the seven-touchpoint framework is described as process-agnostic: security practices can overlay iterative or staged models such as XP, RUP, CMMI, or iCMM.
+
+\Needspace{6\baselineskip}
+\section{Code Review and Coding-Error Taxonomies}
+Code review is strong for implementation bugs that can be inspected in source: input representation, API misuse, security-feature errors, time/state defects, error handling, code quality, encapsulation, and environmental assumptions. It is not a substitute for architecture review; design flaws may not be visible in a single function. The lecture describes code review and architectural risk analysis as complementary touchpoints.
+
+Static analyzers support review but have false positives and false negatives. A false positive wastes review effort; a false negative may create a false sense of security. A sound analyzer for a specified class should not produce false negatives for that class, but soundness is conditional on its model, assumptions, and rule coverage—not a guarantee for all security vulnerabilities.
+
+\Needspace{5\baselineskip}
+\subsection{Static-Analysis Review Process}
+The Cigital process shown in the lecture starts with code, tool configuration, security criteria, and supporting artifacts such as architecture and risk-analysis documents. It configures and runs tools, analyzes and prioritizes findings, updates the vulnerability/risk list, and may repeat the run after fixes. Tool output is a finding set to review, not a finished risk decision.
+
+A review needs more than source code: security knowledge, prioritized risk, analysis criteria, coding standards/patterns, architecture/design, and source-to-module mappings can all affect configuration and interpretation. Outputs include tool results, vulnerability documentation, updated prioritized risks, and additions to a knowledge-management system. Keeping these artifacts linked helps reviewers explain why a finding matters and whether it is covered after a fix.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.8cm,minimum height=0.8cm] at (1.8,2.5) (inputs) {Code + analysis\\criteria/config};
+  \node[clientnode,minimum width=2.5cm,minimum height=0.8cm] at (5.0,2.5) (run) {Configure / run\\tools};
+  \node[masternode,minimum width=2.8cm,minimum height=0.8cm] at (8.2,2.5) (triage) {Analyze, classify,\\prioritize findings};
+  \node[datanode,minimum width=2.8cm,minimum height=0.8cm] at (11.6,2.5) (out) {Updated risk list /\\reported results};
+  \draw[dataflow] (inputs) -- (run);
+  \draw[dataflow] (run) -- (triage);
+  \draw[dataflow] (triage) -- (out);
+  \draw[controlbi] (out.south) .. controls +(0,-1.0) and +(0,-1.0) .. (inputs.south);
+\end{tikzpicture}
+\caption{Simplified static-analysis workflow. Tool output is reviewed and prioritized against the architecture and risk context.}
+\label{fig:ssa15-static-review}
+\end{figure}
+
+\Needspace{6\baselineskip}
+\section{Architectural Risk Analysis}
+Architectural risk analysis (ARA), sometimes called threat modeling or security design analysis, looks for design flaws and system-level weaknesses that source-level code review may miss. The slides suggest that design flaws account for about half of security problems, but give no sampling method. Treat that figure as motivation for design review, not as a measured rate for your own project.
+
+ARA has three subprocesses:
+\begin{enumerate}
+  \item \strong{Attack-resistance analysis:} use secure-design literature, checklists, historical risks, abuse cases, and attack patterns to identify plausible attacks and assess their viability.
+  \item \strong{Ambiguity analysis:} use multiple analysts and perspectives to find unclear assumptions, missing decisions, and inconsistent requirements.
+  \item \strong{Weakness analysis:} assess external dependencies, middleware/frameworks, network topology, platform, physical setting, build environment, and COTS components.
+\end{enumerate}
+
+ARA fits within RMF: understand business context; identify business and technical risks; synthesize/rank; choose mitigation; fix artifacts; validate; and feed findings into process improvement. A validation loop may reveal new risks, so analysis is repeated as the design changes. Attack graphs or trees can help explain dependencies among required conditions without reducing the analysis to a list of scanner alerts.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.4cm,minimum height=0.75cm] at (1.5,2.7) (context) {Business context};
+  \node[clientnode,minimum width=2.4cm,minimum height=0.75cm] at (4.6,3.5) (biz) {Business risk};
+  \node[masternode,minimum width=2.6cm,minimum height=0.75cm] at (4.6,1.9) (tech) {Technical risk};
+  \node[storagenode,minimum width=2.8cm,minimum height=0.75cm] at (1.5,1.0) (ara) {ARA: attack, ambiguity,\\weakness};
+  \node[clientnode,minimum width=2.4cm,minimum height=0.75cm] at (7.9,2.7) (rank) {Synthesize / rank};
+  \node[masternode,minimum width=2.4cm,minimum height=0.75cm] at (11.0,2.7) (mit) {Mitigation strategy};
+  \node[datanode,minimum width=2.4cm,minimum height=0.75cm] at (11.0,1.0) (fix) {Fix / validate};
+  \draw[dataflow] (context.east) -- (biz.west);
+  \draw[control] (context.south east) -- (ara.north west);
+  \draw[dataflow] (ara.east) -- (tech.west);
+  \draw[dataflow] (biz.east) -- (rank.west);
+  \draw[dataflow] (tech.east) -- (rank.west);
+  \draw[dataflow] (rank) -- (mit);
+  \draw[dataflow] (mit) -- (fix);
+  \draw[controlbi] (fix.south) .. controls +(0,-0.75) and +(0,-0.75) .. (context.south);
+\end{tikzpicture}
+\caption{Architectural risk analysis as input to the risk-management loop.}
+\label{fig:ssa15-ara-rmf}
+\end{figure}
+
+A late correction may require a new release, regression testing and a message to every affected user. Those extra tasks explain the rising cost curve in the lecture. Its dollar amounts are illustrative, not universal multipliers.
+
+\Needspace{6\baselineskip}
+\section{When should a security test begin?}
+Penetration testing is common and useful, but a single late outside-in test is often a “too little, too late” approach: fixes at the end of a lifecycle are costly and reactive. The lecture recommends testing throughout development, driven by perceived risk, with tools supporting repetitive work. Pen testing is particularly useful for configuration and environmental issues, but it does not replace code review or ARA.
+
+Risk-based security testing starts earlier, at feature or component level, and is grounded in both architecture and attacker thinking. It combines two distinct test families:
+\begin{itemize}
+  \item \strong{Functional security testing} checks that security mechanisms behave as specified (for example, authorization denies unauthorized actions).
+  \item \strong{Adversarial security testing} attempts to violate those properties using attacker-motivated inputs and sequences.
+\end{itemize}
+
+Penetration testing is usually focused on a completed system in an operating environment; risk-based security tests can be designed and run throughout development. Both need clear objectives, evidence, and procedures for turning findings into fixes.
+
+\Needspace{6\baselineskip}
+\section{Abuse Cases and Attack Models}
+An abuse case describes how a malicious user, competitor, thrill seeker, or other threat actor could misuse the system. It acts as an anti-requirement: behavior that the software must not permit. Abuse cases are considered throughout the lifecycle and can reveal the consequence of a missing security function.
+
+An abuse case earns its place in a design review when it changes a decision. For example, a requirement that every report be private should lead to an explicit authorization boundary, a named owner for the check and a test that verifies refusal produces no report. This connects the risk model to observable evidence.

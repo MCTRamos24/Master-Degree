@@ -1,0 +1,8 @@
+\node[tile=Term] (a) at (0,0.82) {Private: refuse};
+\node[tile=Gold] (b) at (0,-0.82) {Public: read only};
+\node[tile=Rule] (c) at (4.5,0) {Classify resource};
+\node[tile=Work] (d) at (9.2,0) {Policy offline};
+\draw[route] (d) -- (c);
+\draw[route] (c) -- (a);
+\draw[route] (c) -- (b);
+

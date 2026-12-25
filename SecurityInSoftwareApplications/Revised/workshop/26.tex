@@ -1,0 +1,27 @@
+\lesson{26}{From a postcondition to a proof}
+A library has $a$ available copies and $b$ borrowed copies, with fixed total $N$. A loan transfers one unit from available to borrowed. Work over mathematical integers and ask whether the two assignments preserve the accounting rule.
+
+\begin{conceptpic}
+\foreach \x/\lab/\aa/\bb/\sum in {0/Before/4/2/6,4.6/After debit/3/2/5,9.2/After credit/3/3/6}{
+\node[Ink] at (\x+1.55,2.75){\lab};
+\foreach \i in {1,...,\aa}{\fill[Term!80] (\x+.49*\i-.45,1.6) rectangle ++(.42,.64);}
+\foreach \j in {1,...,\bb}{\fill[Work!80] (\x+.49*\j-.45,.85) rectangle ++(.42,.64);}
+\node at (\x+1.55,.29){$a+b=\sum$};}
+\draw[route] (3.1,1.55)--(4.35,1.55);\draw[route] (7.7,1.55)--(8.95,1.55);
+\end{conceptpic}
+\explain{Blue means available and green means borrowed. The diagram shows one loan. The total is temporarily wrong in the middle, so the two writes must not be exposed as separate completed operations.}
+
+\section{Work backwards through the assignments}
+Take $Q\equiv a\ge0\land b\ge0\land a+b=N$. The code runs $a:=a-1$ and then $b:=b+1$. The last assignment is substituted first:
+\begin{align*}
+ R &= \operatorname{wp}(b:=b+1,Q)\\
+   &= a\ge0\land b+1\ge0\land a+(b+1)=N,\\
+ P &= \operatorname{wp}(a:=a-1,R)\\
+   &= a-1\ge0\land b+1\ge0\land (a-1)+(b+1)=N\\
+   &\equiv a\ge1\land b\ge-1\land a+b=N.
+\end{align*}
+The weakest condition for this postcondition alone allows an initially negative borrowed count of $-1$. The business invariant forbids it. Start instead with $Q\land a>0$; this implies $P$. The method contract is deliberately stronger than the calculated weakest precondition.
+
+\begin{defensebox}{What a sequential proof leaves out}
+The argument does not give isolation from concurrent readers, recovery after interruption or a frame condition for other records. A complete contract states the permitted writes. The implementation must separately ensure that others cannot observe an inconsistent intermediate state.
+\end{defensebox}

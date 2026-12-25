@@ -1,0 +1,144 @@
+\Needspace{6\baselineskip}
+\section{From types to a safety theorem}
+\label{sec:ssa19-types}
+
+\Needspace{5\baselineskip}
+\subsection{What must the language guarantee?}
+The second SSA-19 deck moves from informal claims about safe languages to a small formal language, Mini-C. The goal is to show a chain of reasoning: define exactly what programs mean, define which programs are well-typed, then prove a type-safety statement relating the two. A compiler can check typing without executing the program; the guarantee comes from the proved relationship between the typing rules and the operational semantics, not from the presence of type annotations alone.
+
+Mini-C is deliberately restricted: no functions, structures, pointers, or casts. This removes complications so the safety argument can be seen clearly. A result for Mini-C does not automatically transfer to C, Java, or Solidity; each language needs its own semantics and typing rules, including its escape hatches and runtime behavior.
+
+\Needspace{5\baselineskip}
+\subsection{Syntax and machine state}
+Mini-C expressions and values are:
+\[
+\begin{aligned}
+e &::= x \mid \texttt{true} \mid \texttt{false} \mid n
+      \mid e_1+e_2 \mid e_1*e_2 \mid e_1\le e_2 \mid e_1=e_2,\\
+v &::= \texttt{true} \mid \texttt{false} \mid n.
+\end{aligned}
+\]
+Here \(x\) is a variable, \(n\) an integer literal, and \(v\) a value. Commands are:
+\[
+c ::= \texttt{noop} \mid x=e \mid c_1;c_2
+  \mid \texttt{if }e\texttt{ then }c_1\texttt{ else }c_2
+  \mid \texttt{while }e\texttt{ do }c.
+\]
+
+A store \(\sigma\) maps variables to run-time values, e.g. \(\{f\mapsto 120,c\mapsto 6,m\mapsto 10\}\). The typing context \(\Delta\) maps variable names to declared types, e.g. \(\{f:\texttt{int},c:\texttt{int},m:\texttt{int}\}\). The context is a static description; the store is the current dynamic memory. Confusing these is a common error: \(\Delta\) says what values are allowed, while \(\sigma\) says which values are present now.
+
+We need two reduction relations:
+\[
+\sigma\mathrel{\triangleright}e\longrightarrow e'
+\qquad\text{and}\qquad
+\sigma;c\longrightarrow\sigma';c'.
+\]
+The first evaluates an expression; the second advances a command and may update the store. A command may take many small steps before it becomes \texttt{noop}. The reflexive/transitive closure \(\longrightarrow^{*}\) means zero or more such steps.
+
+\Needspace{5\baselineskip}
+\subsection{Expression semantics: evaluate operands before applying operators}
+For a variable, evaluation looks up its value in the store. The inference rule is:
+\[
+\frac{(x\mapsto v)\in\sigma}
+     {\sigma\mathrel{\triangleright}x\longrightarrow v}
+\quad(\textsc{E-Var}).
+\]
+The premise above the line is required; the conclusion below the line is what follows when the premise holds. If a variable has no store entry, this rule cannot apply. In Mini-C, well-formed programs and well-typed stores are intended to prevent such a stuck read.
+
+For addition, the left operand is evaluated first, then the right operand, then the primitive addition is applied:
+\[
+\frac{\sigma\mathrel{\triangleright}e_1\longrightarrow e_1'}
+     {\sigma\mathrel{\triangleright}e_1+e_2\longrightarrow e_1'+e_2}
+\qquad
+\frac{\sigma\mathrel{\triangleright}e_2\longrightarrow e_2'}
+     {\sigma\mathrel{\triangleright}v_1+e_2\longrightarrow v_1+e_2'}
+\qquad
+\frac{\operatorname{add}(n_1,n_2)=n}
+     {\sigma\mathrel{\triangleright}n_1+n_2\longrightarrow n}.
+\]
+The expression \(v_1\) is already a value, so the second rule only steps the right side after the left side is complete. Multiplication and comparisons have analogous rules. Note that no rule evaluates an ill-formed expression such as \(\texttt{true}*7\). The semantics does not invent a result for a computation the language has declared invalid.
+
+\Needspace{5\baselineskip}
+\subsection{Command semantics: update the store explicitly}
+For assignment, first evaluate the right-hand side to \(v\), then replace the store entry for \(x\) and finish the command:
+\[
+\frac{\sigma\mathrel{\triangleright}e\longrightarrow^{*}v}
+     {\sigma;(x=e)\longrightarrow\sigma[x\mapsto v];\texttt{noop}}
+\quad(\textsc{C-Assign}).
+\]
+For sequencing, the first command runs before the second:
+\[
+\frac{\sigma;c_1\longrightarrow\sigma';c_1'}
+     {\sigma;(c_1;c_2)\longrightarrow\sigma';(c_1';c_2)}
+\qquad
+\frac{}{\sigma;(\texttt{noop};c_2)\longrightarrow\sigma;c_2}.
+\]
+The \texttt{if} command selects a branch only after its guard evaluates to a Boolean. A \texttt{while} command repeatedly evaluates its guard and executes its body when the result is true; a false guard reduces the loop to \texttt{noop}. The important safety property is that a guard such as integer \texttt{7} has no valid Boolean interpretation in this language, so no transition rule applies to \texttt{if 7 then ...}.
+
+\Needspace{5\baselineskip}
+\subsection{Typing rules: static judgments before execution}
+The judgment \(\Delta\vdash e:T\) means “under declarations \(\Delta\), expression \(e\) has type \(T\).” The variable rule looks up the declaration, and literal rules assign the expected type:
+\[
+\frac{(x:T)\in\Delta}{\Delta\vdash x:T}
+\qquad
+\frac{}{\Delta\vdash n:\texttt{int}}
+\qquad
+\frac{}{\Delta\vdash\texttt{true}:\texttt{bool}}
+\qquad
+\frac{}{\Delta\vdash\texttt{false}:\texttt{bool}}.
+\]
+The addition rule requires both operands to be integers:
+\[
+\frac{\Delta\vdash e_1:\texttt{int}\qquad
+      \Delta\vdash e_2:\texttt{int}}
+     {\Delta\vdash e_1+e_2:\texttt{int}}
+\quad(\textsc{T-Plus}).
+\]
+Multiplication has the same premise types; \(\le\) and integer equality return \texttt{bool}. Thus an expression such as \texttt{3 + true} has no derivation: the second premise needed by \texttt{T-Plus} cannot be established.
+
+The command judgment \(\Delta\vdash c\) means “command \(c\) is well-typed under \(\Delta\).” Representative rules are:
+\[
+\frac{}{\Delta\vdash\texttt{noop}}
+\qquad
+\frac{(x:T)\in\Delta\qquad\Delta\vdash e:T}
+     {\Delta\vdash x=e}
+\qquad
+\frac{\Delta\vdash c_1\qquad\Delta\vdash c_2}
+     {\Delta\vdash c_1;c_2}.
+\]
+For conditionals and loops, the guard must have type \texttt{bool} and every body command must be well-typed. This rejects the unsafe \texttt{if 7 then ...} before execution. Type checking is therefore a static filter; it does not prove that the program implements the intended business or security policy.
+
+\Needspace{5\baselineskip}
+\subsection{Worked derivation: typing the factorial loop}
+The factorial program declares \(f,c,m:\texttt{int}\), sets \(m=10\), initializes \(f=c=1\), then repeats \(f=f*c;\ c=c+1\) while \(c\le m\). Let
+\[
+\Delta=\{f:\texttt{int},c:\texttt{int},m:\texttt{int}\}.
+\]
+For the first body assignment, the variable rule gives \(\Delta\vdash f:\texttt{int}\) and \(\Delta\vdash c:\texttt{int}\). Applying \texttt{T-Times} yields \(\Delta\vdash f*c:\texttt{int}\). Since \((f:\texttt{int})\in\Delta\), the assignment rule gives \(\Delta\vdash f=f*c\).
+
+For the second assignment, the literals and variable rules give \(\Delta\vdash c:\texttt{int}\) and \(\Delta\vdash 1:\texttt{int}\); \texttt{T-Plus} yields \(\Delta\vdash c+1:\texttt{int}\), so \(\Delta\vdash c=c+1\). The sequence rule then establishes that the complete loop body is a command. The comparison rule establishes \(\Delta\vdash c\le m:\texttt{bool}\), so the while rule concludes that the loop is well-typed. This proves a typing judgment—not that the loop computes 10!, terminates for every possible input, or avoids integer overflow in an unbounded extension of the example.
+
+The source's slide 30 expands this derivation as \(D_1\) for \texttt{f = f * c}, \(D_2\) for \texttt{c = c + 1}, then combines those with the \texttt{while} rule. The derivation is a proof tree: each lower conclusion is licensed by the premises directly above it. This is the formal structure that a compiler's type checker checks algorithmically.
+
+\Needspace{5\baselineskip}
+\subsection{Well-typed stores and the type-safety theorem}
+A store is well-typed under \(\Delta\), written \(\Delta\vdash\sigma\), when every declared integer variable maps to an integer and every Boolean variable maps to either true or false. Informally:
+\[
+\Delta\vdash\sigma\quad\text{iff}\quad
+\begin{cases}
+(x:\texttt{int})\in\Delta\Rightarrow(x\mapsto n)\in\sigma\text{ for some }n,\\
+(x:\texttt{bool})\in\Delta\Rightarrow(x\mapsto\texttt{true})\in\sigma
+\text{ or }(x\mapsto\texttt{false})\in\sigma.
+\end{cases}
+\]
+The lecture's command-safety theorem states that if \(\Delta\vdash c\), \(\Delta\vdash\sigma\), and execution reaches \(\sigma';c'\), then either \(c'=\texttt{noop}\) or some further reduction is possible. In words: a well-typed command started in well-typed memory does not get stuck because it tries to use a value in a way forbidden by the type rules.
+
+This is a progress/no-stuck guarantee for the formal Mini-C model, not an unconditional guarantee of program correctness. It does not show that the program terminates; a well-typed loop can run forever. It does not show that a token transfer is authorized according to the intended policy. It also relies on the stated semantics and type rules being sound and on execution staying inside this language model. Features omitted from Mini-C (pointers, casts, native code, concurrency, exceptions) require additional reasoning.
+
+\begin{keyconcept}
+The proof chain is: the typing rules exclude operations with no semantic rule; the operational semantics defines allowed computation; the safety theorem shows a well-typed program in a well-typed store keeps reducing or has completed. “Has a type” is not by itself a security theorem.
+\end{keyconcept}
+
+\Needspace{5\baselineskip}
+\subsection{Limits and richer type systems}
+The deck contrasts the restricted Mini-C example with C, where unsafe casts and unbounded array parameters can defeat a weak type discipline. It then lists richer type-based guarantees: null and dangling-pointer prevention (Cyclone), bounds properties (DML), information-flow control (Jif/Sif), access control (PCML5/Aura/PCAL), and protocol correctness (F7). These systems express different properties; they are not interchangeable, and each guarantee depends on the language model and code that remains inside the checker.

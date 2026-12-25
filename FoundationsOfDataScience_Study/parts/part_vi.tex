@@ -1,0 +1,218 @@
+% Part VI — Non-parametric models and ensemble learning.
+\partopening[Non-parametric models and ensembles]{Non-Parametric Models, Decision Trees, and Ensembles}
+
+\section{Parametric and Non-Parametric Learning}\label{guide:37}
+Part V described models through a finite-dimensional parameter vector. A linear model, for example, stores one coefficient per feature. A non-parametric method does not begin by fixing one finite-dimensional functional form whose size is independent of the training sample. Its effective complexity can grow with the data. The label does not mean that the fitted method has no parameters at all: kNN has a chosen $k$, and a tree has structural choices such as depth and split thresholds.
+
+\begin{definitionbox}[title=Definition --- Parametric and non-parametric model families]
+A \concept{parametric family} is indexed by a fixed-dimensional parameter vector $\theta\in\R^p$ and a specified functional form $f_\theta$. A \concept{non-parametric family} does not impose that fixed-dimensional form; its representation or effective capacity may grow as data are added.
+\end{definitionbox}
+
+\textbf{Find the neighbors.} For a query $x$, compute the distance to each stored training point. With Euclidean distance this is $d_2(x,x_i)=\sqrt{\sum_{j=1}^d(x_j-x_{ij})^2}$. Keep the indices of the $k$ closest points in $\mathcal N_k(x)$.
+
+\textbf{Choose the prediction rule.} For classification, count votes and choose the class with the largest share. For regression, average the observed targets:
+\[
+ \hat p(c\mid x)=\frac{1}{k}\sum_{i\in\mathcal N_k(x)}\mathbf 1[y_i=c],
+ \qquad \hat y=\arg\max_c\hat p(c\mid x),
+ \qquad \hat f(x)=\frac{1}{k}\sum_{i\in\mathcal N_k(x)}y_i .
+\]
+
+\textbf{Account for the cost.} Ordinary kNN stores the data instead of fitting coefficients. For $n$ points in $d$ dimensions, storage and a direct distance scan each scale as $O(nd)$, apart from labels. Sorting all distances adds $O(n\log n)$ work. Selection avoids a full sort, and spatial indexes can accelerate low-dimensional queries. In high dimensions distances may become less distinctive and indexes less useful.
+
+\begin{examplebox}[title=Worked kNN prediction]
+Suppose one-dimensional training inputs and binary labels are $(0,0),(2,1),(3,1),(7,0)$ and the query is $x=2.4$. The absolute distances are $2.4,0.4,0.6,4.6$. With $k=3$, the nearest labels are $1,1,0$, so majority vote predicts class $1$; the empirical neighbor probability for class $1$ is $2/3$. With $k=1$, the prediction is also $1$, but its decision can change sharply near an individual training point.
+\end{examplebox}
+
+Manhattan distance $\sum_j|x_j-x_{ij}|$ is another option. Both metrics depend on the feature representation. A feature measured in thousands can dominate one measured between zero and one under Euclidean distance. Standardization, a task-specific metric, or weighting may be needed; transformations must be learned from training data only. Irrelevant dimensions and noisy features can obscure neighborhoods, while class imbalance and distance ties require explicit rules. Small $k$ typically gives lower bias and higher variance; larger $k$ smooths local fluctuations and can increase bias. Select $k$ using held-out validation or cross-validation, not the final test set.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+\foreach \x/\lab in {0/$k=1$: jagged boundary,5.5/$k=15$: smoother vote}{
+  \draw[rounded corners,draw=MidGray] (\x,0) rectangle +(4.8,2.7);
+  \node[anchor=west] at (\x+0.12,2.45){\lab};
+}
+\fill[Sapienza!12] (0.1,0.1)--(2.2,0.1)--(2.65,0.65)--(2.2,1.1)--(2.7,1.7)--(2.0,2.2)--(0.1,2.2)--cycle;
+\fill[blue!10] (2.7,0.1)--(4.7,0.1)--(4.7,2.2)--(3.0,2.2)--(2.65,1.7)--(3.05,1.1)--(2.65,0.65)--cycle;
+\draw[very thick,Sapienza] (2.2,0.1)--(2.65,0.65)--(2.2,1.1)--(2.7,1.7)--(2.0,2.2);
+\fill[Sapienza!12] (5.6,0.1) rectangle +(2.3,2.1);\fill[blue!10] (7.9,0.1) rectangle +(2.3,2.1);
+\draw[very thick,Sapienza] (7.9,0.1)--(7.9,2.2);
+\foreach \x/\y in {0.7/0.55,1.4/1.6,2.2/0.8,1.7/2.0}{\fill[Sapienza] (\x,\y) circle (2pt);}
+\foreach \x/\y in {3.4/0.5,4.2/1.4,3.8/2.0,4.5/0.8}{\fill[blue] (\x,\y) circle (2pt);}
+\foreach \x/\y in {6.3/0.55,7.2/1.6,7.3/0.8,6.7/2.0}{\fill[Sapienza] (\x,\y) circle (2pt);}
+\foreach \x/\y in {8.5/0.5,9.3/1.4,9.0/2.0,9.6/0.8}{\fill[blue] (\x,\y) circle (2pt);}
+\node[align=center] at (2.4,-0.25){local votes can change\\with nearby points};
+\node[align=center] at (8.0,-0.25){averaging neighborhoods\\smooths small islands};
+\end{tikzpicture}
+\caption{Schematic comparison of kNN decision boundaries: small $k$ follows individual observations closely, while larger $k$ averages over broader neighborhoods. The colored regions are explanatory, not an empirical benchmark; scaling and class geometry also affect the boundary.}
+\end{figure}
+
+\lecturesource{\textit{Trees\_Ensambles.pdf}, slides 2--10.}
+\section{Decision Trees and Greedy Split Selection}\label{guide:38}
+A binary decision tree routes an input through feature tests. Each internal node applies a condition such as $x_j\le t$; its outgoing branches partition the examples, and a leaf returns a class, class-probability estimate, or numerical prediction. The resulting regions are axis-aligned and piecewise constant. A deeper tree can represent more intricate boundaries, but its decisions may depend on small changes in the training data.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, node distance=13mm, every node/.style={draw,rounded corners,align=center,font=\small,inner sep=3pt}, edge from parent/.style={draw,-Latex}]
+\node (r) {$x_2\le 3$?}
+ child {node (l) {$x_1\le 2$?}
+   child {node {Class A}}
+   child {node {Class B}}}
+ child {node (rr) {Class B}};
+\end{tikzpicture}
+\caption{A tree is a sequence of feature tests. Each root-to-leaf path defines a region and an interpretable rule.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=0.85cm,>=Latex,every node/.style={font=\scriptsize}]
+\fill[Sapienza!10] (0,0) rectangle (2,1.4);\fill[blue!9] (0,1.4) rectangle (2,3);\fill[gray!18] (2,0) rectangle (4,3);
+\draw[->,MidGray] (-0.25,0)--(4.35,0) node[right]{$x_1$};\draw[->,MidGray] (0,-0.25)--(0,3.3) node[above]{$x_2$};
+\draw[very thick,Sapienza] (2,0)--(2,3);\draw[very thick,blue] (0,1.4)--(2,1.4);
+\node at (1,0.7){Leaf A};\node at (1,2.2){Leaf B};\node at (3,1.5){Leaf C};
+\node[below] at (2,-0.02){$x_1=1$};\node[left] at (0,1.4){$x_2=1$};
+\node[align=center] at (2,-0.75){Axis-aligned feature-space regions\\induced by root and child tests};
+\end{tikzpicture}
+\caption{A depth-two tree with root test $x_1\le1$ and a left-child test $x_2\le1$ partitions the plane into three constant-prediction regions. More depth adds conditional axis-aligned cuts, not an arbitrary smooth boundary.}
+\end{figure}
+
+Tree induction is usually a greedy recursive procedure rather than global minimization over every possible tree. Represent a node by an index multiset $I$ into the training rows, not a set of distinct feature/label values: repeated observations (including bootstrap duplicates) remain separate occurrences and count in $|I|$. A candidate feature $j$ and threshold $t$ partition those occurrences into $I_L=\{i\in I:x_{ij}\le t\}$ and $I_R=I\setminus I_L$. Evaluate candidate splits and choose one with the best local impurity reduction; recurse until a stopping rule applies, such as a pure node, a depth limit, too few examples, or no useful split. Greedy choice is computationally practical, but does not guarantee a globally optimal tree.
+
+\begin{examplebox}[title=Illustrative recursive procedure]
+\[
+T(I,d)=\begin{cases}
+\operatorname{Leaf}(\operatorname{prediction}(I)),&\text{if $I$ is pure, $d=d_{\max}$, or $|I|<n_{\min}$},\\
+\operatorname{Leaf}(\operatorname{prediction}(I)),&\text{if the best split $(j,t)$ has gain $\le\gamma_{\min}$},\\
+\operatorname{Node}\bigl(j,t,T(I_L,d+1),T(I_R,d+1)\bigr),&\text{otherwise,}
+\end{cases}
+\]
+where $(j,t)=\operatorname{BestSplit}(I)$ scans allowed features and thresholds and forms $I_L,I_R$ as above. This is a binary numeric split. Implementations differ in candidate generation, impurity, missing-value handling, and stopping rules. Reusing sorted feature values can reduce the cost of scanning thresholds; a naive scan over $d$ features and $O(n)$ candidate thresholds at a node computes child statistics repeatedly and can be substantially more expensive.
+\end{examplebox}
+
+For class proportions $p_c$ in a node, Gini impurity and entropy are
+\begin{align*}
+ I_{\mathrm{Gini}}(Z)&=1-\sum_{c=1}^C p_c^2,\\
+ H(Z)&=-\sum_{c=1}^C p_c\log_2 p_c,
+\end{align*}
+where $0\log_2 0$ is defined as zero. A pure node has impurity zero. For a binary 50--50 node, Gini is $0.5$ and entropy is one bit. A split is scored by weighted child impurity,
+\[
+ I_{\mathrm{children}}=\frac{|Z_L|}{|Z|}I(Z_L)+\frac{|Z_R|}{|Z|}I(Z_R),
+\qquad IG=I(Z)-I_{\mathrm{children}}.
+\]
+The weights matter: a tiny pure child does not automatically make a good split if the large child remains mixed.
+
+\begin{examplebox}[title=Illustrative entropy and information gain calculation]
+For a constructed example, let a parent have six positive and four negative examples. Its entropy is $H(0.6,0.4)\approx0.971$ bits and Gini is $1-0.6^2-0.4^2=0.48$. Suppose a candidate split gives $Z_L=(4+,1-)$ and $Z_R=(2+,3-)$. The children each contain five cases, with entropies $H(0.8,0.2)\approx0.722$ and $H(0.4,0.6)\approx0.971$. Thus weighted child entropy is about $0.846$ and information gain about $0.125$ bits. Their Gini values are $0.32$ and $0.48$, so weighted child Gini is $0.40$ and Gini reduction is $0.08$. The numerical gain differs because the impurity scales differ; candidates must be compared using the same criterion.
+\end{examplebox}
+
+For a numerical feature, candidate thresholds can be placed between sorted distinct training values; categorical features require an appropriate grouping rule. Searching all candidate splits is expensive, so implementations use efficient sorting and approximations. The particular criterion and stopping rules are algorithm choices, not properties of every tree.
+
+\begin{examplebox}[title=Compare several candidate thresholds]
+Consider ordered one-dimensional observations $(x,y)= (1,0),(2,0),(3,1),(4,1),(5,0),(6,0)$. The parent has two positive and four negative labels, so its Gini impurity is $1-(2/6)^2-(4/6)^2=4/9$. At threshold $t=1.5$, the left child is pure and the right child has two positives and three negatives: weighted child Gini is $(1/6)0+(5/6)[1-(2/5)^2-(3/5)^2]=0.40$, gain $4/9-0.40\approx0.0444$. At $t=2.5$, the right child has two positives and two negatives, giving weighted impurity $(2/6)0+(4/6)(0.5)=1/3$, gain $1/9\approx0.1111$. At $t=3.5$, both children have one positive and two negatives, giving weighted impurity $4/9$ and zero gain. At $t=4.5$, the split is the mirror of $t=2.5$ and ties at gain $1/9$. Under Gini, $t=2.5$ and $t=4.5$ are equally good; a deterministic tie rule is needed. Entropy also gives equal scores to these two symmetric splits. The example illustrates why all candidates must be evaluated using sample-weighted child impurity.
+\end{examplebox}
+
+\lecturesource{\textit{Trees\_Ensambles.pdf}, slides 11--23.}
+\section{Regression Trees, Complexity, and Pruning}\label{guide:39}
+A regression-tree leaf predicts the mean target among training cases routed to it. One common node loss is mean squared error,
+\[
+ \operatorname{MSE}(Z)=\frac1{|Z|}\sum_{i\in Z}(y_i-\bar y_Z)^2.
+\]
+The split score uses the sample-count-weighted MSE of the children. For targets $1,2,6,7$, the parent mean is $4$ and MSE is $6.5$. Splitting into $\{1,2\}$ and $\{6,7\}$ gives child means $1.5$ and $6.5$, each MSE $0.25$; the weighted child MSE is $0.25$, a reduction of $6.25$. The fitted function is constant in each leaf, so trees approximate smooth relationships by steps.
+
+An unconstrained tree can continue splitting until it memorizes training cases. This reduces training error without guaranteeing lower expected error on new data. Control complexity using pre-pruning (depth, minimum leaf size, minimum gain) or post-pruning. In validation-based post-pruning, replace a subtree with a leaf, compare validation performance, and keep the simpler tree when the held-out objective supports that change. Pruning must not use the final test labels. Reducing depth generally increases bias and may reduce variance; the trade-off depends on the data and criterion.
+
+\lecturesource{\textit{Trees\_Ensambles.pdf}, slides 24--31.}
+\section{Combining Predictors}\label{guide:40}
+An ensemble combines base predictors $f_1,\ldots,f_B$. Classification can use majority voting; regression can average predictions. A weighted combination uses weights fixed in advance or learned by a separate model. Stacking trains a meta-model on base predictions; to avoid leakage, training predictions for that meta-model should be out-of-fold, not predictions from base models evaluated on the same examples they fitted. A mixture of experts uses an input-dependent gating function $g_b(x)$, typically normalized so that $g_b(x)\ge0$ and $\sum_b g_b(x)=1$, to combine specialized predictions.
+
+For class set $\mathcal C$, unweighted plurality voting is $F(x)=\arg\max_{c\in\mathcal C}\sum_{b=1}^B\mathbf1[f_b(x)=c]$; regression averaging is $F(x)=B^{-1}\sum_{b=1}^B f_b(x)$. A fixed weighted regressor uses $\sum_b\alpha_bf_b(x)$; weights may be normalized or absorbed into the meta-model depending on the method. These rules can produce ties, so a tie-breaking convention is part of a complete classifier.
+
+The value of an ensemble depends on both member quality and error dependence. If $B$ predictors have equal variance $\sigma^2$ and pairwise error correlation $\rho$, the variance of their average under this simplified model is
+\[
+ \operatorname{Var}(\bar f)=\sigma^2\left(\rho+\frac{1-\rho}{B}\right).
+\]
+As $B$ grows, the uncorrelated component shrinks, but a shared-error component remains. Diversity is useful when it means less-correlated errors without destroying individual predictive quality.
+
+\lecturesource{\textit{Trees\_Ensambles.pdf}, slides 32--40.}
+\section{Bagging and Random Forests}\label{guide:41}
+Bagging (bootstrap aggregating) draws $B$ bootstrap samples by taking $n$ draws with replacement from the $n$ training-row indices, fits one base model per draw sequence, and averages/votes their predictions. A row is omitted from a given sample with probability $(1-1/n)^n\approx e^{-1}\approx0.368$ for large $n$; duplicates are expected, not a data-cleaning error. An observation's out-of-bag (OOB) prediction aggregates only trees whose bootstrap sample omitted that row. The resulting OOB score is an internal estimate, not an independent final test result, and can become optimistic if used repeatedly to tune the full procedure. Bagging is most useful for unstable, high-variance learners. Averaging reduces variance when models do not make identical errors; it does not guarantee a reduction in bias.
+
+A random forest combines bootstrap sampling with random feature subsampling at each split. Restricting candidate features reduces correlation among trees and can improve the variance reduction from aggregation. The lecture's common heuristics are roughly $\sqrt d$ candidate features for classification and $d/3$ for regression; these are tunable defaults, not universal optima. Deep trees can be strong base learners, and the final forest loses the simple path-level interpretability of one tree.
+
+\lecturesource{\textit{Trees\_Ensambles.pdf}, slides 41--44.}
+\section{Boosting: AdaBoost, Gradient Boosting, and XGBoost}\label{guide:42}
+Boosting builds learners sequentially so later learners respond to the current ensemble's errors. This differs from bagging, whose base learners can be fit independently on resampled data. Boosting can reduce bias, but overfitting and variance remain possible; its effects depend on the learner, shrinkage, depth, and stopping.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=1.45cm,minimum height=7mm}]
+\node (d) at (0,0){training data};\node (b1) at (2.3,1){bootstrap 1};\node (b2) at (2.3,0){bootstrap 2};\node (b3) at (2.3,-1){bootstrap $B$};
+\node (m1) at (4.8,1){fit $f_1$};\node (m2) at (4.8,0){fit $f_2$};\node (m3) at (4.8,-1){fit $f_B$};\node (avg) at (7.4,0){average / vote};
+\draw[->](d)--(b1);\draw[->](d)--(b2);\draw[->](d)--(b3);\draw[->](b1)--(m1);\draw[->](b2)--(m2);\draw[->](b3)--(m3);\draw[->](m1)--(avg);\draw[->](m2)--(avg);\draw[->](m3)--(avg);
+\node[draw=none] at (4.8,1.6){Bagging: independent fits};
+\end{tikzpicture}
+\par\medskip
+\begin{tikzpicture}[>=Latex,every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=1.55cm,minimum height=7mm}]
+\node (d) at (0,0){weighted data};\node (h1) at (2.1,0){fit $h_1$};\node (w) at (4.3,0){reweight};\node (h2) at (6.5,0){fit $h_2$};\node (sum) at (8.7,0){add learner};
+\draw[->](d)--(h1);\draw[->](h1)--(w);\draw[->](w)--(h2);\draw[->](h2)--(sum);\draw[->,dashed,Sapienza] (sum.south) to[out=-90,in=-90,looseness=1.1] node[below,draw=none]{update weights and continue} (w.south);
+\node[draw=none] at (4.3,0.7){Boosting: sequential corrections};
+\end{tikzpicture}
+\caption{Bagging fits base learners independently before aggregation; boosting updates its emphasis/model sequentially. This training-graph distinction does not by itself determine which method is more accurate.}
+\end{figure}
+
+For AdaBoost with labels $y_i\in\{-1,+1\}$, initialize $w_i=1/n$. At round $t$, fit $f_t$, compute weighted error $\epsilon_t=\sum_iw_i\mathbf1[f_t(x_i)\ne y_i]$, and set
+\[
+ \alpha_t=\frac12\log\frac{1-\epsilon_t}{\epsilon_t},\qquad
+ w_i\leftarrow w_i\exp\{-\alpha_t y_i f_t(x_i)\},
+\]
+then normalize the weights. Correct examples are down-weighted relative to misclassified ones; the next learner focuses more on difficult cases. The final classifier is $\operatorname{sign}(\sum_t\alpha_t f_t(x))$.
+
+For $0<\epsilon_t<1/2$, the coefficient is finite and positive. If $\epsilon_t=0$, a perfect weak learner has limiting coefficient $+\infty$; in practice training can stop and return it, or use a numerically capped coefficient. If $\epsilon_t=1/2$, $\alpha_t=0$ and the learner contributes no edge, so it is usually rejected or training stops. If $\epsilon_t>1/2$ for a binary learner whose predictions can be flipped, replace $f_t$ with $-f_t$ (the error becomes $1-\epsilon_t<1/2$); otherwise reject that learner. Normalization is required after each non-degenerate reweighting to retain a probability distribution over examples.
+
+\begin{examplebox}[title=One AdaBoost weight update]
+With four equally weighted observations, suppose a weak learner misclassifies one, so $\epsilon=1/4$. Then $\beta=\tfrac12\log 3\approx0.549$. Before normalization, the misclassified example receives factor $e^{\beta}=\sqrt3$ and each correctly classified example factor $e^{-\beta}=1/\sqrt3$. After normalization, the error case has weight $1/2$ and each correct case weight $1/6$. The reweighting changes the next round's training emphasis; it does not alter the labels.
+\end{examplebox}
+
+\begin{examplebox}[title=Two AdaBoost rounds and the weighted classifier]
+Let the four labels be $y=(+1,+1,-1,-1)$ so both classes are present. Start with $w_i^{(1)}=1/4$. In round 1, learner $f_1=(+1,+1,-1,+1)$ misclassifies only example 4, hence $\epsilon_1=1/4$ and $\beta_1=\tfrac12\ln3\approx0.5493$. After reweighting and normalization, $w^{(2)}=(1/6,1/6,1/6,1/2)$; the missed negative example carries half the mass. In round 2, let $f_2=(+1,-1,-1,-1)$, which errs only on positive example 2, whose current weight is $1/6$. Thus $\epsilon_2=1/6$ and $\beta_2=\tfrac12\ln5\approx0.8047$. Correct cases receive factor $1/\sqrt5$, the error receives $\sqrt5$, and normalization gives $w^{(3)}=(0.1,0.5,0.1,0.3)$. The final score $F(x)=0.5493f_1(x)+0.8047f_2(x)$ is approximately $(1.3540,-0.2554,-1.3540,-0.2554)$, so the classifier predicts $(+1,-1,-1,-1)$. It corrects example 4 but now misses example 2; two rounds need not eliminate training error. The increased weight $0.5$ identifies the next case the boosting procedure must address.
+\end{examplebox}
+
+Gradient boosting instead adds a learner that approximates the negative gradient of the chosen loss with respect to the current predictions. For $L_i=\tfrac12(y_i-F(x_i))^2$, the negative derivative with respect to $F(x_i)$ is exactly the residual $y_i-F(x_i)$. If one defines squared loss without the half, $L_i=(y_i-F(x_i))^2$, the negative derivative is $2(y_i-F(x_i))$; this constant factor can be absorbed into the line-search step or leaf values. Under the first normalization, the update is
+\[
+ F_t(x)=F_{t-1}(x)+\eta h_t(x),
+\]
+where $\eta$ is a shrinkage rate. For other losses, the pseudo-residual is a loss gradient, not necessarily the raw residual. XGBoost is a regularized, computationally optimized gradient-boosting implementation; its practical features include approximate split search and handling of missing feature values. Those implementation choices should not be confused with the general definition of boosting.
+
+\begin{examplebox}[title=Residual fitting in squared-error boosting]
+For two targets $y=(2,6)$, initialize a constant model at their mean $F_0=(4,4)$. Its residuals are $(-2,2)$. If a weak learner predicts those residuals exactly and shrinkage is $\eta=0.5$, then $F_1=F_0+0.5(-2,2)=(3,5)$. The mean squared error falls from $[(2-4)^2+(6-4)^2]/2=4$ to $[(2-3)^2+(6-5)^2]/2=1$. Real trees only approximate these residuals, and repeated rounds can overfit; the example isolates the additive update.
+The next residuals are $(-1,1)$. If a second learner fits them exactly, $F_2=(3,5)+0.5(-1,1)=(2.5,5.5)$ and the mean squared error becomes $0.25$. This two-round trace makes the iterative target explicit: each new learner fits the current residuals, not the original labels again.
+\end{examplebox}
+
+\begin{table}[htbp]
+\centering
+\caption{Tree-based methods compared by fit, aggregation, computation, and interpretability.}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}Y@{}}
+\toprule
+\rowcolor{Sapienza!9}
+\textbf{Method} & \textbf{Fit and aggregation} & \textbf{Compute / transparency} & \textbf{Strength and limitation}\\
+\midrule
+Single tree & Greedy feature/threshold splits; one leaf prediction & Shallow trees are cheap to read and traverse; path rules can be inspected. & Interpretable, but deep trees can overfit and be unstable.\\
+Bagging & Independent bootstrap fits; average or vote & Fits parallelize; inference stores/uses many learners. & Helps unstable high-variance models; does not guarantee bias reduction.\\
+Random forest & Bagging plus random candidate features; average/vote & Parallel tree fits; aggregate feature scores are not causal explanations. & Lower inter-tree correlation can improve averaging; defaults need validation.\\
+AdaBoost & Sequential weighted examples; weighted learner vote & Sequential training limits parallelism; shallow learners can be inspected. & Reweights hard cases; noisy labels or weak learners with no edge can be problematic.\\
+Gradient boosting / XGBoost & Sequential loss-gradient targets; additive tree scores & Sequential rounds; optimized implementations approximate split search. & Flexible loss fitting; depth, shrinkage, and stopping govern overfit and compute.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\lecturesource{\textit{Trees\_Ensambles.pdf}, slides 45--52.}
+\begin{takeawaybox}
+\begin{itemize}
+\item kNN stores examples and makes local predictions; $k$, the metric, scaling, and validation strategy jointly control behavior.
+\item Trees greedily partition feature space. Gini, entropy, or regression loss score local splits; depth control and pruning address overfitting.
+\item Bagging fits in parallel on bootstrap samples; Random Forests add feature subsampling to reduce tree correlation.
+\item Boosting fits sequentially. AdaBoost reweights examples; gradient boosting fits loss-gradient targets. Neither family guarantees lower bias and variance simultaneously.
+\end{itemize}
+\end{takeawaybox}
+

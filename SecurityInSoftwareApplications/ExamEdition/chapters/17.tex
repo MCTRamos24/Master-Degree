@@ -1,0 +1,47 @@
+\Needspace{6\baselineskip}
+\section{When a call is not a pause}
+Imagine a ticket desk that marks a voucher as spent only after the customer has received a confirmation. This sounds natural until we learn that delivering the confirmation can itself cause another interaction with the desk. Which record of the voucher will that interaction see?
+
+In a smart contract, an external call can transfer control before the current invocation has finished. \term{Re-entrancy} means that execution can enter the contract again while an earlier operation is still active. The problem is not simultaneous processors. A single thread of nested calls is enough to expose a half-completed transition.
+
+\begin{keyconcept}
+An invariant needed by other entry points must hold whenever control is handed to code outside the contract. Establishing it only on return to the original caller is too late.
+\end{keyconcept}
+
+For a withdrawal, distinguish recorded credit from funds held. A valid request consumes an entitlement. The contract must present a consistent view of that entitlement while external code runs, and it needs an explicit rule for a failed payment. Merely checking that the amount is positive does not settle either obligation.
+
+\Needspace{6\baselineskip}
+\section{Defence: effects before interactions}
+The principal repair in the lecture is to update internal state before calling external code (checks-effects-interactions). A corrected withdrawal validates the amount, reduces the user's balance, and only then transfers funds; if the transfer fails, revert the state change. This prevents a callback from observing the old balance. The ordering is essential and should be tested under failure and callback paths.
+
+A re-entrancy guard uses a lock: the first invocation sets the lock, subsequent nested calls fail, and the lock is released after the protected body. A guard is defense in depth, not a substitute for sound accounting. It must protect every mutually dependent entry point; a guard on one method does not prevent cross-function re-entrancy through another method that shares state.
+
+\Needspace{18\baselineskip}
+\subsection{Corrected control flow}
+The following educational fragment applies checks-effects-interactions. It is not a full contract; it assumes the balance mapping and an audited guard implementation are correctly initialized.
+
+\Needspace{6cm}
+\begin{minipage}{\textwidth}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=sparkcode,language=C,numbers=left,caption={Defensive withdrawal sketch: clear the recorded credit before transferring control to the recipient.},label={lst:ssa17-safe-withdraw}]
+function withdraw() external nonReentrant {
+    uint256 amount = balances[msg.sender];
+    require(amount > 0, "no credit");
+
+    balances[msg.sender] = 0; // effect before interaction
+    (bool sent, ) = payable(msg.sender).call{value: amount}("");
+    require(sent, "transfer failed");
+}
+\end{lstlisting}
+\end{minipage}\par
+\end{minipage}
+
+Now a callback observes a zero recorded credit and cannot withdraw the same liability again. If the external call fails, the enclosing \texttt{require} reverts the call, including the earlier balance update, so the caller can retry; this atomicity must be checked under the target execution semantics. The guard blocks nested entry to guarded methods but does not protect an unguarded function that shares the same accounting state. The asset/liability invariant and every entry point still need review.
+
+\begin{defensebox}{Checks-effects-interactions and guards}
+Review every external call, including token hooks, arbitrary contract calls, and callbacks. Ask: what state is temporarily inconsistent at this point, and can the callee re-enter any function that relies on it?
+\end{defensebox}
+
+\Needspace{6\baselineskip}
+\section{Historical consequences and lessons}
+The slides connect re-entrancy to the 2016 DAO exploit and the later Ethereum hard fork; they report approximately \$150 million in value at the time. This is a historical figure from the lecture, not a current valuation. The split between Ethereum and Ethereum Classic illustrates that protocol governance and social coordination remain part of the threat model even when execution is decentralized.

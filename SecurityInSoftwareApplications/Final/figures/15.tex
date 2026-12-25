@@ -1,0 +1,6 @@
+\node[tile=Term] (a) at (0,0) {Requirement};
+\node[tile=Rule] (b) at (4.6,0) {Architecture};
+\node[tile=Work] (c) at (9.2,0) {Implementation};
+\draw[route] (a) -- (b);
+\draw[route] (b) -- (c);
+\node[below=1mm of a,Term]{Whose data?};\node[below=1mm of b,Rule]{Where is the check?};\node[below=1mm of c,Work]{Does it run?};

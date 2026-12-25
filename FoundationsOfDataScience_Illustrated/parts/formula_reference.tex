@@ -1,0 +1,277 @@
+\clearpage\begingroup
+\phantomsection\label{handbook}
+\addcontentsline{toc}{section}{Visual formula handbook}
+\markboth{Visual formula handbook}{}
+{\LARGE\bfseries\color{Term}Visual formula handbook\par}\medskip
+\why{Choose the question you need to answer, not the symbol you recognize. A formula is useful only when its assumptions fit the problem.}
+Each page starts with a central equation. Name its inputs and output, then explain the picture without reading the caption. The chapter check beside each topic takes you back to a comparison table and three tasks to try from memory.\par
+\bigskip
+{\sffamily\bfseries\color{Work}Find a formula\hfill Review the chapter\par}
+\medskip
+{\setlength{\parskip}{5pt}
+\hyperref[card:1]{Sampling a representation}\dotfill\pageref{card:1}\quad\makebox[5em][r]{\hyperref[ready:1]{Check I}}\par
+\hyperref[card:2]{Coordinates and projections}\dotfill\pageref{card:2}\quad\makebox[5em][r]{\hyperref[ready:2]{Check II}}\par
+\hyperref[card:3]{Local slope and the next step}\dotfill\pageref{card:3}\quad\makebox[5em][r]{\hyperref[ready:3]{Check III}}\par
+\hyperref[card:4]{Reading a singular value}\dotfill\pageref{card:4}\quad\makebox[5em][r]{\hyperref[ready:4]{Check IV}}\par
+\hyperref[card:5]{Fitting a response}\dotfill\pageref{card:5}\quad\makebox[5em][r]{\hyperref[ready:5]{Check V}}\par
+\hyperref[card:6]{Logits and probabilities}\dotfill\pageref{card:6}\quad\makebox[5em][r]{\hyperref[ready:5]{Check V}}\par
+\hyperref[card:7]{Choosing model flexibility}\dotfill\pageref{card:7}\quad\makebox[5em][r]{\hyperref[ready:5]{Check V}}\par
+\hyperref[card:8]{Deciding when to act}\dotfill\pageref{card:8}\quad\makebox[5em][r]{\hyperref[ready:5]{Check V}}\par
+\hyperref[card:9]{Neighbors and leaves}\dotfill\pageref{card:9}\quad\makebox[5em][r]{\hyperref[ready:6]{Check VI}}\par
+\hyperref[card:10]{Averaging or correcting?}\dotfill\pageref{card:10}\quad\makebox[5em][r]{\hyperref[ready:6]{Check VI}}\par
+\hyperref[card:11]{Gates and error signals}\dotfill\pageref{card:11}\quad\makebox[5em][r]{\hyperref[ready:7]{Check VII}}\par
+\hyperref[card:12]{Direction and scale}\dotfill\pageref{card:12}\quad\makebox[5em][r]{\hyperref[ready:8]{Check VIII}}\par
+\hyperref[card:13]{Keeping signals in range}\dotfill\pageref{card:13}\quad\makebox[5em][r]{\hyperref[ready:8]{Check VIII}}\par
+\hyperref[card:14]{Shape and reach}\dotfill\pageref{card:14}\quad\makebox[5em][r]{\hyperref[ready:9]{Check IX}}\par
+\hyperref[card:15]{State and sequence likelihood}\dotfill\pageref{card:15}\quad\makebox[5em][r]{\hyperref[ready:9]{Check IX}}\par
+\hyperref[card:16]{Retrieving a value}\dotfill\pageref{card:16}\quad\makebox[5em][r]{\hyperref[ready:10]{Check X}}\par
+\hyperref[card:17]{Adapting a frozen model}\dotfill\pageref{card:17}\quad\makebox[5em][r]{\hyperref[ready:11]{Check XI}}\par
+}
+\medskip
+\begin{resultbox}[title=Three checks before committing to an answer]
+\textbf{Shape.} Which dimension disappears when the matrices multiply?\par
+\textbf{Scale.} Are you summing over observations, features or both?\par
+\textbf{Limit.} What does the expression predict for zero error, equal scores or a perfect fit?
+\end{resultbox}
+\clearpage\phantomsection\label{card:1}\pdfbookmark[2]{Sampling a representation}{cardindex1}\markboth{Sampling a representation}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:1]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Sampling a representation\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{A Gaussian encoder predicts where to center a sample and how widely to scatter it. Separate this learned transformation from the random draw.}
+\begin{resultbox}[title=Read the expression]\[z=\mu+\exp(v/2)\odot\epsilon,\qquad \epsilon\sim\mathcal N(0,I)\]
+$v$ is log variance, $\mu$ the mean and $\epsilon$ independent standard noise. Exponentiation acts coordinate by coordinate.\end{resultbox}
+\visual{Two encoders, one center}{\draw[->](-5,0)--(5,0)node[right]{$z$};\draw[dashed](0,0)--(0,2.8)node[above]{$\mu$};
+\draw[Term,thick,domain=-4.5:4.5,samples=81]plot(\x,{2.5*exp(-.5*\x*\x)});
+\draw[Rule,thick,domain=-4.5:4.5,samples=81]plot(\x,{1.25*exp(-.125*\x*\x)});
+\fill[Term](1,0)circle(2pt)node[below]{$\mu+\sigma$};\fill[Rule](2,0)circle(2pt)node[below right]{$\mu+2\sigma$};}{The narrow distribution has a smaller standard deviation. At a one-standard-deviation draw the two samples lie at $\mu+\sigma$ and $\mu+2\sigma$ respectively.}
+\field{What is differentiated? (p.~\pageref{focus:vae})}{For a fixed draw, $\partial z_j/\partial\mu_j=1$ and $\partial z_j/\partial v_j=\tfrac12\exp(v_j/2)\epsilon_j$. Sampling the noise outside the learned transformation lets gradients flow through the mean and scale.}
+\field{Distance from the prior}{For a diagonal Gaussian posterior and a standard normal prior, the KL term is $\tfrac12\sum_j(\mu_j^2+\exp(v_j)-1-v_j)$. It vanishes when every mean and log variance is zero; that alone does not ensure a useful reconstruction.}
+\medskip\trap{If the network reports log variance, exponentiating it directly gives variance rather than the scale that multiplies noise.}
+\clearpage\phantomsection\label{card:2}\pdfbookmark[2]{Coordinates and projections}{cardindex2}\markboth{Coordinates and projections}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:2]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Coordinates and projections\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{A code lives in the coordinate space. A reconstruction lives back in the original space. Check their dimensions before you multiply.}
+\begin{resultbox}[title=Read the expression]\[c=C^\top x,\qquad \hat x=Cc,\qquad C^\top(x-\hat x)=0\]
+$C$ holds orthonormal columns, $x$ is the input and $c$ the shorter list of coefficients.\end{resultbox}
+\visual{The residual meets the fitted line at a right angle}{\draw[gray](-.6,0)--(9,0);\draw[->,Term,very thick](0,0)--(6,2.7)node[above]{$x$};\draw[->,Work,very thick](0,0)--(6,0)node[below]{$\hat x$};\draw[Rule,thick,dashed](6,0)--(6,2.7)node[midway,right]{$r$};\draw(5.65,0)--(5.65,.35)--(6,.35);}{The blue arrow is the input. Green is its reconstruction along the line. The dashed segment is the part the code cannot store.}
+\par\medskip{\sffamily\bfseries\color{Work}Coordinates in a basis (pp.~\secno{s:nonstd}{14}--\secno{s:weights}{15})\par}\smallskip
+If columns of $B\in\R^{d\times k}$ form a basis for a subspace, encode $x$ by solving $Bc\approx x$. With full column rank, $c=(B^\top B)^{-1}B^\top x$; this is exact when $x$ lies in the span. For orthonormal columns $C$, $c=C^\top x$.\par
+\par\medskip{\sffamily\bfseries\color{Work}Orthogonal projection (p.~\secno{s:subsp}{16})\par}\smallskip
+$\hat x=CC^\top x$, residual $r=x-\hat x$, and $C^\top r=0$, assuming $C^\top C=I$. Projection matrix $P=CC^\top$ is symmetric and idempotent: $P^\top=P$, $P^2=P$.\par
+\medskip\trap{If the columns are oblique, dot products alone do not recover the coordinates. Solve the least-squares problem.}
+\clearpage\phantomsection\label{card:3}\pdfbookmark[2]{Local slope and the next step}{cardindex3}\markboth{Local slope and the next step}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:3]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Local slope and the next step\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{Think of the derivative as a forecast made near the current point. A long step tests the forecast far from where it was made.}
+\begin{resultbox}[title=Read the expression]\[f(\theta-\eta g)\approx f(\theta)-\eta\lVert g\rVert^2,\qquad g=\nabla f(\theta)\]
+$\theta$ is the current parameter vector and $\eta$ the step size. The approximation discards terms of order two and higher for a smooth loss.\end{resultbox}
+\visual{A downhill direction can overshoot}{\draw[->](-4,0)--(4.5,0)node[right]{$\theta$};\draw[Term,thick,domain=-3.6:3.6]plot(\x,{.22*\x*\x+.16});
+\foreach \x/\n/\c in {-2/Start/Term,.7/Short/Work,3.3/Long/Trap}{\fill[\c](\x,{.22*\x*\x+.16})circle(2.5pt);}
+\node[Term,below left]at(-2,1.04){Start};\node[Work,above]at(.5,.31){Short};\node[Trap,left]at(3.2,2.55){Long};
+\draw[gray,dashed](-2,1.04)--(3.6,1.04);}{From the blue point both proposed moves go right. The green landing is better. The red one has crossed the minimum and climbed above the start.}
+\par\medskip{\sffamily\bfseries\color{Work}Gradient and first-order change (pp.~\secno{s:locallin}{18}--\secno{s:gd}{20})\par}\smallskip
+$f(\theta+\Delta)\approx f(\theta)+\nabla f(\theta)^\top\Delta$. Under Euclidean norm and nonzero gradient, unit steepest ascent is $\nabla f/\|\nabla f\|_2$; descent is its negative.\par
+\par\medskip{\sffamily\bfseries\color{Work}Gradient descent (p.~\secno{s:gd}{20})\par}\smallskip
+$\theta_{t+1}=\theta_t-\eta_t\nabla f(\theta_t)$ with $\eta_t>0$. This is a local descent direction for smooth objectives; convergence claims require assumptions on smoothness, step sizes, and the objective. Zero gradient is necessary for an interior differentiable optimum, not sufficient for a minimum.\par
+\medskip\trap{Do not confuse a negative directional derivative with a guarantee that every finite step reduces the objective.}
+\clearpage\phantomsection\label{card:4}\pdfbookmark[2]{Reading a singular value}{cardindex4}\markboth{Reading a singular value}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:4]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Reading a singular value\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{PCA chooses axes; an SVD also tells you how far the data stretch along each one. The variance depends on the square of that stretch.}
+\begin{resultbox}[title=Read the expression]\[\lambda_j=s_j^2/n,\qquad \frac{\lVert X-X_K\rVert_F^2}{n}=\sum_{j>K}\lambda_j\]
+$X$ contains centered rows, $s_j$ is a singular value, and $X_K$ retains the first $K$ directions. The divisor here is $n$.\end{resultbox}
+\visual{How a circle becomes an ellipse}{\foreach \x/\n in {0/{Input},4.6/{After $V^\top$ and $S$},9.2/{After $U$}}{\node[txt]at(\x,-1.7){\n};}
+\draw[Term,thick](0,0)circle(1.05);\draw[->,Term](0,0)--(.74,.74);
+\foreach \x/\a in {4.6/0,9.2/32}{\begin{scope}[shift={(\x,0)},rotate=\a]\draw[Rule,thick](0,0)ellipse(1.85 and .64);\draw[->,Work,thick](0,0)--(1.85,0);\draw[->,Term](0,0)--(0,.64);\end{scope}}
+\draw[->](1.35,0)--(2.48,0);\draw[->](6.75,0)--(7.5,0);}{For a two-dimensional map, the right orthogonal factor changes coordinates, the diagonal matrix stretches, and the left factor reorients the result.}
+\par\medskip{\sffamily\bfseries\color{Work}PCA covariance (pp.~\secno{s:cov}{23}--\secno{s:eig}{24})\par}\smallskip
+For centered row-wise data $X\in\R^{n\times d}$, $\Sigma=X^\top X/n$. Eigenpairs $\Sigma v_j=\lambda_jv_j$, $\lambda_1\ge\cdots\ge0$, give principal directions; scores $z_i=C_K^\top x_i$ and reconstructions $\hat x_i=C_KC_K^\top x_i$.\par
+\par\medskip{\sffamily\bfseries\color{Work}Explained variance (p.~\secno{s:dimred}{25})\par}\smallskip
+$\operatorname{EVR}(K)=\sum_{j=1}^K\lambda_j/\sum_{j=1}^d\lambda_j$, requiring positive total variance. Eigenvector signs are arbitrary; repeated eigenvalues make bases within the tied eigenspace non-unique.\par
+\par\medskip{\sffamily\bfseries\color{Work}SVD link (p.~\secno{s:svd}{24.1}; syllabus supplement)\par}\smallskip
+For centered $X=USV^\top$, principal directions are columns of $V$ and variances under $1/n$ covariance are $s_j^2/n$. Rank-$K$ reconstruction $U_KS_KV_K^\top$ minimizes Frobenius error over matrices of rank at most $K$; $\|X-X_K\|_F^2=\sum_{j>K}s_j^2$.\par
+\medskip\trap{A repeated leading singular value makes the best axis non-unique. Compare reconstruction errors, not signs of vectors.}
+\clearpage\phantomsection\label{card:5}\pdfbookmark[2]{Fitting a response}{cardindex5}\markboth{Fitting a response}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:5]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Fitting a response\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{A regression residual is a vertical discrepancy in the response. It is not the shortest geometric distance from the point to the fitted line.}
+\begin{resultbox}[title=Read the expression]\[\widetilde X^\top r=0,\qquad r=y-\widetilde X\hat\beta\]
+$y$ contains observed targets, $\widetilde X$ the design columns and $\hat\beta$ the least-squares coefficients. Orthogonality here is in observation space.\end{resultbox}
+\visual{A vertical error at a fixed input}{\draw[->](0,0)--(9,0)node[right]{$x$};\draw[->](0,0)--(0,3.25)node[above]{$y$};\draw[Work,thick](0,.5)--(8,2.5);
+\foreach \x/\d in {1/.5,2/-.6,3/-.3,5/.3,6/.6,7/-.5}{\draw[Rule,dashed,thick](\x,{.5+.25*\x})--++(0,\d)node[dot]{};}}{Each segment holds the input fixed. The line gives the predicted response. Squaring prevents positive and negative errors from cancelling.}
+\par\medskip{\sffamily\bfseries\color{Work}OLS (p.~\secno{s:ols}{28})\par}\smallskip
+$\hat\beta=\arg\min_\beta\|\widetilde X\beta-y\|_2^2$; normal equations $\widetilde X^\top\widetilde X\hat\beta=\widetilde X^\top y$, where $\widetilde X$ includes the intercept column. A unique coefficient vector requires full column rank. Use a linear solve, not an explicit inverse, in computation.\par
+\par\medskip{\sffamily\bfseries\color{Work}Gaussian likelihood (p.~\secno{s:mle}{30})\par}\smallskip
+If, conditional on fixed/observed inputs, $y_i=\tilde x_i^\top\beta+\epsilon_i$ with independent $\epsilon_i\sim\mathcal N(0,\sigma^2)$, common fixed variance, and zero conditional mean, then $\operatorname{NLL}=\text{constant}+\frac{1}{2\sigma^2}\sum_i(y_i-\tilde x_i^\top\beta)^2$. Maximizing likelihood is OLS under these assumptions.\par
+\medskip\trap{A unique fitted vector does not imply unique coefficients if the design columns are dependent.}
+\clearpage\phantomsection\label{card:6}\pdfbookmark[2]{Logits and probabilities}{cardindex6}\markboth{Logits and probabilities}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:5]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Logits and probabilities\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{A score is not a probability. When there are two classes it is their score difference, not either score in isolation, that determines the softmax probability.}
+\begin{resultbox}[title=Read the expression]\[p_1=\frac{1}{1+\exp[-(s_1-s_2)]}\]
+$s_1,s_2$ are two logits. In the binary loss, $y$ is a label; in the multiclass gradient it denotes a one-hot vector.\end{resultbox}
+\visual{Confidence as a function of the gap}{\draw[->](-5,0)--(5.1,0)node[right]{$s_1-s_2$};\draw[->](0,0)--(0,3)node[above]{$p_1$};
+\draw[dashed,gray](-4.75,2.6)--(4.75,2.6);\draw[Term,very thick,domain=-4.7:4.7,samples=60]plot(\x,{2.6/(1+exp(-\x))});\fill[Rule](0,1.3)circle(2pt)node[above left]{$1/2$};\node[left]at(0,2.6){1};}{At a tie each class gets half the mass. Beyond the steep central region, the same change in score produces a smaller change in probability.}
+\par\medskip{\sffamily\bfseries\color{Work}Binary logistic model (p.~\secno{s:logit}{31})\par}\smallskip
+$s_i=\beta_0+x_i^\top\beta$, $p_i=\sigma(s_i)=1/(1+e^{-s_i})$, and $\ell_i=-y_i\log p_i-(1-y_i)\log(1-p_i)$. For sigmoid plus BCE, $\partial\ell_i/\partial s_i=p_i-y_i$.\par
+\par\medskip{\sffamily\bfseries\color{Work}Multiclass softmax (p.~\secno{s:softmax}{32})\par}\smallskip
+$p_{ig}=e^{s_{ig}}/\sum_h e^{s_{ih}}$ and $\ell_i=-\log p_{i,y_i}$. For one-hot $y_i$, $\nabla_{s_i}\ell_i=p_i-y_i$; numerically evaluate with log-sum-exp.\par
+\medskip\trap{Use a sigmoid for each independent binary label. A single softmax instead forces the classes to share one unit of mass.}
+\clearpage\phantomsection\label{card:7}\pdfbookmark[2]{Choosing model flexibility}{cardindex7}\markboth{Choosing model flexibility}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:5]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Choosing model flexibility\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{Adding flexibility can help a model follow the signal. It can also make the fitted curve change more from one training sample to the next.}
+\begin{resultbox}[title=Read the expression]\[\text{Expected squared error}=\text{bias}^2+\text{variance}+\text{noise}\]
+Bias compares the average fit with the true regression function. Variance measures spread across fits at the same input. Noise belongs to the new response.\end{resultbox}
+\visual{Why the validation optimum can be internal}{\draw[->](0,0)--(9,0)node[below left]{Flexibility};\draw[->](0,0)--(0,3.6)node[above]{Error};
+\draw[Term,thick,domain=.15:8]plot(\x,{2.6*exp(-.5*\x)+.12})node[right]{Bias squared};
+\draw[Rule,thick,domain=.15:8]plot(\x,{.034*\x*\x+.1})node[right]{Variance};
+\draw[Work,very thick,domain=.15:8]plot(\x,{2.6*exp(-.5*\x)+.034*\x*\x+.76})node[right]{Total};}{The two components can move in opposite directions. Their sum plus constant noise need not be smallest at either extreme. The curves are schematic.}
+\par\medskip{\sffamily\bfseries\color{Work}Ridge and lasso (p.~\secno{s:ridge}{34})\par}\smallskip
+Ridge adds $\lambda\|\beta\|_2^2$ (often excluding the intercept); lasso adds $\lambda\|\beta\|_1$. Ridge shrinks continuously; lasso can set slopes exactly to zero. State whether the data loss is a sum or mean because this rescales the effective penalty.\par
+\par\medskip{\sffamily\bfseries\color{Work}Bias--variance (p.~\secno{s:bv}{33})\par}\smallskip
+Under squared error and $Y=f(x)+\epsilon$ with mean-zero test noise, independent of the training data, of variance $\sigma^2$, $\E[(\hat f(x)-Y)^2]=\operatorname{Bias}(\hat f(x))^2+\operatorname{Var}(\hat f(x))+\sigma^2$.\par
+\medskip\trap{Choose the penalty on validation data. Comparing training losses alone favors flexibility even when it harms new predictions.}
+\clearpage\phantomsection\label{card:8}\pdfbookmark[2]{Deciding when to act}{cardindex8}\markboth{Deciding when to act}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:5]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Deciding when to act\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{An alert and a missed event have different consequences. Derive a cutoff by comparing their expected costs for one individual.}
+\begin{resultbox}[title=Read the expression]\[C_{FP}(1-p)\ \leq\ C_{FN}p\]
+$p$ is the event probability. $C_{FP}$ is the cost of a false alarm and $C_{FN}$ the cost of a miss. Correct actions cost zero here.\end{resultbox}
+\visual{The preferred action has the lower line}{\draw[->](0,0)--(9,0)node[right]{$p$};\draw[->](0,0)--(0,3.4)node[above]{Cost};
+\draw[Term,thick](0,1.5)node[left]{Alert}--(8,0);\draw[Rule,thick](0,0)--(8,3)node[right]{Wait};
+\draw[Work,dashed,thick](2.667,1)--(2.667,0)node[below]{$p^\star$};\node[below]at(8,0){1};}{The intersection is the break-even risk. Increasing the cost of a miss steepens the rising line and moves the threshold to the left.}
+\par\medskip{\sffamily\bfseries\color{Work}Confusion metrics (p.~\secno{s:metrics}{36})\par}\smallskip
+Precision $=TP/(TP+FP)$; recall/TPR $=TP/(TP+FN)$; specificity $=TN/(TN+FP)$; FPR $=FP/(FP+TN)$; $F_1=2TP/(2TP+FP+FN)$. Define the positive class and denominator convention. For calibrated risks, zero cost for correct decisions and no capacity limit, flag if $p\ge C_{FP}/(C_{FP}+C_{FN})$ for positive error costs (p.~\pageref{analyst:cost}).\par
+\par\medskip{\sffamily\bfseries\color{Work}Ranking and calibration (p.~\secno{s:metrics}{36}; syllabus supplement)\par}\smallskip
+ROC AUC is the probability a random positive outranks a random negative (ties count half); it does not assess calibration. Calibration ideally satisfies $\Pr(Y=1\mid\hat p=p)=p$. Fit recalibration on validation data, not the final test set.\par
+\medskip\trap{If a queue is capped, accepting every case above the unconstrained threshold may be impossible.}
+\clearpage\phantomsection\label{card:9}\pdfbookmark[2]{Neighbors and leaves}{cardindex9}\markboth{Neighbors and leaves}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:6]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Neighbors and leaves\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{Both methods make a local prediction. A neighbor set moves with the query; a fitted tree has already decided which observations share a leaf.}
+\begin{resultbox}[title=Read the expression]\[\hat y(x)=\frac{1}{\lvert S(x)\rvert}\sum_{i\in S(x)}y_i\]
+$S(x)$ is a nonempty set of neighbors or leaf members. This is the unweighted squared-loss prediction, not a general rule for every loss.\end{resultbox}
+\visual{Two definitions of local}{\draw[gray](0,0)rectangle(9,3.3);\draw[dashed,Term,thick](4,0)--(4,3.3);\draw[dashed,Term,thick](4,1.1)--(9,1.1);
+\foreach \x/\y in {1/2,2/.7,3.8/2,4.6/2.5,4.9/1.6,6/2.6,7/.8,8/2,5/.55}{\node[dot]at(\x,\y){};}
+\draw[Risk,very thick](4.4,2)circle(.89);\node[Work]at(4.4,2){$\boldsymbol{\times}$};}{The orange ring selects by distance to the cross. The dashed cuts define a leaf. Points can share a leaf without being among the nearest neighbors.}
+\par\medskip{\sffamily\bfseries\color{Work}kNN (p.~\pageref{guide:37})\par}\smallskip
+$\mathcal N_k(x)$ contains the $k$ nearest training examples under a declared metric. Class estimate $\hat p(c\mid x)=k^{-1}\sum_{i\in\mathcal N_k(x)}\mathbf1[y_i=c]$; regression estimate $\hat f(x)=k^{-1}\sum_{i\in\mathcal N_k(x)}y_i$. Scale features using training data only; choose $k$ using validation.\par
+\par\medskip{\sffamily\bfseries\color{Work}Tree impurity (p.~\pageref{guide:38})\par}\smallskip
+Gini $I_G=1-\sum_c p_c^2$; entropy $H=-\sum_c p_c\log_2p_c$, with $0\log0=0$. For children $Z_j$, weighted impurity is $\sum_j(|Z_j|/|Z|)I(Z_j)$; information gain is parent impurity minus that quantity.\par
+\par\medskip{\sffamily\bfseries\color{Work}Regression tree split (p.~\pageref{guide:39})\par}\smallskip
+Leaf prediction is typically $\bar y_Z$ and node MSE $|Z|^{-1}\sum_{i\in Z}(y_i-\bar y_Z)^2$. Compare candidate splits using child losses weighted by sample counts.\par
+\medskip\trap{A pure child alone does not determine split quality. Weight every child by its share of the parent.}
+\clearpage\phantomsection\label{card:10}\pdfbookmark[2]{Averaging or correcting?}{cardindex10}\markboth{Averaging or correcting?}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:6]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Averaging or correcting?\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{Read the training arrows. Independent fits can be averaged in parallel. In a sequential correction, the next target or weight depends on the current ensemble.}
+\begin{resultbox}[title=Read the expression]\[F_t(x)=F_{t-1}(x)+\eta h_t(x)\]
+$F_t$ is the updated score, $h_t$ a fitted correction and $\eta$ its scale. In bagging, $B$ counts predictors and $\rho$ describes their shared errors.\end{resultbox}
+\visual{Who sees the previous fit?}{\node[cell] (s)at(0,2){Data};\node[cell](m)at(4,2.65){Fit A};\node[cell](n)at(4,1.38){Fit B};\node[cell](o)at(8,2){Average};
+\foreach \j in {m,n}{\draw[->,Term](s)--(\j);\draw[->,Term](\j)--(o);}
+\node[cell](x)at(0,0){Fit A};\node[cell,fill=Rule!10](y)at(4,0){Residuals};\node[cell](z)at(8,0){Fit B};\draw[->,Rule](x)--(y);\draw[->,Rule](y)--(z);}{In the top row, both learners see resamples. In the lower row, the first fit changes the learning problem for the second.}
+\par\medskip{\sffamily\bfseries\color{Work}AdaBoost (p.~\pageref{guide:42})\par}\smallskip
+For $y_i,f_t(x_i)\in\{-1,+1\}$ and normalized weights $w_i$, $\epsilon_t=\sum_iw_i\mathbf1[f_t(x_i)\ne y_i]$, $\alpha_t=\frac12\ln((1-\epsilon_t)/\epsilon_t)$, $w_i\leftarrow w_i e^{-\alpha_ty_if_t(x_i)}$ followed by normalization. Formula assumes $0<\epsilon_t<1/2$; perfect/weak learners require stopping, capping, or rejection rules.\par
+\par\medskip{\sffamily\bfseries\color{Work}Gradient boosting (p.~\pageref{guide:42})\par}\smallskip
+For $L_i=\frac12(y_i-F(x_i))^2$, the negative gradient with respect to $F(x_i)$ is residual $y_i-F(x_i)$. Without the $1/2$, it is $2(y_i-F(x_i))$. Add $F_t=F_{t-1}+\eta h_t$ with shrinkage $\eta$.\par
+\par\medskip{\sffamily\bfseries\color{Work}Bagging variance (p.~\pageref{guide:40})\par}\smallskip
+Under equal base-predictor variance $\sigma^2$ and pairwise error correlation $\rho$, $\operatorname{Var}(\bar f)=\sigma^2(\rho+(1-\rho)/B)$. This simplified relation explains why averaging helps most when learners are not perfectly correlated.\par
+\medskip\trap{For perfect prediction in AdaBoost, the logarithm is not a finite step. Stop or use an explicit limiting rule.}
+\clearpage\phantomsection\label{card:11}\pdfbookmark[2]{Gates and error signals}{cardindex11}\markboth{Gates and error signals}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:7]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Gates and error signals\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{Trace the active route before doing any multiplication. A gate can block a gradient even when the loss at the output is large.}
+\begin{resultbox}[title=Read the expression]\[\frac{\partial\ell}{\partial w_1}=(p-y)\,w_2\,\mathbf 1_{w_1x>0}\,x\]
+$x$ is one input, $w_1$ its hidden weight and $w_2$ the output weight. The hidden unit has no bias in this scalar example.\end{resultbox}
+\visual{Which side can pass the gradient?}{\draw[->](-4,0)--(4.5,0)node[right]{$z$};\draw[->](0,-.3)--(0,2.9)node[above]{$h$};
+\draw[Trap,very thick](-3.9,0)--(0,0);\draw[Work,very thick](0,0)--(2.6,2.6);
+\node[txt]at(-2,.7){Blocked};\node[txt]at(3.35,1.05){Active};\draw[dashed](2,0)--(2,2);}{A strictly negative pre-activation gives a flat output. The positive branch has slope one, but another factor can still be zero.}
+\par\medskip{\sffamily\bfseries\color{Work}Dense one-hidden-layer network (p.~\secno{s:relu}{44})\par}\smallskip
+$h=\sigma(W_1x+b_1)$, $y=W_2h+b_2$, with $W_1\in\R^{D\times d_i}$, $W_2\in\R^{d_o\times D}$. With biases in both layers, parameters $D(d_i+1)+d_o(D+1)$.\par
+\par\medskip{\sffamily\bfseries\color{Work}ReLU (p.~\secno{s:relu}{44})\par}\smallskip
+$\operatorname{ReLU}(z)=\max(0,z)$; derivative is $0$ for $z<0$ and $1$ for $z>0$ (choose a subgradient at zero). For fixed active set $S$, scalar-input slope is $\sum_{j\in S}\phi_j\theta_{j1}$.\par
+\par\medskip{\sffamily\bfseries\color{Work}Backpropagation (p.~\pageref{guide:46})\par}\smallskip
+For sigmoid+BCE, $\partial\ell/\partial z=p-y$. For $z=w_2h+b$, $\partial\ell/\partial w_2=(p-y)h$, $\partial\ell/\partial b=p-y$; for $h=\operatorname{ReLU}(w_1x)$, $\partial\ell/\partial w_1=(p-y)w_2x\mathbf1[w_1x>0]$. Sum shared-parameter paths; sum/average batch gradients according to loss reduction.\par
+\medskip\trap{At the kink the classical derivative is undefined. State the convention used when computing a backward pass.}
+\clearpage\phantomsection\label{card:12}\pdfbookmark[2]{Direction and scale}{cardindex12}\markboth{Direction and scale}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:8]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Direction and scale\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{An optimizer can remember which way recent gradients point and how large they are. Different memories explain different updates at the same point.}
+\begin{resultbox}[title=Read the expression]\[\Delta\theta_t=-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}\]
+$\hat m_t$ averages signed gradients and $\hat v_t$ averages their squares, both with bias correction. Operations are coordinate-wise. Here $t$ counts updates.\end{resultbox}
+\visual{Two histories feed one update}{\node[cell](g)at(0,0){Gradient};\node[cell](m)at(4.5,1){Signed mean};\node[cell,fill=Rule!12](v)at(4.5,-1){Mean square};\node[cell,fill=Work!12](u)at(9,0){Scaled step};
+\draw[->,Term](g)--(m);\draw[->,Rule](g)--(v);\draw[->,Term](m)--(u);\draw[->,Rule](v)--(u);}{The lower branch cannot decide direction because the sign disappears when a gradient is squared. The upper branch preserves it.}
+\par\medskip{\sffamily\bfseries\color{Work}SGD and momentum (p.~\pageref{guide:48})\par}\smallskip
+$\theta_{t+1}=\theta_t-\eta g_t$. One convention for momentum is $v_{t+1}=\mu v_t-\eta g_t$, $\theta_{t+1}=\theta_t+v_{t+1}$. Nesterov variants evaluate the gradient at a look-ahead point; state the convention used.\par
+\par\medskip{\sffamily\bfseries\color{Work}Adam / AdamW (p.~\pageref{guide:48})\par}\smallskip
+$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$, $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$; bias-correct $\hat m_t=m_t/(1-\beta_1^t)$, $\hat v_t=v_t/(1-\beta_2^t)$; update $\theta_{t+1}=\theta_t-\eta\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. AdamW additionally applies decoupled weight decay; it is not generally equivalent to an $L_2$ penalty under adaptive scaling.\par
+\medskip\trap{Momentum velocity and Adam's second moment are both often named $v$. Check the defining recurrence before interpreting the symbol.}
+\clearpage\phantomsection\label{card:13}\pdfbookmark[2]{Keeping signals in range}{cardindex13}\markboth{Keeping signals in range}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:8]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Keeping signals in range\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{Initialization sets a starting scale. Normalization uses statistics of activations. Dropout randomly suppresses parts of the representation during training.}
+\begin{resultbox}[title=Read the expression]\[\tilde x=\frac{m}{q}x,\qquad \mathbb E[\tilde x\mid x]=x\]
+$m$ is a Bernoulli mask with keep probability $q>0$. The expectation is over the mask, holding the activation fixed.\end{resultbox}
+\visual{Which entries share statistics?}{\foreach \u/\lab in {0/BatchNorm,6/LayerNorm}{
+\begin{scope}[shift={(\u,0)}]\ifnum\u=0\fill[Term!22](.8,0)rectangle(1.6,2.4);\else\fill[Rule!20](0,.8)rectangle(4,1.6);\fi
+\draw[step=.8,gray](0,0)grid(4,2.4);\node[txt]at(2,-.48){\lab};\end{scope}}}{For a dense batch with examples in rows, BatchNorm groups one column across examples. LayerNorm groups features of one row. Convolutional BatchNorm also pools spatial positions.}
+\par\medskip{\sffamily\bfseries\color{Work}Initialization (p.~\pageref{guide:49})\par}\smallskip
+Common dense-layer heuristics are $\operatorname{Var}(W_{ij})=2/(d_{in}+d_{out})$ (Glorot) and $2/d_{in}$ (He/ReLU). These rely on approximate independence and scale assumptions; they are not stability guarantees.\par
+\par\medskip{\sffamily\bfseries\color{Work}Normalization and dropout (pp.~\pageref{guide:51}--\pageref{guide:52})\par}\smallskip
+BatchNorm uses batch/spatial statistics and running estimates at evaluation; LayerNorm reduces over an example/token's features; RMSNorm scales by $\sqrt{d^{-1}\sum_jx_j^2+\epsilon}$. Inverted dropout uses $\tilde x=(m\odot x)/q$, $m_j\sim\operatorname{Bernoulli}(q)$, so $\E[\tilde x\mid x]=x$; at evaluation use the identity.\par
+\medskip\trap{Matching expected activations does not imply matching every nonlinear downstream prediction.}
+\clearpage\phantomsection\label{card:14}\pdfbookmark[2]{Shape and reach}{cardindex14}\markboth{Shape and reach}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:9]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Shape and reach\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{The output length counts positions. The receptive field asks how much of the original input could influence one of them.}
+\begin{resultbox}[title=Read the expression]\[K_{\rm eff}=1+D(K-1),\qquad N_{\rm out}=\left\lfloor\frac{N+2P-K_{\rm eff}}{S}\right\rfloor+1\]
+$N$ is input length, $K$ the tap count, $D$ dilation, $P$ symmetric padding per side and $S$ stride. Assume a valid placement exists.\end{resultbox}
+\visual{A wide span with only three taps}{\foreach \j in {0,...,6}{\node[draw=gray!60,minimum width=11mm,minimum height=8mm]at(1.45*\j,0){$x_\j$};}
+\foreach \i in {1,3,5}{\draw[->,Term,thick](1.45*\i,.41)--(4.35,2.12);}
+\node[cell]at(4.35,2.55){Output};\draw[<->,Work](1.45,-.65)--node[below]{Span}(7.25,-.65);}{The blue taps read every other position. The intervening positions lie inside the span but do not enter this particular output.}
+\par\medskip{\sffamily\bfseries\color{Work}Convolution shape and cost (pp.~\pageref{guide:54}--\pageref{guide:55})\par}\smallskip
+Effective kernel $K_{eff}=1+D(K-1)$; output length $N_{out}=\lfloor(N+2P-K_{eff})/S\rfloor+1$. A layer with $C_{in}$ input channels, $C_{out}$ filters, and kernel $K_h\times K_w$ has $C_{out}(C_{in}K_hK_w+1)$ parameters including bias. MACs per output map are $H_{out}W_{out}C_{in}K_hK_w$.\par
+\par\medskip{\sffamily\bfseries\color{Work}Receptive field (p.~\pageref{guide:56})\par}\smallskip
+With receptive span $r_0=1$, jump $j_0=1$, layer kernel $K_\ell$, dilation $D_\ell$, stride $S_\ell$: $K_{eff,\ell}=1+D_\ell(K_\ell-1)$, $r_\ell=r_{\ell-1}+(K_{eff,\ell}-1)j_{\ell-1}$, $j_\ell=j_{\ell-1}S_\ell$. Span does not imply every position is sampled under dilation.\par
+\medskip\trap{Do not use the effective width when counting learned weights. The gaps contain no additional parameters.}
+\clearpage\phantomsection\label{card:15}\pdfbookmark[2]{State and sequence likelihood}{cardindex15}\markboth{State and sequence likelihood}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:9]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}State and sequence likelihood\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{A recurrent state compresses a prefix. A language model uses that prefix to predict what comes next. Training and sampling differ in where the next input comes from.}
+\begin{resultbox}[title=Read the expression]\[-\log p(x_{1:T})=-\sum_{t=1}^T\log p(x_t\mid x_{<t})\]
+$x_{<t}$ is the visible prefix. $T$ counts targets. Divide by the number of unmasked targets for the mean token loss.\end{resultbox}
+\visual{Shift the target by one place}{\foreach \i/\a/\b in {0/BOS/c,1/c/a,2/a/t,3/t/EOS}{
+\node[cell]at(2.1*\i,2){\a};\node[cell,fill=Work!12]at(2.1*\i,0){\b};\draw[->](2.1*\i,1.55)--(2.1*\i,.45);}
+\node[left]at(-1,2){Read};\node[left]at(-1,0){Predict};}{The upper row contains the inputs for a recorded word. The lower row contains the targets. The final target teaches the model to stop.}
+\par\medskip{\sffamily\bfseries\color{Work}RNN and BPTT (p.~\pageref{guide:58})\par}\smallskip
+$h_t=\phi(W_hh_{t-1}+W_xx_t+b)$. With $\delta_{T+1}=0$, $g_t=\partial\ell_t/\partial h_t+W_h^\top\delta_{t+1}$, $\delta_t=g_t\odot\phi'(z_t)$, and $\nabla_{W_h}L=\sum_t\delta_th_{t-1}^\top$. Shared weights sum contributions across time.\par
+\par\medskip{\sffamily\bfseries\color{Work}Autoregressive likelihood (p.~\pageref{guide:59})\par}\smallskip
+$p(x_{1:T})=\prod_{t=1}^Tp(x_t\mid x_{<t})$ and NLL $=-\sum_t\log p(x_t\mid x_{<t})$. Teacher forcing uses the recorded prior token; generation feeds the sampled/selected token.\par
+\medskip\trap{Feeding the correct current target as an input at its own prediction step leaks the answer.}
+\clearpage\phantomsection\label{card:16}\pdfbookmark[2]{Retrieving a value}{cardindex16}\markboth{Retrieving a value}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:10]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Retrieving a value\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{A row of attention answers one query. Compare keys, exclude unavailable sources, normalize the remaining scores and only then combine the values.}
+\begin{resultbox}[title=Read the expression]\[o_i=\sum_{j\le i}a_{ij}v_j,\qquad \sum_{j\le i}a_{ij}=1\]
+$i$ selects the receiving position, $j$ the source. These are causal weights before dropout. $v_j$ is a vector, not a vocabulary probability.\end{resultbox}
+\visual{A triangle of visible positions}{\foreach \i in {1,...,4}{\node[left] at (.55,-.77*\i){$q_\i$};\node at (1.33*\i,0){$k_\i$};
+\foreach \j in {1,...,4}{\ifnum\j>\i\def\shade{gray!12}\def\entryval{--}\else\def\shade{Term!20}\def\entryval{$\cdot$}\fi
+\node[fill=\shade,minimum width=12mm,minimum height=7mm]at(1.33*\j,-.77*\i){\entryval};}}}{Queries run downward. Earlier keys remain available to later queries. The upper triangle is excluded, not assigned a logit of zero.}
+\par\medskip{\sffamily\bfseries\color{Work}Self-attention (p.~\pageref{guide:62})\par}\smallskip
+$Q=XW_Q$, $K=XW_K$, $V=XW_V$; $A=\operatorname{softmax}_{row}(QK^\top/\sqrt{d_k}+M)$, $O=AV$. For $N$ tokens, scores/weights are $N\times N$ and outputs $N\times d_v$; mask future positions before softmax in a causal decoder.\par
+\par\medskip{\sffamily\bfseries\color{Work}Multi-head, RoPE, cache (pp.~\pageref{guide:63}, \pageref{guide:65}--\pageref{guide:66})\par}\smallskip
+Concatenate $H$ head outputs of width $d_v$ then apply $W_O$. RoPE obeys $(R_iq)^\top(R_jk)=q^\top R_{j-i}k$. KV cache memory is approximately $2LTH_{KV}d_hb$ bytes for $L$ layers, sequence length $T$, KV heads $H_{KV}$, head size $d_h$, and $b$ bytes per scalar; caching avoids recomputing past states but not prefix comparisons.\par
+\medskip\trap{Per-head width scales the dot product. Sequence length controls how many keys compete in a row.}
+\clearpage\phantomsection\label{card:17}\pdfbookmark[2]{Adapting a frozen model}{cardindex17}\markboth{Adapting a frozen model}{}
+{\small\sffamily\bfseries\color{Work}FORMULA HANDBOOK\hfill\hyperref[handbook]{Index}\quad / \quad\hyperref[ready:11]{Chapter check}\par}
+{\LARGE\bfseries\color{Term}Adapting a frozen model\par}\smallskip{\color{Term!45}\hrule}\medskip
+\why{A small update can change a large matrix without learning every entry independently. The limiting dimension sits between the two learned maps.}
+\begin{resultbox}[title=Read the expression]\[\Delta W=BA,\qquad \operatorname{rank}(\Delta W)\leq r\]
+$A$ maps $d_{\rm in}$ features to $r$ coordinates; $B$ expands them to $d_{\rm out}$. The update and base matrix must have the same shape.\end{resultbox}
+\visual{One input, two contributions}{\node[cell](x)at(0,0){$x$};\node[cell](w)at(4,1){Frozen $W_0$};\node[cell,fill=Rule!13](a)at(2.5,-1){$A$};\node[cell,fill=Rule!13](b)at(5.5,-1){$B$};\node[cell](p)at(8,0){$+$};\draw[->,Term](x)--(w);\draw[->,Term](w)--(p);\draw[->,Rule](x)--(a);\draw[->,Rule](a)--node[above]{$r$}(b);\draw[->,Rule](b)--(p);\draw[->](p)--(9.4,0)node[right]{$y$};}{The frozen path keeps the original response. The smaller branch learns a correction. Their outputs are added, not concatenated.}
+\par\medskip{\sffamily\bfseries\color{Work}LoRA (p.~\pageref{guide:71})\par}\smallskip
+For $W_0\in\R^{d_{out}\times d_{in}}$, set $W=W_0+BA$ with $A\in\R^{r\times d_{in}}$, $B\in\R^{d_{out}\times r}$. Trainable parameters are $r(d_{in}+d_{out})$, excluding the frozen base matrix.\par
+\field{Compare the adaptation budget}{Training both factors uses fewer scalar parameters than a dense update when $r<d_{\rm in}d_{\rm out}/(d_{\rm in}+d_{\rm out})$. Count any additional trainable biases separately. Compare the adapted model with a frozen probe on the same held-out split.}
+\medskip\trap{The bound is on the rank of the update, not on the rank of the adapted matrix. A parameter saving requires a sufficiently small $r$.}
+\clearpage\endgroup
+

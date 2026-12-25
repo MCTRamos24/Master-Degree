@@ -1,0 +1,8 @@
+\node[tile=Term] (a) at (0,0.9) {Internal array};
+\node[tile=Term] (b) at (0,-0.9) {Copied array};
+\node[tile=Gold] (c) at (5,0) {Shared student};
+\node[tile=Trap] (d) at (9,0) {Mutable name};
+\draw[route] (a) -- (c);
+\draw[route] (b) -- (c);
+\draw[route] (c) -- (d);
+

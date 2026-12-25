@@ -1,0 +1,39 @@
+\lesson{ad}{Two ways through the same graph}{Automatic differentiation}
+\why{Differentiation can follow the effect of one input forward or trace the responsibility for one output backward. Both routes use the same local slopes.}
+Take $u=ab$ and $L=u+a$. The parameter $a$ reaches the output by two routes. The graph makes the easy-to-miss one visible.
+\visual{Read blue arrows forward and the dashed arc as the direct dependency}{
+\node[cell] (a) at (0,1){$a$};\node[cell] (b) at (0,-1){$b$};
+\node[cell] (u) at (4,0){$u=ab$};\node[cell,fill=Rule!10,text=Rule] (l) at (9,0){$L=u+a$};
+\draw[->,Term,thick] (a)--node[above]{$b$}(u);
+\draw[->,Term,thick] (b)--node[below]{$a$}(u);
+\draw[->,Term,thick] (u)--node[above]{$1$}(l);
+\draw[->,Risk,dashed,thick] (a) to[bend left=27] node[above]{direct path: $1$} (l);
+}{Each arrow is labeled with the derivative of its destination with respect to its source. Multiply along a path and add across paths.}
+\field{Forward mode: pick a direction}{To vary $a$ alone, seed $\dot a=1,\dot b=0$. Propagate $\dot u=b\dot a+a\dot b=b$ and $\dot L=\dot u+\dot a=b+1$. A different seed gives a different directional derivative.}
+\field{Reverse mode: pick an output}{Start with $\bar L=1$. The sum sends one unit to $u$ and another directly to $a$. The product contributes $b$ to $a$ and $a$ to $b$. Thus $\bar a=1+b$ and $\bar b=a$.}
+\begin{resultbox}[title=Which direction saves work?]
+With Jacobian $J\in\R^{m\times n}$, a forward sweep computes $Jv$; a reverse sweep computes $J^\top w$. For one loss and many parameters, one reverse sweep gives the full gradient. It usually needs saved or recomputed intermediate values.
+\end{resultbox}
+\trap{Assigning a fresh value to $\bar a$ instead of accumulating contributions erases one path.}
+\recall{What if $b=-1$?}{The two paths cancel. The output is zero for every $a$ at that fixed $b$, so the derivative with respect to $a$ must vanish.}
+
+\lesson{curvature}{Why a valley makes descent zigzag}{Optimization}
+\why{A step that is almost invisible along a broad valley may jump across its narrow side. The same learning rate must handle both directions.}
+\visual{Successive updates in an elongated quadratic valley}{
+\foreach \r in {1,2,3,4,5}{\draw[Term!40] (0,0) ellipse ({\r} and {.38*\r});}
+\fill[Work] (0,0) circle(2.5pt) node[below]{minimum};
+\draw[Trap,very thick,->] (-3,1.4)--(-2.31,-.84)--(-1.78,.504)--(-1.37,-.302)--(-1.05,.181)--(-.81,-.109)--(-.62,.065)--(-.48,-.039);
+\node[txt,Trap] at (-3,1.82){start};
+}{The steep coordinate changes sign repeatedly. The shallow coordinate keeps its sign and moves slowly toward the center.}
+For a positive definite quadratic with minimizer at the origin, write $f(w)=\tfrac12w^\top H w$. In the orthonormal eigenbasis of the symmetric Hessian $H$, each coordinate behaves like a separate one-dimensional problem.
+\begin{resultbox}[title=Stability is decided by the steepest direction]
+\[
+ u_{j,t+1}=(1-\eta\lambda_j)u_{j,t},
+ \qquad 0<\eta<2/\lambda_{\max}.
+\]
+The interval ensures convergence from every starting point. A negative multiplier alternates signs; a magnitude below one shrinks the error.
+\end{resultbox}
+\field{Read the loss curve carefully}{The loss depends on squared coordinates. It can decrease smoothly even while the parameter jumps from one side of the valley to the other. Plotting only loss hides this distinction.}
+\assume{This exact bound describes a fixed positive definite quadratic and constant step. A deep network need not have the same curvature everywhere.}
+\trap{At the upper endpoint the steepest component can alternate indefinitely. A very small update can also mean the step size is too small.}
+\recall{Why scale features?}{For least squares, very different feature scales can stretch loss contours. Scaling can improve conditioning, although strong collinearity can remain.}

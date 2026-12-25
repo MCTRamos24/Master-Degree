@@ -1,0 +1,90 @@
+\input{preamble}
+\input{style}
+\begin{document}
+\color{Ink}
+\frontmatter
+\input{study/front}
+\mainmatter
+\opening{1}{What makes software secure?}{If a portal shows you the right mark, what does that tell you about whose other marks you can see?}{A security argument connects something worth protecting to a rule and then to a decision the system actually enforces.}
+\input{chapters/1}
+\input{study/1}
+\opening{2}{What are we trusting?}{Two builds agree byte for byte. Can they both be wrong?}{The shaded compiler is a shared dependency. Agreement tests reproducibility, not the correctness of that dependency.}
+\input{chapters/2}
+\input{study/2}
+\opening{3}{Bounds, storage and lifetime}{Why might an array have room for every letter of a word but not for the word as a C string?}{The green cell is part of the representation. If capacity is $C$ bytes and the text takes $L$ bytes, a terminated string needs $L<C$.}
+\input{chapters/3}
+\input{study/3}
+\opening{4}{When text becomes a program}{A name is safely printed once. Why might writing the resulting line to a log still need care?}{The application chooses the template. The name enters only through the value slot. A downstream logger must keep the whole result in that role.}
+\input{chapters/4}
+\input{study/4}
+\opening{5}{Validation at trust boundaries}{Should a report title be treated the same way when it becomes a label, a query value and a file reference?}{One domain value can have several destinations. Each boundary needs a representation that preserves the intended role.}
+\input{chapters/5}
+\input{study/5}
+\opening{6}{How to read analysis results}{A warning can be accurate, frequent or useful. Which of those does a low false-positive rate establish?}{The horizontal and vertical groupings use different denominators. Precision conditions on an alarm; recall conditions on a real defect.}
+\input{chapters/6}
+\input{study/6}
+\opening{7}{Reasoning about all executions}{A proof tool says a result might be zero. Did a real execution produce zero?}{Each branch contributes a possibility. Joining into a coarse sign domain forgets the distinction between the two nonzero outcomes.}
+\input{chapters/7}
+\input{study/7}
+\opening{8}{Layers of memory protection}{Which defence prevents the wrong write, and which only notices that something has already gone wrong?}{Place each control on the time line. A check before an access, a guard before return and an execution policy have different jobs.}
+\input{chapters/8}
+\input{study/8}
+\opening{9}{SQL, structure and authority}{Which parts of a database request may vary without changing the question being asked?}{The grammar fixes the operation and columns. Binding fills the value slot; a separate authorization rule restricts the rows.}
+\input{chapters/9}
+\input{study/9}
+\opening{10}{Designing for failure}{What should a service do when the component that grants permission stops answering?}{Separate the ordinary path from the failure path. The default must not silently expand authority when evidence is unavailable.}
+\input{chapters/10}
+\input{study/10}
+\opening{11}{Time, identity and atomicity}{Two reservations each saw the final seat as free. Can every individual read be correct while the outcome is wrong?}{Both readers observe the same old state. Correctness requires a single decision-and-update operation, not just individually safe reads and writes.}
+\input{chapters/11}
+\input{study/11}
+\opening{12}{From a diagram to a threat model}{What changes when a line in a system diagram crosses from a browser into a service?}{The dotted line marks a change of trust. The server, not the browser, must make the authorization decision for the record.}
+\input{chapters/12}
+\input{study/12}
+\opening{13}{Security throughout development}{What evidence should exist before a release, and what can be learned only after it reaches users?}{Feedback from operation can change earlier requirements. A release decision needs evidence, an owner and a response plan.}
+\input{chapters/13}
+\input{study/13}
+\opening{14}{Process maturity and assurance}{A team follows its documented process perfectly. Is that enough to trust the result?}{The two axes are distinct. A team can perform a narrow activity consistently while neglecting the security practice that matters most.}
+\input{chapters/14}
+\input{study/14}
+\opening{15}{Building security into the design}{A code review finds no implementation errors. Could the design itself still give the wrong person permission?}{Different artifacts answer different questions. Architecture review challenges the rule; code review checks its implementation; tests exercise outcomes.}
+\input{chapters/15}
+\input{study/15}
+\opening{16}{What a smart contract can promise}{A document has an entry on a ledger. Does that mean its contents are true?}{The ledger can preserve the submitted commitment. A separate authority must justify the link between the record and a fact outside the system.}
+\input{chapters/16}
+\input{study/16}
+\opening{17}{Re-entrancy and consistent state}{What must already be true when an operation hands control to another contract?}{Follow the green path to the external call. The entitlement has already changed. The lower path makes the failure policy explicit.}
+\input{chapters/17}
+\input{study/17}
+\opening{18}{Solidity and the cost of state}{Two variables hold the same list. When will editing one silently change persistent state?}{A storage reference denotes an existing state object. An independent memory copy has a different identity and needs an explicit write-back to persist changes.}
+\input{chapters/18}
+\input{study/18}
+\opening{19}{What a language guarantees}{A program is well typed. Which failures have actually been ruled out?}{The language enforces one set of obligations. A business policy such as ownership needs its own representation and checks.}
+\input{chapters/19}
+\input{study/19}
+\opening{19b}{From typing rules to execution}{How can a local rule about addition support a claim about a whole execution?}{Each premise supplies a type. The conclusion follows from the addition rule, not from observing one numerical result.}
+\input{chapters/19b}
+\input{study/19b}
+\opening{20}{Following information, not just values}{How can a public flag reveal a secret even when the program assigns only constants?}{The chosen branch carries information about the guard. Both assignments execute under the guard's security label.}
+\input{chapters/20}
+\input{study/20}
+\opening{21}{Java interfaces and authority}{Why can a field be private and still be under the caller's control?}{A method is an authority boundary. Returning a reference to mutable state can let later writes avoid the method entirely.}
+\input{chapters/21}
+\input{study/21}
+\opening{22}{Aliasing, ownership and immutability}{When is a copy still connected to the original object?}{Two distinct containers can share a mutable element. A copy breaks only the arrows that it actually duplicates.}
+\input{chapters/22}
+\input{study/22}
+\opening{24}{What a passing test means}{A branch ran during testing. How do you know the test would have noticed a wrong answer?}{Coverage identifies what ran. The oracle compares an observation with what should have happened. Both are needed to interpret a passing test.}
+\input{chapters/24}
+\input{study/24}
+\opening{25}{Fuzz testing and its limits}{If exploration stops discovering new branches, has testing finished?}{The curve is illustrative. A flat portion means no additional observed branches during that interval, not a proof of completeness.}
+\input{chapters/25}
+\input{study/25}
+\opening{26}{Proving a program meets its contract}{A loop works for every example you tried. What argument covers an arbitrary number of iterations?}{The invariant is the fact carried around the loop. The exit argument uses that fact together with the negation of the guard.}
+\input{chapters/26}
+\input{study/26}
+\backmatter
+\input{study/guide}
+\input{study/key}
+\input{study/exam}
+\end{document}

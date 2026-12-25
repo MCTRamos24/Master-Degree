@@ -1,0 +1,61 @@
+\chapter*{Source Coverage, Traceability, and Editorial Notes}
+\addcontentsline{toc}{chapter}{Source Coverage, Traceability, and Editorial Notes}
+\markboth{Source Coverage, Traceability, and Editorial Notes}{Source Coverage, Traceability, and Editorial Notes}
+\label{app:coverage}
+
+\section*{Source corpus and locator convention}
+\addcontentsline{toc}{section}{Source corpus and locator convention}
+This edition was reconstructed from the lecture PDFs in the course folder. The source inventory records 26 PDF files and 984 physical pages. The supplied set covers SSA-1 through SSA-22, SSA-24, SSA-25, and SSA-26; SSA-19 consists of two PDFs. Physical PDF page numbers are authoritative in the coverage manifest. A printed slide number is retained separately when it could be read from extracted text.
+
+\begin{table}[htbp]
+\centering
+\caption{Source-page distribution by lecture. Counts refer to physical pages, including title and repeated slides.}
+\label{tab:source-pages}
+\begin{tabular}{lr lr}
+\toprule
+Lecture & Pages & Lecture & Pages\\
+\midrule
+SSA-1 & 63 & SSA-2 & 27\\
+SSA-3 & 55 & SSA-4 & 41\\
+SSA-5 & 31 & SSA-6 & 39\\
+SSA-7 & 105 & SSA-8 & 35\\
+SSA-9 & 14 & SSA-10 & 54\\
+SSA-11 & 25 & SSA-12 & 14\\
+SSA-13 & 28 & SSA-14 & 50\\
+SSA-15 & 44 & SSA-16 & 28\\
+SSA-17 & 11 & SSA-18 & 72\\
+SSA-19/1 & 42 & SSA-19/2 & 36\\
+SSA-20 & 36 & SSA-21 & 21\\
+SSA-22 & 22 & SSA-24 & 15\\
+SSA-25 & 30 & SSA-26 & 46\\
+\midrule
+\multicolumn{3}{r}{Total supplied physical pages} & 984\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Missing lecture source}
+\addcontentsline{toc}{section}{Missing lecture source}
+The requested sequence includes SSA-23, identified in the task materials as Sandboxing. No SSA-23 PDF or presentation was present in \texttt{Lectures/}. A filename search for SSA-23/Sandboxing across the local \texttt{Corsi Uni} tree found only unrelated Python-package files named \texttt{setuptools/sandbox.py}; no course source was found. This book therefore does not reconstruct or invent an SSA-23 lecture. The page-coverage manifest includes an explicit \texttt{MISSING\_SOURCE} record for SSA-23 with no physical page number. A source deck is required to add a content chapter responsibly.
+
+\section*{Coverage-status definitions}
+\addcontentsline{toc}{section}{Coverage-status definitions}
+The CSV \texttt{coverage/coverage\_manifest.csv} maps every supplied physical source page to a chapter and section. Its controlled statuses mean:
+\begin{description}
+\item[\texttt{COVERED}] Substantive content from the page is represented in the identified chapter. Progressive slides are covered at the most informative point in the sequence.
+\item[\texttt{CONSOLIDATED\_DUPLICATE}] The page repeats content already represented; its unique contribution, if any, is described in the row.
+\item[\texttt{ADMINISTRATIVE}] Title, instructor, course logistics, or other non-instructional page.
+\item[\texttt{DECORATIVE}] A blank, divider, or purely ornamental slide with no course content.
+\item[\texttt{UNREADABLE}] Source material could not be recovered with sufficient confidence; the row identifies the limitation.
+\item[\texttt{MISSING\_SOURCE}] A requested lecture source was not supplied (SSA-23); no physical page is asserted.
+\end{description}
+
+\section*{Editorial method and limits}
+\addcontentsline{toc}{section}{Editorial method and limits}
+Each chapter follows the lecture sequence and retains its central terminology, examples, code, diagrams, and formal reasoning while adding explanatory transitions and review material. Source-specific inconsistencies, historical claims, ambiguities, and version-sensitive examples are called out rather than silently modernized. Reconstructed diagrams are identified in captions and source pages are cited there. Code labelled as vulnerable remains an instructional example and is not presented as a recommended implementation.
+
+The page manifest is the traceability ledger, not a claim that every slide was reproduced verbatim. It distinguishes duplicate overlays from unique progressive material. Text extraction can miss content embedded in images; visual review flags and source-page metadata are retained to support future reinspection. The source inventory and per-chapter audits should be consulted alongside the original PDFs for exact slide layout and attribution.
+
+\section*{Reference and attribution}
+\addcontentsline{toc}{section}{Reference and attribution}
+Primary sources are the supplied course lecture PDFs by Daniele Friolo and the named contributors acknowledged in individual decks. External standards, papers, vulnerability advisories, and tools are cited or named in the chapter where the lecture invokes them. Historical links and numerical claims are preserved as lecture context, not endorsed as current guidance. The Sapienza wordmark is included on the cover as course identification; it does not imply institutional review or endorsement of this reconstruction.

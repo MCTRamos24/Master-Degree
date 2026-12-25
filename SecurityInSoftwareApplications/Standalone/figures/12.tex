@@ -1,0 +1,6 @@
+\node[tile=Term] (a) at (0,0) {Browser};
+\node[tile=Rule] (b) at (4.6,0) {Export service};
+\node[tile=Work] (c) at (9.2,0) {Record store};
+\draw[route] (a) -- (b);
+\draw[route] (b) -- (c);
+\draw[Gold,dashed,very thick] (2.1,-.8)--(2.1,1) node[above]{trust boundary};\node[tile=Term] (e) at (4.6,-1.45){Audit trail};\draw[route] (b)--(e);

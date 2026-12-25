@@ -1,0 +1,301 @@
+\chapter{Program Analysis and Abstract Interpretation}
+\label{chap:ssa07}
+
+SSA-7 develops a formal example of static program analysis using sign information. The deck is a progressive presentation: many physical PDF pages add a word, rule, state, or annotation to an earlier slide. The chapter consolidates those overlays but preserves the substantive definitions, equations, abstract domain, transfer table, control-flow graph, and fixed-point calculation.
+
+\section{What Program Analysis Does}
+Program analysis develops algorithms and tools that reason about other programs. Applications include bug finding (for example, detecting possible assertion failures), security (for example, whether private data can leak), verification against specifications, compiler optimization, and automatic parallelization. The property being checked determines which program facts matter.
+
+\subsection{Dynamic and Static Analysis}
+Dynamic analysis observes a program while it executes on selected inputs. It can provide precise facts about those executions, but it does not automatically cover inputs or paths that were not observed. Static analysis reasons about program code and aims to cover all possible executions under its model; this broader scope requires abstraction and may reduce precision.
+
+A typical static question is: given source program $P$ and a desired property $Q$, does $P$ satisfy $Q$ on every possible execution? In general, this question is undecidable. A practical analyzer must therefore choose among trade-offs: it may be unsound and miss defects, sound but incomplete and report false alarms, or fail to terminate on some programs. The lecture notes that many useful analyses prefer soundness for a specified class of properties, accepting some false positives.
+
+\section{Soundness Through Over-Approximation}
+Let $P$ denote the set of concrete states reachable by the program, and let $\widehat{P}$ be an over-approximation computed by an analyzer, so $P\subseteq\widehat{P}$. Let $B$ be the set of states that violate a safety property. If $\widehat{P}\cap B=\varnothing$, then no reachable concrete state is bad, because every reachable state is included in $\widehat{P}$. The analyzer can soundly report the property safe under its model.
+
+If $\widehat{P}\cap B\ne\varnothing$, that does not prove a real defect exists: a bad abstractly represented state may be in $\widehat{P}$ but not in the true reachable set $P$. This is a spurious counterexample or false alarm. A precise analysis tries to keep the over-approximation small while retaining soundness and scaling to real programs.
+
+\begin{definitionbox}{Sound safety analysis}
+For the property and model being analyzed, the computed abstract behavior contains every concrete behavior. Therefore, if the abstract result excludes all bad states, the concrete program also excludes them. A report that intersects the bad-state set may be real or may be caused by over-approximation.
+\end{definitionbox}
+
+Figure~\ref{fig:ssa07-overapprox} contrasts a safe result with a spurious alarm. The regions are schematic and do not encode measured data.
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\textwidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=RemarkGray,fill=SoftGray,ellipse,minimum width=4.2cm,minimum height=2.2cm] at (2.5,1.6) {};
+  \node[font=\scriptsize] at (2.5,2.4) {$\widehat{P}$};
+  \node[draw=DeepGreen,fill=DataGreen,ellipse,minimum width=2.3cm,minimum height=1.1cm] at (2.1,1.3) {};
+  \node[font=\scriptsize] at (2.1,1.3) {$P$};
+  \node[draw=SapienzaRed,fill=SoftRed,circle,inner sep=2pt] at (4.7,1.2) {};
+  \node[font=\scriptsize,anchor=west] at (4.85,1.2) {bad};
+\end{tikzpicture}\\[-0.2em]
+{\small (a) No bad abstract state: safe conclusion}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=RemarkGray,fill=SoftGray,ellipse,minimum width=4.2cm,minimum height=2.2cm] at (2.5,1.6) {};
+  \node[font=\scriptsize] at (2.5,2.4) {$\widehat{P}$};
+  \node[draw=DeepGreen,fill=DataGreen,ellipse,minimum width=1.8cm,minimum height=0.9cm] at (1.45,1.3) {};
+  \node[font=\scriptsize] at (1.45,1.3) {$P$};
+  \node[draw=SapienzaRed,fill=SoftRed,circle,inner sep=2pt] at (3.5,1.3) {};
+  \node[font=\scriptsize,anchor=west] at (3.65,1.3) {spurious bad state};
+\end{tikzpicture}\\[-0.2em]
+{\small (b) Abstract-only bad state: possible false alarm}
+\end{minipage}
+\caption{Sound over-approximation and spurious alarms in static analysis.}
+\label{fig:ssa07-overapprox}
+\end{figure}
+
+\section{Choosing an Abstract Domain}
+An abstraction retains only information relevant to a question. To prove that a divisor is never zero, the analysis may track only zero versus non-zero. To verify a data structure, it may track whether references form a list, tree, or graph. To check array bounds, it may track ranges of integer variables. There is no single abstraction best for every property.
+
+The SSA-7 example tracks the signs of integer variables. The abstract domain contains:
+\begin{align*}
+\mathrm{pos} &= \{x\in\mathbb{Z}\mid x>0\}, &
+\mathrm{zero} &= \{0\},\\
+\mathrm{neg} &= \{x\in\mathbb{Z}\mid x<0\}, &
+\mathrm{nonneg} &= \{x\in\mathbb{Z}\mid x\geq 0\},\\
+\bot &= \varnothing, &
+\top &= \mathbb{Z}.
+\end{align*}
+Here $\bot$ means unreachable/no concrete value is represented, while $\top$ means the analysis does not know the sign and therefore represents any integer. The source slide uses a greater-than glyph for the top element; this chapter writes it as the conventional $\top$.
+
+\section{Abstraction and Concretization}
+The \textbf{abstraction function} $\alpha$ maps a set of concrete values to the most precise available abstract value. For the sign domain:
+\[
+  \alpha(\{2,10,0\})=\mathrm{nonneg},\qquad
+  \alpha(\{3,99\})=\mathrm{pos},\qquad
+  \alpha(\{-3,2\})=\top.
+\]
+The \textbf{concretization function} $\gamma$ maps an abstract value back to the concrete values it may represent. For example, $\gamma(\mathrm{pos})=\{x\in\mathbb{Z}\mid x>0\}$ and $\gamma(\bot)=\varnothing$.
+
+The maps are not ordinary inverses because abstraction may lose detail. The source presents the Galois-insertion properties:
+\[
+  \alpha(\gamma(A))=A
+  \quad\text{for an abstract value }A,
+  \qquad
+  C\subseteq\gamma(\alpha(C))
+  \quad\text{for a concrete set }C.
+\]
+The first property says an abstract value is recovered when its concretization is re-abstracted. The second says abstraction never discards a concrete behavior: it may add possibilities, which is the source of conservative false alarms.
+
+\section{Lattices and Joins}
+Concretization defines a partial order on abstract values:
+\[
+  A_1\sqsubseteq A_2\quad\Longleftrightarrow\quad
+  \gamma(A_1)\subseteq\gamma(A_2).
+\]
+The relation means that $A_2$ represents at least as many concrete values as $A_1$. A lattice has a least upper bound (join) and a greatest lower bound (meet) for each pair of elements. The join, written $A_1\sqcup A_2$, is used at control-flow merges to combine facts from alternative paths.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=1.4cm] at (3.0,4.0) (top) {$\top$};
+  \node[clientnode,minimum width=1.8cm] at (1.8,2.9) (nn) {nonneg};
+  \node[clientnode,minimum width=1.4cm] at (4.2,2.9) (neg) {neg};
+  \node[datanode,minimum width=1.2cm] at (1.2,1.7) (pos) {pos};
+  \node[datanode,minimum width=1.2cm] at (2.4,1.7) (zero) {zero};
+  \node[storagenode,minimum width=1.2cm] at (3.0,0.5) (bottom) {$\bot$};
+  \draw[control] (top) -- (nn);
+  \draw[control] (top) -- (neg);
+  \draw[control] (nn) -- (pos);
+  \draw[control] (nn) -- (zero);
+  \draw[control] (pos) -- (bottom);
+  \draw[control] (zero) -- (bottom);
+  \draw[control] (neg) -- (bottom);
+\end{tikzpicture}
+\caption{Sign-domain partial order reconstructed from SSA-7, physical pages 51--54. Higher nodes represent larger sets of concrete integers; $\top$ is the join of incomparable signs, while $\bot$ represents the empty set.}
+\label{fig:ssa07-sign-lattice}
+\end{figure}
+
+Figure~\ref{fig:ssa07-sign-lattice} illustrates $\mathrm{pos}\sqcup\mathrm{zero}=\mathrm{nonneg}$ and $\mathrm{neg}\sqcup\mathrm{nonneg}=\top$. The meet of disjoint signs is $\bot$. Join is particularly important at a branch where different paths assign different values.
+
+\section{Abstract Semantics and Sound Transfer Functions}
+An abstract domain alone does not analyze a program. Each statement needs an \textbf{abstract transformer} that approximates its effect on the abstract state. If $F$ is the concrete transfer function and $F^{\#}$ its abstract counterpart, a sound transformer must satisfy:
+\[
+  F(\gamma(A))\subseteq\gamma(F^{\#}(A)).
+\]
+In words, every concrete result produced from a state represented by $A$ must also be represented by the abstract result. This proof obligation is central: an imprecise transformer may create false alarms, while an unsound transformer can incorrectly declare a program safe.
+
+For the sign analysis, the lecture gives an abstract addition table for the assignment $x=y+z$:
+\begin{table}[htbp]
+\centering
+\small
+\caption{Abstract sign addition table shown in SSA-7. Rows and columns are operand abstractions; cells are sound result abstractions.}
+\label{tab:ssa07-sign-addition}
+\begin{tabular}{c|cccccc}
+\toprule
+\rowcolor{TableTint}
+$+$ & $\mathrm{pos}$ & $\mathrm{neg}$ & $\mathrm{zero}$ & $\mathrm{nonneg}$ & $\top$ & $\bot$ \\
+\midrule
+$\mathrm{pos}$ & $\mathrm{pos}$ & $\top$ & $\mathrm{pos}$ & $\mathrm{pos}$ & $\top$ & $\bot$ \\
+$\mathrm{neg}$ & $\top$ & $\mathrm{neg}$ & $\mathrm{neg}$ & $\top$ & $\top$ & $\bot$ \\
+$\mathrm{zero}$ & $\mathrm{pos}$ & $\mathrm{neg}$ & $\mathrm{zero}$ & $\mathrm{nonneg}$ & $\top$ & $\bot$ \\
+$\mathrm{nonneg}$ & $\mathrm{pos}$ & $\top$ & $\mathrm{nonneg}$ & $\mathrm{nonneg}$ & $\top$ & $\bot$ \\
+$\top$ & $\top$ & $\top$ & $\top$ & $\top$ & $\top$ & $\bot$ \\
+$\bot$ & $\bot$ & $\bot$ & $\bot$ & $\bot$ & $\bot$ & $\bot$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, adding a positive value to a nonnegative value yields a positive result, while adding a negative value to a nonnegative value may produce any sign and is abstracted to $\top$. The table is conservative: it describes all concrete sums possible for the abstract operands, not one sample execution. Table~\ref{tab:ssa07-sign-addition} reproduces the source's sign transformer; the slide itself states that soundness requires proving the abstract semantics faithfully models the concrete semantics.
+
+\section{Control-Flow Graphs and Fixed-Point Computation}
+Loops create cyclic dependencies among program states: the facts at a loop head depend on the first entry and on values propagated around the back edge. A static analyzer represents the program as a control-flow graph, assigns abstract states to program points, and repeatedly applies abstract transformers until no state changes.
+
+The least-fixed-point procedure in SSA-7 is:
+\begin{enumerate}
+  \item Initialize abstract states at program points to $\bot$ (unreachable).
+  \item Apply the abstract semantics to the entry block and propagate results.
+  \item At each basic block, join incoming abstract states from all predecessors.
+  \item Execute the block's statements with the abstract transfer functions.
+  \item Repeat until no abstract state changes.
+\end{enumerate}
+
+For a data-flow graph with nodes $N$, each node has an abstract input state $IN[n]$ and output state $OUT[n]$. A worklist implementation can be written schematically as:
+\begin{lstlisting}[language=Python,style=sparkcode]
+for n in nodes:
+    IN[n] = bottom
+    OUT[n] = bottom
+IN[entry] = abstract(initial_state)
+worklist = [entry]
+
+while worklist:
+    n = worklist.pop()
+    if n == entry:
+        new_in = abstract(initial_state)
+    else:
+        new_in = join(OUT[p] for p in predecessors[n])
+    new_out = transfer[n](new_in)
+    if new_in != IN[n] or new_out != OUT[n]:
+        IN[n], OUT[n] = new_in, new_out
+        worklist.extend(successors[n])
+\end{lstlisting}
+
+This is pedagogical pseudocode, not a complete implementation: the entry node's initialization, empty predecessor sets, equality tests, graph representation, and scheduling policy need explicit handling. The invariant is that each update monotonically improves the approximation in the lattice order. A stable solution satisfies the transfer/join equations at every node; the analyzer has reached a fixed point.
+
+\subsection{Worked Sign-Analysis Example}
+The lecture asks whether $x$ is always nonnegative inside a loop:
+\begin{lstlisting}[language=C,style=sparkcode]
+x = 0;
+y = 0;
+while (y <= n) {
+    if (z == 0) {
+        x = x + 1;
+    } else {
+        x = x + y;
+    }
+    y = y + 1;
+}
+\end{lstlisting}
+
+Figure~\ref{fig:ssa07-example-cfg} reconstructs the source's control-flow graph. The graph's entry annotation shows $y=1$, while the adjacent source-code slide initializes $y=0$; this mismatch is treated as a source ambiguity below.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \node[metadata,minimum width=2.8cm,minimum height=0.7cm] at (4.3,5.2) (entry) {Entry: $x=0,\ y=1$};
+  \node[clientnode,minimum width=2.2cm,minimum height=0.7cm] at (4.3,4.1) (head) {Loop head};
+  \node[masternode,minimum width=2.5cm,minimum height=0.7cm] at (4.3,3.0) (loopcond) {$y\leq n$?};
+  \node[storagenode,minimum width=2.0cm,minimum height=0.7cm] at (1.2,3.0) (exit) {Exit};
+  \node[clientnode,minimum width=2.2cm,minimum height=0.7cm] at (7.4,3.0) (branch) {$z=0$?};
+  \node[datanode,minimum width=2.0cm,minimum height=0.7cm] at (6.0,1.8) (then) {$x=x+1$};
+  \node[datanode,minimum width=2.0cm,minimum height=0.7cm] at (8.8,1.8) (else) {$x=x+y$};
+  \node[metadata,minimum width=2.4cm,minimum height=0.7cm] at (7.4,0.6) (update) {$y=y+1$};
+  \draw[dataflow] (entry) -- (head);
+  \draw[dataflow] (head) -- (loopcond);
+  \draw[control] (loopcond.west) -- node[above,font=\scriptsize]{false} (exit.east);
+  \draw[dataflow] (loopcond.east) -- node[above,font=\scriptsize]{true} (branch.west);
+  \draw[control] (branch.south west) -- node[left,font=\scriptsize]{true} (then.north);
+  \draw[control] (branch.south east) -- node[right,font=\scriptsize]{false} (else.north);
+  \draw[dataflow] (then) -- (update);
+  \draw[dataflow] (else) -- (update);
+  \draw[controlbi] (update.east) .. controls +(1.6,0.0) and +(1.6,0.0) .. (head.east);
+\end{tikzpicture}
+\caption{Control-flow graph for the sign-analysis example, reconstructed from SSA-7, physical pages 71--78. The entry value follows the CFG slide; the source-code slide uses $y=0$.}
+\label{fig:ssa07-example-cfg}
+\end{figure}
+
+At the branch, the analyzer considers both outcomes unless its abstraction has enough information to eliminate one. With $x=\mathrm{zero}$ and $y=\mathrm{zero}$, the first branch makes $x$ positive; the second keeps it zero. Joining the paths gives $x=\mathrm{nonneg}$. Updating $y$ yields a positive value for the next iteration. At the loop head, joining the initial state with the back-edge state gives a nonnegative abstraction for $x$ and, for the code as printed, a nonnegative abstraction for $y$.
+
+The source's CFG and fixed-point diagram instead initialize $y=1$, while its adjacent code listing says $y=0$. This source inconsistency is preserved explicitly. With the CFG's $y=1$, the fixed-point states shown in the slides use $y=\mathrm{pos}$; with the code's $y=0$, the loop-head abstraction for $y$ becomes $\mathrm{nonneg}$. In both cases the key property remains: $x$ starts at zero and is updated only by adding one or a nonnegative $y$, so the sign abstraction proves $x$ is nonnegative. The exact final abstract state differs because the two source initializations differ.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Essential sign states in the SSA-7 fixed-point example (using the CFG's displayed $y=1$ initialization).}
+\label{tab:ssa07-fixed-point-states}
+\begin{tabularx}{0.9\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.1cm} c c Y}
+\toprule
+\rowcolor{TableTint}
+Program point / pass & $x$ & $y$ & Reason \\
+\midrule
+Entry after initialization & $\mathrm{zero}$ & $\mathrm{pos}$ & Initial assignment in the source CFG \\
+Loop head, first visit & $\mathrm{zero}$ & $\mathrm{pos}$ & Back edge is initially $\bot$ \\
+Loop body branches & $\mathrm{pos}$ & $\mathrm{pos}$ & Both branches add a positive value in the displayed CFG case \\
+Loop head after back-edge join & $\mathrm{nonneg}$ & $\mathrm{pos}$ & Join initial state with the loop result \\
+Loop head after next pass & $\mathrm{nonneg}$ & $\mathrm{pos}$ & Abstract state stabilizes; least fixed point reached \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The table compresses the many progressive overlay slides into the state transitions that matter. The abstract value $\mathrm{nonneg}$ is enough to prove the property, even though it does not tell how many times the loop executes or the exact value of $x$.
+
+The state propagation for the CFG's $y=1$ version can be expanded as follows:
+\begin{table}[htbp]
+\centering
+\small
+\caption{Detailed abstract-state progression for the source CFG's $y=1$ initialization.}
+\label{tab:ssa07-fixed-point-iterations}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.4cm} c c Y}
+\toprule
+\rowcolor{TableTint}
+Step & $x$ & $y$ & Explanation \\
+\midrule
+Entry & $\mathrm{zero}$ & $\mathrm{pos}$ & Apply the source CFG's initial assignments. \\
+Loop head, pass 1 & $\mathrm{zero}$ & $\mathrm{pos}$ & The back edge is still $\bot$; join with entry. \\
+Then branch & $\mathrm{pos}$ & $\mathrm{pos}$ & $x:=x+1$ and $y$ remains positive. \\
+Else branch & $\mathrm{pos}$ & $\mathrm{pos}$ & $x:=x+y$ with two positive operands. \\
+Back edge & $\mathrm{pos}$ & $\mathrm{pos}$ & The branches join and $y:=y+1$. \\
+Loop head, pass 2 & $\mathrm{nonneg}$ & $\mathrm{pos}$ & Join initial $(0,1)$ with back-edge $(\mathrm{pos},\mathrm{pos})$. \\
+Next back edge & $\mathrm{pos}$ & $\mathrm{pos}$ & Both branches again yield positive $x$; state repeats. \\
+Loop head, pass 3 & $\mathrm{nonneg}$ & $\mathrm{pos}$ & Join is unchanged, so the least fixed point is stable. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+At the exit edge, the loop-head abstraction for $x$ is $\mathrm{nonneg}$, so the chosen sign abstraction proves the safety property. It does not prove a precise final value. With the code slide's $y=0$, the first else-branch sum may be zero and the loop-head sign for $y$ becomes $\mathrm{nonneg}$; the sign of $x$ remains $\mathrm{nonneg}$.
+
+\section{Termination, Widening, and Precision}
+The lecture asks whether fixed-point iteration always terminates and states that complete lattices provide the needed joins; it then introduces widening when interesting domains lack completeness. A mathematical clarification is important: completeness ensures that arbitrary joins exist, and monotone transfer functions support existence of a least fixed point under standard conditions, but an unrestricted ascending-chain iteration can still take infinitely many steps in an infinite-height domain. Finite-height domains guarantee stabilization after finitely many strict increases; for infinite-height domains, widening or another convergence technique is commonly used. The sign domain in the worked example is finite, so its iteration stabilizes.
+
+Precision can also vary by analysis design. A \textbf{flow-insensitive} analysis computes facts without distinguishing all program points; a \textbf{flow-sensitive} analysis tracks facts at different points. A \textbf{path-insensitive} analysis merges branch states; a \textbf{path-sensitive} analysis preserves distinct path conditions. Analyses can propagate information forward from inputs or backward from a desired property. Greater precision may reduce false alarms but usually costs more time, memory, or implementation complexity.
+
+\section{Chapter Summary}
+Static analysis approximates behavior that is generally undecidable to compute exactly. Abstract interpretation makes sound approximation systematic: define an abstract domain, abstraction and concretization maps, a partial order/lattice, and sound abstract transformers; then compute a fixed point over the control-flow graph. Over-approximation prevents missed bad states but may create false alarms. The SSA-7 sign analysis demonstrates how a small finite domain can prove a useful invariant, while progressive slides also show why joins, loops, source-code precision, and convergence assumptions matter.
+
+\section{Quick Review and Active Recall}
+\begin{enumerate}[label=\textbf{L1.\arabic*}]
+  \item What is an abstract domain, and what do $\top$ and $\bot$ represent?
+  \item Define the abstraction function $\alpha$ and concretization function $\gamma$.
+  \item What is a join and where is it used in a control-flow graph?
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L2.\arabic*},start=1]
+  \item Explain why a sound over-approximation can report a false alarm.
+  \item Distinguish flow sensitivity from path sensitivity.
+  \item What does the sign domain retain and what information does it discard?
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L3.\arabic*},start=1]
+  \item Use the sign-addition table to compute $\mathrm{nonneg}\sqcup\mathrm{pos}$ and $\mathrm{nonneg}+\mathrm{neg}$.
+  \item For the loop example, explain how joining the two branch results establishes $x=\mathrm{nonneg}$.
+  \item Why does complete-lattice structure not necessarily imply finite iteration for every infinite-height domain?
+\end{enumerate}
+\begin{enumerate}[label=\textbf{L4.\arabic*},start=1]
+  \item The source code and CFG disagree about the initial value of $y$. Explain how to report this source ambiguity without hiding it, and why the target property about $x$ still holds in both cases.
+  \item Under what condition can a sound analysis conclude that a program is safe with respect to a set of bad states?
+\end{enumerate}
+
+\section{Source and Editorial Notes}
+Primary source: SSA-7, physical pages 1--105. The deck adapts Isıl Dillig's 2014 “A Gentle Introduction to Program Analysis.” Progressive overlays are consolidated: the repeated motivation, abstraction-domain, lattice, and fixed-point slides are represented by their cumulative definitions and state changes. Formal notation $\alpha$, $\gamma$, $\sqsubseteq$, join, transfer functions, and fixed points is preserved. The slide's termination claim is distinguished from the mathematical clarification about infinite-height domains; the $y=0$ versus $y=1$ discrepancy in the example is explicitly documented. The final slides' flow/path sensitivity and forward/backward analysis distinctions are included.

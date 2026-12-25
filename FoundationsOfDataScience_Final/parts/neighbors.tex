@@ -1,0 +1,28 @@
+\lesson{elbow}{How many neighbors should vote?}{Trees lecture, slides 9--10}
+\why{Suppose the house next door sold at an unusually low price. One neighbor would make that sale decisive. A whole city would dilute it, but might also erase the difference between neighborhoods. Where should we stop widening the search?}
+
+\visual{Find the bend, then check the minimum}{
+\begin{scope}[x=.9cm,y=1cm]
+\fill[Work!8](4.45,0)rectangle(7.55,3.8);
+\draw[MidGray,->](0,0)--(12.1,0)node[right]{$k$};
+\draw[MidGray,->](0,0)--(0,4.05)node[above right,txt]{Validation error};
+\foreach \x/\y in {1/3.45,3/1.94,5/1.05,7/.89,9/1.09,11/1.84}{
+\draw[MidGray!60](\x,.08)--(\x,-.08)node[below,text=MidGray]{$\x$};
+\fill[Term](\x,\y)circle(2.2pt);}
+\draw[Term,very thick](1,3.45)--(3,1.94)--(5,1.05)--(7,.89)--(9,1.09)--(11,1.84);
+\draw[Work,->,thick](5,2.52)node[above,txt]{Elbow}--(5,1.21);
+\draw[Rule,->,thick](8.15,2.02)node[above,txt]{Minimum}--(7.08,1.02);
+\end{scope}
+}{Illustrative validation curve, not a measured lecture result. Lower is better. Most of the improvement has happened by $k=5$, although the lowest plotted error occurs at $k=7$.}
+
+\field{The elbow is a visual judgment}{Fit the same prediction rule at several neighborhood sizes and plot its performance on held-out data. The \concept{elbow} is where further increases bring little improvement. The lecture suggests searching from $1$ to about $\sqrt n$ for $n$ training examples. This is a starting range, not a theorem about the best $k$. Some curves have no clear bend.}
+
+\begin{resultbox}[title=When the question asks for the best average score]
+Use the same $F$ validation folds for each candidate $k$. Let $E_f(k)$ be the error on fold $f$ after fitting on the other folds. For equal-sized folds, choose
+\[
+  k^\star\in\arg\min_{k\in\mathcal K}\ \frac{1}{F}\sum_{f=1}^{F} E_f(k).
+\]
+Here $\mathcal K$ is the set of candidate neighbor counts. If the score is accuracy rather than error, maximize the mean instead.
+\end{resultbox}
+\trap{Fit the scaler inside each training fold. Even an unlabeled validation point can affect distances if you use it to estimate feature scales. Keep the final test set out of the search.}
+\recall{Does the figure prove that seven wins cross-validation?}{No. Seven wins on the displayed split. To claim it wins across folds, compare the fold averages. The number of neighbors and the number of folds are separate choices.}

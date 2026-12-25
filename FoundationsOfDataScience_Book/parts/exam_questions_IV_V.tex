@@ -1,0 +1,188 @@
+% Original practice questions for Parts IV--V. Not actual examination questions.
+\subsection*{Part IV --- PCA and Dimensionality Reduction}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partiv:q1}  Before computing a covariance matrix for PCA, features are usually:
+\begin{enumerate}[label=(\Alph*)]\item Sorted by their class labels.
+\item Divided by the number of principal components.
+\item Centered by subtracting their training-sample means.
+\item Replaced by predicted labels.
+\end{enumerate}
+\item\label{question:partiv:q2}  For centered row-wise data $X\in\R^{n\times d}$, the $1/n$ empirical covariance is:
+\begin{enumerate}[label=(\Alph*)]\item $XX^\top/d$ as a $d\times d$ matrix.
+\item $X^\top X$ with no normalization under every convention.
+\item $X^\top X/n$.
+\item $X+X^\top$.
+\end{enumerate}
+\item\label{question:partiv:q3}  The first principal direction maximizes:
+\begin{enumerate}[label=(\Alph*)]\item The smallest eigenvalue of covariance.
+\item Squared reconstruction error over all unit directions.
+\item The number of training labels.
+\item Projected empirical variance over unit directions.
+\end{enumerate}
+\item\label{question:partiv:q4}  For symmetric covariance $\Sigma$, eigenvectors associated with distinct eigenvalues are:
+\begin{enumerate}[label=(\Alph*)]\item Necessarily identical.
+\item Orthogonal.
+\item Non-real.
+\item Unrelated to variance directions.
+\end{enumerate}
+\item\label{question:partiv:q5}  If two covariance eigenvalues are equal, then:
+\begin{enumerate}[label=(\Alph*)]\item PCA has no optimal subspace.
+\item Any orthonormal basis of their shared eigenspace is equally valid.
+\item The covariance matrix cannot be symmetric, so its eigenvectors need not be orthogonal.
+\item Both eigenvectors must be zero.
+\end{enumerate}
+\item\label{question:partiv:q6}  Retaining top $K$ orthonormal components reconstructs a centered point as:
+\begin{enumerate}[label=(\Alph*)]\item $C_K^\top C_Kx$ with arbitrary dimensions.
+\item $C_K+x$.
+\item $C_KC_K^\top x$.
+\item $x-C_KC_K^\top x$ only.
+\end{enumerate}
+\item\label{question:partiv:q7}  The residual of an orthogonal PCA projection is:
+\begin{enumerate}[label=(\Alph*)]\item Always parallel to the first component.
+\item Independent of the input point.
+\item Orthogonal to the retained principal subspace.
+\item Equal to the retained score vector.
+\end{enumerate}
+\item\label{question:partiv:q8}  Explained-variance ratio for the top $K$ components is:
+\begin{enumerate}[label=(\Alph*)]\item The squared norm of the mean vector.
+\item The number of retained dimensions divided by sample size.
+\item $\lambda_K/\lambda_1$ for every $K$.
+\item $\sum_{j=1}^K\lambda_j/\sum_{j=1}^d\lambda_j$, when total variance is positive.
+\end{enumerate}
+\item\label{question:partiv:q9}  The sign of an eigenvector can be reversed because:
+\begin{enumerate}[label=(\Alph*)]\item The covariance matrix changes sign whenever a coordinate axis is reversed.
+\item $v$ and $-v$ span the same line and give the same variance.
+\item Scores must always be nonnegative.
+\item Eigenvectors are probabilities.
+\end{enumerate}
+\item\label{question:partiv:q10}  PCA is unsupervised because it:
+\begin{enumerate}[label=(\Alph*)]\item Optimizes the accuracy of a downstream classifier directly.
+\item Uses input variation without requiring target labels.
+\item Cannot be applied to a dataset.
+\item Requires one label per principal component.
+\end{enumerate}
+\item\label{question:partiv:q11}  For a centered matrix with thin SVD $X=USV^\top$, the principal directions are:
+\begin{enumerate}[label=(\Alph*)]\item Columns of $V$.
+\item Diagonal entries of $S$ treated as vectors.
+\item Rows of $X$ sorted by norm.
+\item Columns of $U$ in feature coordinates.
+\end{enumerate}
+\item\label{question:partiv:q12}  Under covariance $X^\top X/n$, the variance associated with singular value $s_j$ is:
+\begin{enumerate}[label=(\Alph*)]\item $s_j^2/n$.
+\item $s_j/\sqrt{n}$.
+\item $s_j/n^2$.
+\item $n/s_j^2$.
+\end{enumerate}
+\item\label{question:partiv:q13}  The linear autoencoder view of PCA uses:
+\begin{enumerate}[label=(\Alph*)]\item A linear encoder and decoder forming an orthogonal projection.
+\item A categorical likelihood over class labels with no reconstruction term.
+\item A recurrent state with a causal mask over the feature order.
+\item A tree split at each feature.
+\end{enumerate}
+\item\label{question:partiv:q14}  A covariance matrix is $\begin{pmatrix}5&3\\3&5\end{pmatrix}$. What fraction of the total variance does the first principal component explain?
+\begin{enumerate}[label=(\Alph*)]\item 0.80
+\item 0.50
+\item 0.625
+\item 0.20
+\end{enumerate}
+\item\label{question:partiv:q15}  Directly computing an SVD of centered $X$ can be numerically preferable to eigendecomposing $X^\top X$ because:
+\begin{enumerate}[label=(\Alph*)]\item SVD requires labels but covariance does not.
+\item The covariance matrix is always singular.
+\item SVD removes the need to center data.
+\item Forming $X^\top X$ squares the spectral condition number.
+\end{enumerate}
+\end{enumerate}
+
+\subsection*{Part V --- Linear Models, Generalization, and Evaluation}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item\label{question:partv:q1}  Ordinary least squares minimizes:
+\begin{enumerate}[label=(\Alph*)]\item The determinant of the design matrix.
+\item The maximum predicted value.
+\item The number of training points whose residual is not zero.
+\item The sum (or mean) of the squared residuals.
+\end{enumerate}
+\item\label{question:partv:q2}  The normal equations for least squares are:
+\begin{enumerate}[label=(\Alph*)]\item $X\beta=0$ regardless of targets.
+\item $XX^\top\beta=y$ for every shape.
+\item $\beta=Xy$ without compatible dimensions.
+\item $X^\top X\beta=X^\top y$.
+\end{enumerate}
+\item\label{question:partv:q3}  A unique least-squares coefficient vector is guaranteed when:
+\begin{enumerate}[label=(\Alph*)]\item The loss is non-convex.
+\item The design matrix has full column rank.
+\item There are more features than observations in every case.
+\item The residuals are all zero.
+\end{enumerate}
+\item\label{question:partv:q4}  In logistic regression, the sigmoid maps a real-valued logit to:
+\begin{enumerate}[label=(\Alph*)]\item A real number on the same scale as the logit, with no probability interpretation.
+\item A vector whose entries sum to one for any number of classes.
+\item A class label without a threshold.
+\item A value strictly between zero and one, interpreted as a Bernoulli probability.
+\end{enumerate}
+\item\label{question:partv:q5}  A binary classifier has $TP=40$, $FP=10$, and $FN=40$. Its precision, recall, and $F_1$ score are:
+\begin{enumerate}[label=(\Alph*)]\item Precision $0.50$, recall $0.80$, $F_1\approx0.62$
+\item Precision $0.80$, recall $0.50$, $F_1=0.65$
+\item Precision $0.80$, recall $0.50$, $F_1\approx0.62$
+\item Precision $0.80$, recall $0.80$, $F_1=0.80$
+\end{enumerate}
+\item\label{question:partv:q6}  For softmax probabilities $p$ and one-hot target $y$, cross-entropy's score gradient is:
+\begin{enumerate}[label=(\Alph*)]\item $p-y$.
+\item $y-p$ for the standard negative log-likelihood.
+\item $p\odot y$ only.
+\item The all-ones vector for every class.
+\end{enumerate}
+\item\label{question:partv:q7}  Ridge regularization adds a penalty proportional to:
+\begin{enumerate}[label=(\Alph*)]\item The absolute sum of the coefficients.
+\item The number of training examples.
+\item The validation accuracy.
+\item The squared $L_2$ norm of the coefficients.
+\end{enumerate}
+\item\label{question:partv:q8}  Lasso differs from ridge in that its $L_1$ penalty can:
+\begin{enumerate}[label=(\Alph*)]\item Eliminate the need to select a penalty strength.
+\item Set some fitted coefficients exactly to zero.
+\item Guarantee a unique solution for every design matrix.
+\item Make the objective differentiable at zero.
+\end{enumerate}
+\item\label{question:partv:q9}  Under a standard squared-error decomposition, expected prediction error contains:
+\begin{enumerate}[label=(\Alph*)]\item Covariance eigenvalues alone.
+\item Only training error and model size.
+\item Squared bias, variance, and irreducible noise under the stated assumptions.
+\item Precision, recall, and specificity.
+\end{enumerate}
+\item\label{question:partv:q10}  Cross-validation is primarily used to:
+\begin{enumerate}[label=(\Alph*)]\item Compute the exact population risk of the final model without any sampling assumptions.
+\item Guarantee i.i.d. samples.
+\item Estimate a selection criterion across data splits for model/hyperparameter choice.
+\item Replace a final untouched test set after repeated tuning.
+\end{enumerate}
+\item\label{question:partv:q11}  Selecting a threshold after inspecting final test labels causes:
+\begin{enumerate}[label=(\Alph*)]\item Test-set leakage and optimistic reported performance.
+\item Calibration by definition.
+\item A valid independent test estimate, since the model weights were not changed.
+\item A change in the model's training distribution only.
+\end{enumerate}
+\item\label{question:partv:q12}  With class imbalance, accuracy can be misleading because:
+\begin{enumerate}[label=(\Alph*)]\item Accuracy is always undefined for binary data.
+\item Predicting the majority class can score highly while missing nearly every positive.
+\item Accuracy excludes all true negatives.
+\item Precision must equal recall.
+\end{enumerate}
+\item\label{question:partv:q13}  ROC AUC primarily summarizes:
+\begin{enumerate}[label=(\Alph*)]\item The selected threshold's confusion matrix only.
+\item Ranking across thresholds, not probability calibration or one operating threshold.
+\item Calibration at every probability value.
+\item The fraction of predictions exactly equal to labels.
+\end{enumerate}
+\item\label{question:partv:q14}  A calibrated binary predictor ideally satisfies:
+\begin{enumerate}[label=(\Alph*)]\item Among cases given probability $p$, about a fraction $p$ are positive.
+\item Every predicted probability is either zero or one, matching the observed label exactly.
+\item Accuracy equals the training prevalence on every subgroup.
+\item AUC equals one.
+\end{enumerate}
+\item\label{question:partv:q15}  Standardizing features before a split can leak information; the safe procedure is:
+\begin{enumerate}[label=(\Alph*)]\item Use the full dataset's test mean only.
+\item Normalize each feature by its target correlation.
+\item Fit scaling statistics on training data and reuse them on validation/test data.
+\item Fit separate scalers to each test fold using labels.
+\end{enumerate}
+\end{enumerate}
