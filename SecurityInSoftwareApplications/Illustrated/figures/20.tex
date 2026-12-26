@@ -1,9 +1,0 @@
-\node[tile=Rule] (a) at (0,0) {Secret guard};
-\node[tile=Term] (b) at (4,1) {True branch};
-\node[tile=Term] (c) at (4,-1) {False branch};
-\node[tile=Trap] (d) at (8,0) {Public flag};
-\draw[route] (a) -- (b);
-\draw[route] (a) -- (c);
-\draw[route,dashed,draw=Trap] (b) -- (d);
-\draw[route,dashed,draw=Trap] (c) -- (d);
-\node[Trap] at (8,-1){blocked flow};

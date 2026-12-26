@@ -1,6 +1,0 @@
-\node[tile=Term] (a) at (0,0) {Check credit};
-\node[tile=Rule] (b) at (4.6,0) {Update credit};
-\node[tile=Work] (c) at (9.2,0) {External call};
-\draw[route] (a) -- (b);
-\draw[route] (b) -- (c);
-\draw[route,draw=Trap] (c.south)--++(0,-.9)-|(a.south);\node[Trap,fill=white] at (4.6,-1.3){On failure: revert the operation};

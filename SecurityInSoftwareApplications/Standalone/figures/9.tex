@@ -1,8 +1,0 @@
-\node[tile=Term] (a) at (0,0.82) {Fixed statement};
-\node[tile=Gold] (b) at (0,-0.82) {Bound author};
-\node[tile=Rule] (c) at (4.5,0) {Typed query};
-\node[tile=Work] (d) at (9.2,0) {Permitted rows};
-\draw[route] (a) -- (c);
-\draw[route] (b) -- (c);
-\draw[route] (c) -- (d);
-\node[above=3mm of d,text=Work]{Access policy};\draw[route] ([yshift=3mm]d.north)--(d.north);

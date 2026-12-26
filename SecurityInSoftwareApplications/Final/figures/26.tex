@@ -1,6 +1,0 @@
-\node[tile=Term] (a) at (0,0) {Initialize $i$};
-\node[tile=Rule] (b) at (4.6,0) {Invariant $I$};
-\node[tile=Work] (c) at (9.2,0) {Exit: $I\land\neg G$};
-\draw[route] (a) -- (b);
-\draw[route] (b) -- (c);
-\draw[route,draw=Rule] (b.south east) to[out=-35,in=-145,looseness=3] node[below]{$G$ true: update and re-establish $I$} (b.south west);

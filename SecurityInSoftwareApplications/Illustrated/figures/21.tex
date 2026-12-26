@@ -1,6 +1,0 @@
-\node[tile=Term] (a) at (0,0) {Client};
-\node[tile=Rule] (b) at (4.6,0) {Validated method};
-\node[tile=Work] (c) at (9.2,0) {Private list};
-\draw[route] (a) -- (b);
-\draw[route] (b) -- (c);
-\draw[route,dashed,draw=Trap] (a.south)--++(0,-.85)-|(c.south);\node[fill=white,Trap] at (4.6,-1.25){Live reference: unchecked changes};
