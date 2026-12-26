@@ -13,7 +13,7 @@ Most notes are written in **LaTeX** and are also provided as compiled **PDF docu
 - [Big Data Computing](BigDataComputing/BigDataComputing.pdf)
 - [Biometric Systems](BiometricSystems/BiometricSystems.pdf)
 - [Computer Vision](ComputerVision/ComputerVision.pdf)
-- [Foundations of Data Science](FoundationsOfDataScience/FoundationsOfDataScience.pdf)
+- [Foundations of Data Science](FoundationsOfDataScience/FoundationsOfDataScience_Textbook.pdf)
 - [Machine Learning Security](MachineLearningSecurity/MachineLearningSecurity.pdf)
 
 
